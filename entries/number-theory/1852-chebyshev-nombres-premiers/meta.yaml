@@ -1,0 +1,78 @@
+id: 1852-chebyshev-nombres-premiers
+subject: number-theory
+title_original: Mémoire sur les nombres premiers
+title_en: Memoir on prime numbers
+authors: [P. L. Chebyshev]
+year: 1852
+language: fr
+source: >
+  Journal de Mathématiques Pures et Appliquées, 1re série, tome 17 (1852), 366–390
+  (presented to the Imperial Academy of Sciences of Saint Petersburg in 1850; signed "M. Tchebichef").
+links:
+  - https://www.numdam.org/item/JMPA_1852_1_17__366_0/
+summary: >
+  Chebyshev's landmark 1852 memoir introduces the prime-counting functions θ(x), ψ(x), and
+  T(x) = log([x]!), establishes the 30-periodic alternating combination yielding explicit linear
+  bounds A x ≲ θ(x), ψ(x) ≲ (6/5) A x (with A ≈ 0.92129202), proves Bertrand's postulate
+  rigorously for the first time (including the sharp form a < p < 2a − 2 for a > 3), gives a
+  necessary and sufficient convergence criterion for series ∑ F(p) over primes, and derives
+  two-sided bounds on π(x) with asymptotic relative error 1/11.
+existing_translations: []
+copyright:
+  status: public-domain
+  note: >
+    Author died in 1894 and the memoir was published in 1852: public domain in Russia
+    (life + 70 years), in France, and in the United States (published before 1931).
+    Digitized scan available on NUMDAM / Gallica.
+translation:
+  status: complete
+  translators: [Antigravity (AI draft)]
+  reviewed_by: []
+lean:
+  module: SovietLean.NumberTheory.Chebyshev1852Primes
+  results:
+    - label: § II, Eq. (3) — ψ(x) = ∑ θ(x^(1/m))
+      decl: SovietLean.Chebyshev1852.psi_eq_sum_theta
+    - label: § II, Eq. (2) — Legendre–Chebyshev identity T(x) = ∑ ψ(x/n)
+      decl: SovietLean.Chebyshev1852.T_eq_sum_psi
+    - label: § III, Eq. (4) — 30-combination expansion ∑ Aₙ ψ(x/n)
+      decl: SovietLean.Chebyshev1852.T_combination_eq_sum_coeffA_psi
+    - label: § III (p. 374) — ψ(x) − ψ(x/6) ≤ T(x) + T(x/30) − T(x/2) − T(x/3) − T(x/5) ≤ ψ(x)
+      decl: SovietLean.Chebyshev1852.T_combination_bounds_psi
+    - label: § IV (p. 374) — Stirling two-sided bounds on T(x) for x ≥ 1
+      decl: SovietLean.Chebyshev1852.T_stirling_bounds
+    - label: § IV, Eq. (5) — Chebyshev's constant A = log(2^(1/2)·3^(1/3)·5^(1/5) / 30^(1/30))
+      decl: SovietLean.Chebyshev1852.chebyshevA_eq_log
+    - label: § IV, Eq. (5) — Numerical enclosure 0.92129202 < A < 0.92129203
+      decl: SovietLean.Chebyshev1852.chebyshevA_bounds
+    - label: § IV (p. 376) — Simplified bounds on the 30-combination for all x ≥ 1
+      decl: SovietLean.Chebyshev1852.T_combination_bounds
+    - label: § V (p. 377) — Explicit lower bound A x − (5/2) log x − 1 < ψ(x)
+      decl: SovietLean.Chebyshev1852.psi_gt
+    - label: § V (p. 378) — Explicit upper bound ψ(x) < (6/5) A x + 5/(4 log 6) log² x + (5/4) log x + 1
+      decl: SovietLean.Chebyshev1852.psi_lt
+    - label: § V, Eq. (6) — ψ(x) − 2 ψ(√x) ≤ θ(x) ≤ ψ(x) − ψ(√x)
+      decl: SovietLean.Chebyshev1852.theta_bounds_psi
+    - label: § V, Eq. (7) — Explicit bounds θ₂(x) < θ(x) < θ₁(x) for all x ≥ 1
+      decl: SovietLean.Chebyshev1852.theta_bounds_eq7
+    - label: § VI (p. 381) — Existence of a prime in Chebyshev's interval (l(L), L]
+      decl: SovietLean.Chebyshev1852.exists_prime_in_chebyshev_interval
+    - label: § I & § VI (pp. 366, 381–382) — Bertrand's postulate (sharp form, a < p < 2a − 2 for a > 3)
+      decl: SovietLean.Chebyshev1852.bertrand_postulate_sharp
+    - label: § VI — Bertrand's postulate (classic form, n < p ≤ 2n for n ≥ 1)
+      decl: SovietLean.Chebyshev1852.bertrand_postulate
+    - label: § VII, Eq. (9) — Summation-by-parts bounds for ∑ F(p)
+      decl: SovietLean.Chebyshev1852.sum_primes_bounds
+    - label: § VII, Théorème (p. 384) — Convergence criterion for ∑ F(p)
+      decl: SovietLean.Chebyshev1852.summable_primes_iff
+    - label: § VII (p. 386) — Convergence of ∑ 1/(p log p)
+      decl: SovietLean.Chebyshev1852.summable_one_div_prime_mul_log
+    - label: § VII (p. 386) — Divergence of ∑ 1/p
+      decl: SovietLean.Chebyshev1852.not_summable_one_div_prime
+    - label: § IX, Eq. (11) — Explicit two-sided bounds on π(L)
+      decl: SovietLean.Chebyshev1852.primeCounting_bounds_eq11
+    - label: § IX (p. 390) — Asymptotic relative-error limit 1/11 for Eq. (11)
+      decl: SovietLean.Chebyshev1852.piUpper_piLower_ratio_tendsto
+    - label: § IX — Chebyshev's prime-counting bounds A x/log x ≲ π(x) ≲ (6/5) A x/log x
+      decl: SovietLean.Chebyshev1852.primeCounting_chebyshev_bounds
+contributors: [Michal Shavit]
