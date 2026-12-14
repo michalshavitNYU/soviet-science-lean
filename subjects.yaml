@@ -23,3 +23,6 @@
 - id: physics
   name: Mathematical & classical physics
   blurb: Continuum mechanics, electrodynamics, optics, thermodynamics, and astrophysics.
+- id: geometry
+  name: Geometry & topology
+  blurb: Non-Euclidean geometry, differential geometry, and general topology.
