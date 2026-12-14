@@ -1,0 +1,65 @@
+id: 1889-kovalevskaya-rotation-corps-solide
+subject: mechanics
+title_original: Sur le problème de la rotation d'un corps solide autour d'un point fixe
+title_en: On the problem of the rotation of a solid body about a fixed point
+authors: [S. V. Kovalevskaya]
+year: 1889
+language: fr
+source: >
+  Acta Mathematica 12 (1889), 177–232. Signed "Sophie Kowalevski".
+links:
+  - https://doi.org/10.1007/BF02592182
+summary: >
+  The Prix Bordin memoir discovering the Kovalevskaya top, the third integrable case of a heavy
+  rigid body rotating about a fixed point (A = B = 2C, z₀ = 0) alongside Euler–Poisson and
+  Lagrange. Applying a meromorphicity (Laurent-series) test to the Euler–Poisson equations (§1),
+  Kovalevskaya derives a quartic fourth algebraic integral via complex variables (§2) and reduces
+  the motion to genus-2 hyperelliptic (Rosenhain) equations.
+existing_translations:
+  - Graham Hesketh, arXiv:2603.07154 (2026) (English translation; not checked against the scan).
+copyright:
+  status: public-domain
+  note: >
+    Author died 1891 and the memoir was published in 1889: public domain in Russia (life + 70
+    years) and in the US (published before 1931).
+translation:
+  status: partial
+  translators: [Gemini (AI draft)]
+  reviewed_by: []
+lean:
+  module: SovietLean.Mechanics.Kovalevskaya1889
+  results:
+    - label: §1, p. 179 — conservation of energy (vis viva) integral
+      decl: SovietLean.Kovalevskaya1889.energy_conserved
+    - label: §1, p. 179 — conservation of vertical angular momentum (area integral)
+      decl: SovietLean.Kovalevskaya1889.areaIntegral_conserved
+    - label: §2, Eq. (2) — conservation of the geometric integral γ² + γ'² + γ''²
+      decl: SovietLean.Kovalevskaya1889.directionCosineNormSq_conserved
+    - label: §1, case 1 — conservation of Euler's fourth integral (x₀ = y₀ = z₀ = 0)
+      decl: SovietLean.Kovalevskaya1889.eulerIntegral_conserved
+    - label: §1, case 2 — conservation of Lagrange's fourth integral r = const (A = B, x₀ = y₀ = 0)
+      decl: SovietLean.Kovalevskaya1889.lagrangeIntegral_conserved
+    - label: §2, p. 185 — complex ODE identity dξ₁/dt = -ri ξ₁
+      decl: SovietLean.Kovalevskaya1889.hasDerivAt_ξ₁
+    - label: §2, p. 185 — complex ODE identity dξ₂/dt = ri ξ₂
+      decl: SovietLean.Kovalevskaya1889.hasDerivAt_ξ₂
+    - label: §2, Eq. (3) — conservation of Kovalevskaya's fourth integral in complex form (ξ₁ ξ₂ = const)
+      decl: SovietLean.Kovalevskaya1889.kovalevskaya_complex_conserved
+    - label: §2, Eq. (3) — equivalence of ξ₁ ξ₂ and real polynomial form (p² - q² + c₀ γ)² + (2pq + c₀ γ')²
+      decl: SovietLean.Kovalevskaya1889.ξ₁_mul_ξ₂_eq
+    - label: §2, Eq. (3) — conservation of Kovalevskaya's fourth integral in real polynomial form
+      decl: SovietLean.Kovalevskaya1889.kovalevskayaIntegral_conserved
+    - label: §2, Eq. (3) — Kovalevskaya's fourth integral directly from Euler–Poisson with A = B = 2C, y₀ = z₀ = 0
+      decl: SovietLean.Kovalevskaya1889.kovalevskayaIntegral_conserved_of_eulerPoisson
+    - label: §2, Eq. (5') — elimination relation R(x₂) ξ₁ + R(x₁) ξ₂ + R₁(x₁, x₂) + k² (x₁ - x₂)² = 0
+      decl: SovietLean.Kovalevskaya1889.eq5'_relation
+    - label: §2, Eq. (6) — biquadratic identity R(x₁) R(x₂) - R(x₁, x₂)² = (x₁ - x₂)² R₁(x₁, x₂)
+      decl: SovietLean.Kovalevskaya1889.eq6_identity
+    - label: §2, Eq. (14) — differential identity -4(dx₁/dt)² = R(x₁) + (x₁ - x₂)² ξ₁
+      decl: SovietLean.Kovalevskaya1889.eq14_dx₁_sq
+contributors: [Michal Shavit]
+help_wanted: >
+  Translate §3 and the remaining sections (pp. 191–232), which carry out the explicit integration
+  of the genus-2 hyperelliptic equations (15) via Weierstrass elliptic functions and Rosenhain
+  theta functions. In Lean, formalize the Kovalevskaya separation-of-variables differential
+  relations (13)–(15) in §2 and the Laurent-series (Painlevé) classification in §1.
