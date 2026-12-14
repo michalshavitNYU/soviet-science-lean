@@ -1,0 +1,79 @@
+id: 1913-markov-eugene-onegin
+subject: probability
+title_original: Пример статистического исследования над текстом «Евгения Онегина», иллюстрирующий связь испытаний в цепь
+title_en: An example of statistical investigation of the text of "Eugene Onegin" illustrating the connection of trials in a chain
+authors: [A. A. Markov]
+year: 1913
+language: ru
+source: >
+  Izvestiya Imperatorskoi akademii nauk (Bulletin de l'Académie Impériale des Sciences de
+  St.-Pétersbourg), 6th series, 7 (1913), no. 3, 153–162. Presented 23 January 1913.
+links:
+  - https://archive.org/details/izviestiiaimpera671111913impe
+summary: >
+  The first statistical application of Markov chains to natural language. Markov classifies the
+  first 20,000 letters (excluding ъ and ь) of Pushkin's Eugene Onegin into vowels and consonants
+  and compares two ways of grouping them into 200 hundreds: consecutive hundreds (empirical
+  dispersion coefficient 0.208, far below 1) versus column-paired hundreds of letters spaced five
+  apart (dispersion 1.18, near 1). From empirical pair and triple frequencies he computes the
+  theoretical dispersion coefficient for a simple chain ((1 + δ)/(1 − δ) ≈ 0.3) and for a complex
+  second-order chain (0.195), closely matching the observed 0.208, and explains why least-squares
+  expectation identities hold without independence while the additive weight rule fails.
+existing_translations:
+  - >
+    David Link, "An Example of Statistical Investigation of the Text Eugene Onegin Concerning
+    the Connection of Samples in Chains", Science in Context 19 (2006), no. 4, 591–600 (English
+    translation; not checked against the scan).
+copyright:
+  status: public-domain
+  note: >
+    Author died 1922 and the paper was published in 1913: public domain in Russia (life + 70
+    years expired in 1992; the wartime extension applies only to authors who worked during or
+    fought in the 1941–45 war) and in the US (published before 1931). Scan on the Internet
+    Archive; no scan is included here.
+translation:
+  status: complete
+  translators: [Gemini (AI draft)]
+  reviewed_by: []
+lean:
+  module: SovietLean.Probability.Markov1913
+  results:
+    - label: pp. 153, 158 — stationary probability relations for the simple chain (p = pp₁ + qp₀, q = pq₁ + qq₀, pq₁ = qp₀)
+      decl: SovietLean.Markov1913.simpleChain_stationary_relations
+    - label: p. 158 — exact finite-n variance E(Sₙ − np)² for a simple two-state Markov chain
+      decl: SovietLean.Markov1913.simpleChain_second_moment_eq
+    - label: p. 158 — exact finite-n dispersion ratio E(Sₙ − np)² / (npq) for a simple chain
+      decl: SovietLean.Markov1913.simpleChain_dispersion_eq
+    - label: p. 158 — asymptotic dispersion coefficient (1 + δ)/(1 − δ) for a simple chain
+      decl: SovietLean.Markov1913.simpleChain_dispersion_tendsto
+    - label: p. 159 — second-order stationary balance for vowels (p₁ = p₁p₁₁ + q₁p₀₁)
+      decl: SovietLean.Markov1913.IsComplexChain.stationary_one
+    - label: p. 159 — second-order stationary balance for consonants (q₀ = q₀q₀₀ + p₀q₁₀)
+      decl: SovietLean.Markov1913.IsComplexChain.stationary_zero
+    - label: p. 159 — parameter identity ε = p₁₁ − p₀₁ = (p₁₁ − p₁)/q₁
+      decl: SovietLean.Markov1913.IsComplexChain.eps_eq
+    - label: p. 159 — parameter identity η = q₀₀ − q₁₀ = (q₀₀ − q₀)/p₀
+      decl: SovietLean.Markov1913.IsComplexChain.eta_eq
+    - label: p. 159 — algebraic equivalence of the two forms of the complex-chain dispersion formula
+      decl: SovietLean.Markov1913.complexDispersion_algebraic_eq
+    - label: p. 159 — reduction of the complex-chain dispersion formula to (1 + δ)/(1 − δ) when ε = η = 0
+      decl: SovietLean.Markov1913.complexDispersion_eq_simple
+    - label: pp. 159–160 — asymptotic dispersion theorem for a stationary complex (second-order) Markov chain
+      decl: SovietLean.Markov1913.IsComplexChain.dispersion_tendsto
+    - label: p. 161 — unbiasedness of the weighted mean without independence
+      decl: SovietLean.Markov1913.weighted_mean_expectation
+    - label: p. 161 — expectation of the weighted mean squared deviation without independence
+      decl: SovietLean.Markov1913.weighted_sq_dev_expectation
+    - label: pp. 157, 162 — invariance of expected grouped sum of squared deviations for uncorrelated blocks
+      decl: SovietLean.Markov1913.grouped_sum_sq_dev_expectation
+    - label: pp. 155–156 — exact verification of the 40 tables, 8638 vowels, p. 156 frequency table, and SS = 1022.8
+      decl: SovietLean.Markov1913.onegin_seq_verification
+    - label: p. 157 — exact verification of grouped SS for sequential hundreds (827.6, 975.2, 1004)
+      decl: SovietLean.Markov1913.onegin_seq_grouped_ss
+    - label: pp. 155, 160 — exact verification of the column-paired frequency table and SS = 5788.8
+      decl: SovietLean.Markov1913.onegin_alt_verification
+    - label: p. 162 — exact verification of grouped SS for column-paired hundreds (3551.6, 3087.2, 1004)
+      decl: SovietLean.Markov1913.onegin_alt_grouped_ss
+    - label: pp. 157–160, 162 — exact verification of pair/triple estimates (δ, ε, η) and dispersion ratios
+      decl: SovietLean.Markov1913.onegin_dispersion_estimates
+contributors: [Michal Shavit]
