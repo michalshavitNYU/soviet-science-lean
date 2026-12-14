@@ -1,0 +1,87 @@
+id: 1875-kovalevskaya-partielle-differentialgleichungen
+subject: analysis
+title_original: Zur Theorie der partiellen Differentialgleichungen
+title_en: On the theory of partial differential equations
+authors: [S. V. Kovalevskaya]
+year: 1875
+language: de
+source: >
+  Journal für die reine und angewandte Mathematik (Crelle's Journal) 80 (1875), 1–32.
+  Signed "Frau Sophie von Kowalevsky" (running head "S. v. Kowalevsky"), dated "Berlin, im Juli
+  1874"; a footnote on p. 1 records that the paper appeared simultaneously as her inaugural
+  doctoral dissertation at the Philosophical Faculty of Göttingen.
+links:
+  - http://resolver.sub.uni-goettingen.de/purl?PPN243919689_0080
+  - http://eudml.org/doc/148281
+summary: >
+  Kovalevskaya's doctoral dissertation under Weierstrass, proving the general analytic existence
+  and uniqueness theorem for normal systems of partial differential equations (the
+  Cauchy–Kovalevskaya theorem) via the method of geometric-series majorants and an explicit
+  algebraic majorant solution (§§ I–II, IV). In § III (pp. 21–24) she demonstrates that the
+  normality condition is essential: for the heat equation ∂φ/∂x = ∂²φ/∂y² with analytic initial
+  datum φ₀(y) = 1/(1 − y), the unique formal power-series solution ∑ ((2ν)!/ν!) x^ν/(1 − y)^{2ν+1}
+  diverges for every x ≠ 0; she further derives the exact coefficient growth bounds forced on
+  φ₀(y) and exhibits an entire initial datum ∑ y^ν/(ν!)^{1/3} whose formal solution still
+  diverges everywhere.
+existing_translations: []
+copyright:
+  status: public-domain
+  note: >
+    Author died in 1891 and the paper was published in 1875: public domain in Russia (life + 70
+    years expired in 1961), Germany/EU (life + 70 years), and the US (published before 1931).
+    Scan available at GDZ and EuDML; no scan is included here.
+translation:
+  status: partial
+  translators: [Gemini (AI draft)]
+  reviewed_by: []
+lean:
+  module: SovietLean.Analysis.Kovalevskaya1875
+  results:
+    - label: § I, p. 8 — homogeneous expansion of the geometric majorant G / (1 − (ψ₁ + ⋯ + ψₙ)/g)
+      decl: SovietLean.Kovalevskaya1875.majorant_homogeneous_expansion
+    - label: § I, p. 8 — convergence of the geometric majorant on ∑ ‖ψᵢ‖ < g
+      decl: SovietLean.Kovalevskaya1875.majorant_hasSum
+    - label: § I, p. 8 — Kovalevskaya's Majorant Lemma (strict coefficient majorization and absolute convergence)
+      decl: SovietLean.Kovalevskaya1875.cauchy_kovalevskaya_majorant
+    - label: § I, p. 8 — second geometric majorant g'(x₁ + ⋯ + xᵣ) / (1 − (x₁ + ⋯ + xᵣ)/ρ) for initial data
+      decl: SovietLean.Kovalevskaya1875.cauchy_kovalevskaya_initial_majorant
+    - label: § I, p. 7 — majorization preserved under addition
+      decl: SovietLean.Kovalevskaya1875.majorizes_add
+    - label: § I, p. 7 — majorization preserved under Cauchy multiplication
+      decl: SovietLean.Kovalevskaya1875.majorizes_mul
+    - label: § I, p. 7 — majorization preserved under partial differentiation
+      decl: SovietLean.Kovalevskaya1875.majorizes_partialDeriv
+    - label: § I, p. 9 — initial condition ψ(0, y) = by/(1 − y) of the explicit majorant solution
+      decl: SovietLean.Kovalevskaya1875.majorantSol_initial
+    - label: § I, p. 9 — implicit relation (b + ψ)((1 − ψ)y + ax) = (1 − ψ)ψ
+      decl: SovietLean.Kovalevskaya1875.majorantSol_implicit
+    - label: § I, p. 9, Eq. (6.) — explicit branch solves ∂ψ/∂x = (a/(1 − ψ)) ∂ψ/∂y
+      decl: SovietLean.Kovalevskaya1875.majorantSol_pde
+    - label: § III, p. 22 — uniqueness and closed form a_{m,k} = ((k + 2m)!/(k! m!)) a_{0,k+2m} for formal heat solutions
+      decl: SovietLean.Kovalevskaya1875.formal_heat_solution_unique
+    - label: § III, p. 22 — formal heat coefficients for φ₀(y) = 1/(1 − y), with a_{m,0} = (2m)!/m!
+      decl: SovietLean.Kovalevskaya1875.formal_heat_solution_geometric
+    - label: § III, p. 22 — n-th derivative dⁿ/dyⁿ (1/(1 − y)) = n!/(1 − y)^{n+1}
+      decl: SovietLean.Kovalevskaya1875.iteratedDeriv_inv_one_sub
+    - label: § III, p. 22 — heat-series term ((2ν)!/ν!) x^ν/(1 − y)^{2ν+1}
+      decl: SovietLean.Kovalevskaya1875.heat_series_geometric_term
+    - label: "§ III, p. 22 — Heat-equation counterexample: ∑ ((2ν)!/ν!) x^ν/(1 − y)^{2ν+1} diverges for every x ≠ 0, y ≠ 1"
+      decl: SovietLean.Kovalevskaya1875.heat_series_geometric_not_summable
+    - label: § III, pp. 23–24 — necessary coefficient bounds on φ₀(y) from normal form in y
+      decl: SovietLean.Kovalevskaya1875.heat_necessary_coeff_bound
+    - label: § III, p. 24 — any initial datum yielding a convergent heat solution must be entire
+      decl: SovietLean.Kovalevskaya1875.heat_initial_data_entire
+    - label: "§ III, p. 24 — second counterexample: φ₀(y) = ∑ y^k/(k!)^{1/3} is entire"
+      decl: SovietLean.Kovalevskaya1875.entire_counterexample_summable
+    - label: § III, p. 24 — second counterexample violates Kovalevskaya's necessary bound
+      decl: SovietLean.Kovalevskaya1875.entire_counterexample_violates_bound
+    - label: § III, p. 24 — formal heat series for ∑ y^k/(k!)^{1/3} diverges at y = 0 for every x ≠ 0
+      decl: SovietLean.Kovalevskaya1875.entire_counterexample_heat_not_summable
+contributors: [Michal Shavit]
+help_wanted: >
+  Complete the translation by translating § II (pp. 12–18, single n-th order normal PDE), the
+  first half of § III (pp. 18–21, linear change of variables to normal form), and § IV
+  (pp. 24–32, general normal systems and concluding remark on transcendental PDEs). On the Lean
+  side, formalize the full analytic convergence proof of Theorems A and B in § I (constructing
+  the recursive formal power series of system (1.) and transferring convergence from the explicit
+  majorant solution of Eq. (6.)).
