@@ -1,0 +1,75 @@
+id: 1897-lyapunov-instability-equilibrium
+subject: mechanics
+title_original: Sur l'instabilité de l'équilibre dans certains cas où la fonction de forces n'est pas un maximum
+title_en: On the instability of equilibrium in certain cases where the force function is not a maximum
+authors: [A. M. Lyapunov]
+year: 1897
+language: fr
+source: >
+  Journal de Mathématiques Pures et Appliquées, 5e série, tome 3 (1897), pp. 81–94.
+  Signed "PAR M. A. LIAPOUNOFF".
+links:
+  - https://www.numdam.org/item/JMPA_1897_5_3__81_0/
+summary: >
+  A fourteen-page memoir distilling Lyapunov's first (linearization / asymptotic solutions) and
+  second (direct / auxiliary function) methods for instability, and applying them to prove two
+  partial converses to the Lagrange–Dirichlet stability theorem for conservative holonomic
+  mechanical systems: equilibrium is unstable if the quadratic part U₂ of the force function can
+  take positive values (Case 1°), or if the lowest-order homogeneous term U₂ₘ is positive definite
+  (Case 2°).
+existing_translations: []
+copyright:
+  status: public-domain
+  note: >
+    Author died in 1918 and the paper was published in 1897: public domain worldwide, including
+    Russia (life + 70 years) and the US (published before 1931). Scan available on NUMDAM / Gallica.
+translation:
+  status: complete
+  translators: [Antigravity (AI draft)]
+  reviewed_by: []
+lean:
+  module: SovietLean.Mechanics.Lyapunov1897Instability
+  results:
+    - label: §2 — An unstable equilibrium is not Lyapunov stable
+      decl: SovietLean.Lyapunov1897.unstable_not_stable
+    - label: §1 benchmark — Lyapunov's direct stability theorem
+      decl: SovietLean.Lyapunov1897.lyapunov_stability_theorem
+    - label: §1 benchmark — Dirichlet–Lagrange stability theorem (strict local maximum of U)
+      decl: SovietLean.Lyapunov1897.dirichlet_lagrange_stability
+    - label: §4, First Proposition (pp. 89–90) — Finite-time boundary exit for V' positive definite
+      decl: SovietLean.Lyapunov1897.lyapunov_first_instability_exit
+    - label: §4, First Proposition (pp. 89–91) — Lyapunov's First Instability Theorem (V' definite, VV' > 0)
+      decl: SovietLean.Lyapunov1897.lyapunov_first_instability_theorem
+    - label: §4, Second Proposition (p. 91) — Finite-time boundary exit for dV/dt = λV + W (λ > 0, W ≥ 0)
+      decl: SovietLean.Lyapunov1897.lyapunov_second_instability_exit
+    - label: §4, Second Proposition (p. 91) — Lyapunov's Second Instability Theorem (dV/dt = λV + W)
+      decl: SovietLean.Lyapunov1897.lyapunov_second_instability_theorem
+    - label: §2 (pp. 85–86) — Instability from an asymptotic solution x(t) = f(α e^(λt))
+      decl: SovietLean.Lyapunov1897.instability_of_asymptotic_solution
+    - label: §5 (p. 91) — Existence of a symmetric solution B to PᵀB + BP − λB = I
+      decl: SovietLean.Lyapunov1897.exists_lyapunov_quadratic_form
+    - label: §5 (pp. 91–92) — Positivity of V(x) = xᵀBx when P has an eigenvalue with positive real part
+      decl: SovietLean.Lyapunov1897.lyapunov_quadratic_form_pos_of_complex_eigenvalue
+    - label: §2 & §5 (pp. 83, 91–92) — Linearization Instability Theorem for x' = Px + R(x)
+      decl: SovietLean.Lyapunov1897.linearization_instability_exit
+    - label: §3 (pp. 87–88) — Small oscillations admit a positive real eigenvalue when U₂ can be positive
+      decl: SovietLean.Lyapunov1897.exists_pos_eigenvalue_of_U2_pos
+    - label: §3, Case 1° (p. 87) — Instability of mechanical equilibrium when U₂ can become positive
+      decl: SovietLean.Lyapunov1897.lyapunov_1897_section3_instability
+    - label: §3 (p. 88) — Energy conservation implies instability already holds in coordinates q alone
+      decl: SovietLean.Lyapunov1897.coordinate_instability_of_phase_instability
+    - label: §6 (p. 93) — Euler's homogeneous function theorem
+      decl: SovietLean.Lyapunov1897.euler_homogeneous_function_theorem
+    - label: §3 & §6 — Conservation of energy T(q, q') − U(q) = h for Riemannian Lagrangian systems
+      decl: SovietLean.Lyapunov1897.RiemannianKinetic.lagrangian_energy_conserved
+    - label: §6 (p. 93) — Exact orbital derivative of V = ∑ qᵢ ∂T/∂q'ᵢ along Euler–Lagrange trajectories
+      decl: SovietLean.Lyapunov1897.RiemannianKinetic.lyapunov_V_hasDerivAt
+    - label: §6 companion — Energy-surface derivative identity for V = ∑ qᵢ ∂T/∂q'ᵢ
+      decl: SovietLean.Lyapunov1897.RiemannianKinetic.lyapunov_V_energy_identity
+    - label: §6, Case 2° (pp. 92–93) — Instability when U = U₂ₘ + R has U₂ₘ positive definite (Riemannian metric)
+      decl: SovietLean.Lyapunov1897.RiemannianKinetic.lyapunov_1897_section6_instability
+    - label: §6 companion — Instability for homogeneous Uₘ (m ≥ 2) taking a positive value (Riemannian metric)
+      decl: SovietLean.Lyapunov1897.RiemannianKinetic.instability_homogeneous_riemannian
+    - label: §6 companion — Instability for homogeneous Uₘ (m ≥ 2) taking a positive value (Euclidean metric)
+      decl: SovietLean.Lyapunov1897.instability_homogeneous_constant_metric
+contributors: [Michal Shavit]
