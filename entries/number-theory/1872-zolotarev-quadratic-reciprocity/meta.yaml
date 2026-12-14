@@ -1,0 +1,77 @@
+id: 1872-zolotarev-quadratic-reciprocity
+subject: number-theory
+title_original: Nouvelle démonstration de la loi de réciprocité de Legendre
+title_en: New proof of Legendre's law of reciprocity
+authors: [E. I. Zolotarev]
+year: 1872
+language: fr
+source: >
+  Nouvelles Annales de Mathématiques, 2e série, tome 11 (1872), pp. 354–362. Signed "M. Zolotareff,
+  Privatdoceht [sic] à l'Université de Saint-Pétersbourg".
+links:
+  - https://www.numdam.org/item/NAM_1872_2_11__354_0/
+summary: >
+  Zolotarev's celebrated permutation-sign proof of Legendre's law of quadratic reciprocity.
+  He first proves Zolotarev's lemma (Theorem I): for an odd prime p and p ∤ k, the sign of the
+  permutation x ↦ kx (mod p) on {1, …, p − 1} equals the Legendre symbol (k/p), by writing k as
+  a power of a primitive root. For distinct odd primes p, q he then shows that fiber-wise modular
+  shifts mod pq are even (Theorem II), counts the exact p(p−1)/2 · q(q−1)/2 transpositions
+  needed to sort the residue-class rearrangement (8) (Theorem III), and evaluates the sign of the
+  mixed CRT sequence (9) in two ways to deduce (q/p) = (p/q)(−1)^{((p−1)/2)((q−1)/2)}.
+existing_translations: []
+copyright:
+  status: public-domain
+  note: >
+    Author died in 1878 and the paper was published in 1872: public domain worldwide, including
+    Russia (life + 70 years expired in 1948) and the United States (published before 1931). Scan
+    available on NUMDAM; no scan is included here.
+translation:
+  status: complete
+  translators: [Antigravity (AI draft)]
+  reviewed_by: []
+lean:
+  module: SovietLean.NumberTheory.Zolotarev1872Reciprocity
+  results:
+    - label: Sign homomorphism — sign(μ_{ab, n}) = sign(μ_{a, n}) · sign(μ_{b, n})
+      decl: SovietLean.Zolotarev1872.sign_mulPerm_mul
+    - label: Théorème I (pp. 354–355) — Zolotarev's lemma, sign(μ_{a, p}) = (a / p)
+      decl: SovietLean.Zolotarev1872.zolotarev_lemma
+    - label: Restriction of μ_{a, n} to nonzero residues {1, …, n − 1} preserves sign
+      decl: SovietLean.Zolotarev1872.sign_mulPerm_nonzero
+    - label: First supplementary law (p. 356) — sign(μ_{−1, n}) = (−1)^{(n−1)/2}
+      decl: SovietLean.Zolotarev1872.sign_mulPerm_neg_one
+    - label: Second supplementary law (p. 356) — sign(μ_{2, n}) = (−1)^{(n²−1)/8}
+      decl: SovietLean.Zolotarev1872.sign_mulPerm_two
+    - label: Théorème II (pp. 356–357) — fiber-shift permutations (7) are even
+      decl: SovietLean.Zolotarev1872.theorem_II
+    - label: p. 358 — exact transposition/inversion count p(p−1)/2 · q(q−1)/2 of sequence (8)
+      decl: SovietLean.Zolotarev1872.card_inversions_transpose
+    - label: Théorème III (pp. 357–358) — sign of sequence (8) equals (−1)^{(p−1)/2 · (q−1)/2}
+      decl: SovietLean.Zolotarev1872.theorem_III
+    - label: pp. 358–360 — first evaluation of sequence (9), sign(γ⁻¹ ∘ β) = sign(μ_{q, p})
+      decl: SovietLean.Zolotarev1872.sign_seq9_first
+    - label: pp. 360–362 — second evaluation of sequence (9), sign(γ⁻¹ ∘ α) = sign(μ_{p, q})
+      decl: SovietLean.Zolotarev1872.sign_seq9_second
+    - label: p. 362 — Zolotarev's permutation-sign reciprocity identity
+      decl: SovietLean.Zolotarev1872.zolotarev_sign_reciprocity
+    - label: p. 362 — Legendre's law of quadratic reciprocity, (q/p) = (p/q)(−1)^{(p−1)/2 · (q−1)/2}
+      decl: SovietLean.Zolotarev1872.quadratic_reciprocity
+    - label: p. 362 — Legendre's law of quadratic reciprocity (product form)
+      decl: SovietLean.Zolotarev1872.quadratic_reciprocity_mul
+    - label: CRT sign product identity for coprime odd moduli p, q
+      decl: SovietLean.Zolotarev1872.sign_mulPerm_mul_coprime
+    - label: General odd-modulus multiplicativity — sign(μ_{a, mn}) = sign(μ_{a, m}) · sign(μ_{a, n})
+      decl: SovietLean.Zolotarev1872.sign_mulPerm_mul_modulus
+    - label: Composite-modulus Zolotarev theorem — sign(μ_{a, n}) = J(a | n)
+      decl: SovietLean.Zolotarev1872.zolotarev_jacobi
+    - label: Jacobi reciprocity via Zolotarev's permutation-sign proof
+      decl: SovietLean.Zolotarev1872.jacobi_reciprocity
+    - label: First supplementary law for the Legendre symbol
+      decl: SovietLean.Zolotarev1872.legendre_at_neg_one
+    - label: Second supplementary law for the Legendre symbol
+      decl: SovietLean.Zolotarev1872.legendre_at_two
+    - label: First supplementary law for the Jacobi symbol
+      decl: SovietLean.Zolotarev1872.jacobi_at_neg_one
+    - label: Second supplementary law for the Jacobi symbol
+      decl: SovietLean.Zolotarev1872.jacobi_at_two
+contributors: [Michal Shavit]
