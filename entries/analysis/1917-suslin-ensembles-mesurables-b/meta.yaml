@@ -1,0 +1,67 @@
+id: 1917-suslin-ensembles-mesurables-b
+subject: analysis
+title_original: Sur une définition des ensembles mesurables B sans nombres transfinis
+title_en: On a definition of B-measurable sets without transfinite numbers
+authors: [M. Ya. Suslin]
+year: 1917
+language: fr
+source: >
+  Comptes rendus hebdomadaires des séances de l'Académie des sciences (Paris) 164 (1917),
+  88–91 (séance du 8 janvier 1917). Presented by M. J. Hadamard; signed "M. Souslin".
+links:
+  - https://archive.org/details/comptes-rendus-hebdomadaires-academie-des-sciences_1917-01-08_164_2
+summary: >
+  The foundational four-page note of descriptive set theory. Suslin introduces determining systems
+  of closed intervals and ensembles (A) (analytic sets), proves that every Borel set is an
+  ensemble (A) and that a set is Borel if and only if both it and its complement are ensembles (A)
+  (Suslin's theorem), announces a non-Borel ensemble (A) in (0, 1), and uses an explicit ternary
+  construction in the plane to show that every ensemble (A) is the projection of a planar Borel
+  set of class ≤ 1 — refuting Lebesgue's 1905 assumption that projections of Borel sets are Borel.
+existing_translations: []
+copyright:
+  status: public-domain
+  note: >
+    Author died 1919 and the note was published in 1917: public domain in Russia (life + 70 years
+    expired in 1989) and in the US (published before 1931). Scan on the Internet Archive.
+translation:
+  status: complete
+  translators: [Gemini (AI draft)]
+  reviewed_by: []
+lean:
+  module: SovietLean.Analysis.Suslin1917
+  results:
+    - label: §1 — Suslin's ensembles (A) coincide with analytic sets in ℝ
+      decl: SovietLean.Suslin1917.isSetA_iff_analyticSet
+    - label: §2, Lemme 1 — every open interval (a, b) is an ensemble (A)
+      decl: SovietLean.Suslin1917.lemme1_Ioo
+    - label: §2, Lemme 1 — every closed interval [a, b] is an ensemble (A)
+      decl: SovietLean.Suslin1917.lemme1_Icc
+    - label: §2, Lemme 2 — countable union of ensembles (A) is an ensemble (A)
+      decl: SovietLean.Suslin1917.lemme2
+    - label: §2, Lemme 3 — countable intersection of ensembles (A) is an ensemble (A)
+      decl: SovietLean.Suslin1917.lemme3
+    - label: §2, Théorème I — every Borel (B-measurable) set is an ensemble (A)
+      decl: SovietLean.Suslin1917.theorem1
+    - label: §3, Théorème II — existence of an ensemble (A) in (0, 1) whose complement is not (A) and which is not Borel
+      decl: SovietLean.Suslin1917.theorem2
+    - label: §3, Théorème III — if E and Eᶜ are both ensembles (A), then E is Borel (Suslin's theorem)
+      decl: SovietLean.Suslin1917.theorem3
+    - label: §2–§3 — characterization of Borel sets (E is Borel ↔ E and Eᶜ are both ensembles (A))
+      decl: SovietLean.Suslin1917.measurableSet_iff_isSetA_and_compl
+    - label: §4 — pairwise disjointness of Suslin's ternary intervals d_{n₁…nₖ}
+      decl: SovietLean.Suslin1917.ternaryInterval_disjoint
+    - label: §4 — nesting of Suslin's ternary intervals d_{n₁…nₖnₖ₊₁} ⊆ d_{n₁…nₖ}
+      decl: SovietLean.Suslin1917.ternaryInterval_subset_init
+    - label: §4 — orthogonal projection of Q onto the x-axis equals E
+      decl: SovietLean.Suslin1917.fst_image_planeSet
+    - label: §4 — Q is a G_δ set (Borel class ≤ 1) for every nested determining system
+      decl: SovietLean.Suslin1917.isGδ_planeSet
+    - label: §4, Théorème IV — every ensemble (A) is the projection of a planar G_δ (Borel) set
+      decl: SovietLean.Suslin1917.theorem4
+    - label: §4, Théorème IV' — every Borel set in ℝ is the projection of a planar G_δ (Borel) set
+      decl: SovietLean.Suslin1917.theorem4_prime
+    - label: §4, Théorème V — existence of a planar G_δ set (neither closed, open, nor F_σ) whose projection is not Borel
+      decl: SovietLean.Suslin1917.theorem5
+    - label: §4, Final Théorème — coordinate projection of an ensemble (A) in ℝ^{n+1} is an ensemble (A)
+      decl: SovietLean.Suslin1917.theorem_projection
+contributors: [Michal Shavit]
