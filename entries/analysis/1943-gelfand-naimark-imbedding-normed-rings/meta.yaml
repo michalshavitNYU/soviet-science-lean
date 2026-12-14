@@ -1,0 +1,55 @@
+id: 1943-gelfand-naimark-imbedding-normed-rings
+subject: analysis
+title_original: On the imbedding of normed rings into the ring of operators in Hilbert space
+title_en: On the imbedding of normed rings into the ring of operators in Hilbert space
+authors: [I. M. Gelfand, M. A. Naimark]
+year: 1943
+language: en
+source: Matematicheskii Sbornik (N.S.) 12(54) (1943), no. 2, 197–217.
+summary: >
+  Axiomatizes abstract C*-algebras ("normed rings with involution") and proves the two
+  fundamental Gelfand–Naimark representation theorems: every commutative C*-algebra is
+  isometrically *-isomorphic to continuous functions on a locally compact (or compact, in the
+  unital case) Hausdorff space, and every C*-algebra admits a faithful isometric *-representation
+  as bounded linear operators on a Hilbert space via positive linear functionals and the GNS
+  construction.
+copyright:
+  status: in-copyright
+  note: >
+    I. M. Gelfand died in 2009 and M. A. Naimark died in 1978; published in 1943. Still in
+    copyright (Russian life + 70 years and US copyright restoration). No text/reprint is hosted
+    here; the entry carries notes and Lean only.
+translation:
+  status: none
+  translators: []
+  reviewed_by: []
+lean:
+  module: SovietLean.Analysis.GelfandNaimark1943
+  results:
+    - label: "Isometry of the involution and C*-identity"
+      decl: SovietLean.GelfandNaimark1943.norm_star_eq
+    - label: "Invertibility of 1 + x* x (Axiom 6 as a theorem)"
+      decl: SovietLean.GelfandNaimark1943.isUnit_one_add_star_mul_self
+    - label: "Self-adjoint elements have real spectrum"
+      decl: SovietLean.GelfandNaimark1943.spectrum_selfAdjoint_real
+    - label: "Spectral radius equals norm for normal elements"
+      decl: SovietLean.GelfandNaimark1943.spectralRadius_eq_norm_of_normal
+    - label: "Characters are automatically *-preserving"
+      decl: SovietLean.GelfandNaimark1943.character_map_star
+    - label: "Theorem 2: Commutative Gelfand–Naimark theorem (unital)"
+      decl: SovietLean.GelfandNaimark1943.commutative_gelfand_naimark
+    - label: "Theorem 2 (non-unital): Commutative C*-algebras as C₀(X, ℂ)"
+      decl: SovietLean.GelfandNaimark1943.commutative_gelfand_naimark_nonunital
+    - label: "Cauchy–Schwarz inequality for positive linear functionals"
+      decl: SovietLean.GelfandNaimark1943.positive_functional_cauchy_schwarz
+    - label: "Characterization of positive bounded linear functionals"
+      decl: SovietLean.GelfandNaimark1943.positive_functional_iff_norm_eq_map_one
+    - label: "Existence of norm-attaining states"
+      decl: SovietLean.GelfandNaimark1943.exists_norm_attaining_state
+    - label: "GNS representation with cyclic vector"
+      decl: SovietLean.GelfandNaimark1943.gns_representation
+    - label: "Theorem 1: Non-commutative Gelfand–Naimark theorem (unital)"
+      decl: SovietLean.GelfandNaimark1943.noncommutative_gelfand_naimark
+    - label: "Theorem 1 (non-unital): Faithful Hilbert space representation"
+      decl: SovietLean.GelfandNaimark1943.noncommutative_gelfand_naimark_nonunital
+contributors: [Michal Shavit]
