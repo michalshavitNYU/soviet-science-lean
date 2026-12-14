@@ -20,3 +20,6 @@
 - id: number-theory
   name: Number theory
   blurb: Additive and analytic number theory, primes, Diophantine approximation.
+- id: physics
+  name: Mathematical & classical physics
+  blurb: Continuum mechanics, electrodynamics, optics, thermodynamics, and astrophysics.

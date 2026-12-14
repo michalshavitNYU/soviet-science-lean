@@ -1,0 +1,97 @@
+id: 1885-kovalevskaya-saturn-rings
+subject: physics
+title_original: Zusätze und Bemerkungen zu Laplace's Untersuchung über die Gestalt der Saturnsringe
+title_en: Additions and remarks to Laplace's investigation on the figure of Saturn's rings
+authors: [S. V. Kovalevskaya]
+year: 1885
+language: de
+source: >
+  Sophie Kowalewsky, "Zusätze und Bemerkungen zu Laplace's Untersuchung über die Gestalt der
+  Saturnsringe", Astronomische Nachrichten 111, No. 2643 (1885), cols. 37–48 (submitted by
+  Hugo Gyldén; issue closed 21 January 1885).
+  ADS record: https://ui.adsabs.harvard.edu/abs/1885AN....111...37K;
+  scan: https://articles.adsabs.harvard.edu/pdf/1885AN....111...37K.
+links:
+  - https://ui.adsabs.harvard.edu/abs/1885AN....111...37K
+  - https://articles.adsabs.harvard.edu/pdf/1885AN....111...37K
+summary: >
+  A classical memoir (originally part of Kovalevskaya's 1874 Göttingen doctoral dissertation)
+  refining Laplace's theory of the equilibrium figure of a rotating fluid ring around Saturn.
+  Replacing Laplace's infinite-cylinder approximation with an exact Gauss surface-integral and
+  Weierstrass elliptic-integral expansion of the ring's self-gravitational potential, Kovalevskaya
+  parameterizes the cross-section as a Fourier series, recovers Laplace's elliptical equilibrium
+  equation and critical mass bound M/(4π) ≤ 0.0543 at leading order, and computes the first
+  non-elliptical perturbation γ showing that the equilibrium cross-section is egg-shaped
+  (asymmetric between the inner and outer equatorial vertices).
+existing_translations: []
+copyright:
+  status: public-domain
+  note: >
+    S. V. Kovalevskaya died on 10 February 1891 (and Hugo Gyldén, author of the brief prefatory
+    note, died on 9 November 1896), so the work is in the public domain in Russia and Germany
+    (author's life + 70 years) and in the United States (published in 1885, well before 1931).
+    The NASA ADS scan is linked, not copied.
+translation:
+  status: complete
+  translators: [Antigravity (AI draft)]
+  reviewed_by: []
+lean:
+  module: SovietLean.Physics.Kovalevskaya1885SaturnRings
+  results:
+    - label: Eqs. (5)–(7) — squared distance r² = B + A sin²((ψ − ψ₁)/2)
+      decl: SovietLean.Kovalevskaya1885.dist_sq_eq
+    - label: Eqs. (3)–(8) — Gauss normal dot product reduces to (1/4)(C − A a φ'(t) sin²((ψ − ψ₁)/2))
+      decl: SovietLean.Kovalevskaya1885.gauss_normal_dot_eq
+    - label: Col. 41, Eqs. (8)–(10) — elliptic substitution √(A sin² ϑ + B) = √B · s
+      decl: SovietLean.Kovalevskaya1885.elliptic_subst_integral
+    - label: Col. 42 — factorization of B for the elliptical cross-section
+      decl: SovietLean.Kovalevskaya1885.coeffB_ellipse_factor
+    - label: Col. 42 — non-vanishing of the elliptical factor (1 + β²) − (1 − β²) cos(t + t₁) > 0
+      decl: SovietLean.Kovalevskaya1885.ellipse_factor_pos
+    - label: Cols. 43, 46 — Fourier expansion of the centrifugal potential (1/2) n² (1 − a cos t₁)²
+      decl: SovietLean.Kovalevskaya1885.centrifugal_fourier
+    - label: Col. 46 — exact 3rd-order Fourier expansion m₀, m₁, m₂, m₃ of the central-body potential
+      decl: SovietLean.Kovalevskaya1885.central_potential_taylor3
+    - label: Col. 47 — Laplace's equation M(3 + β²) − 4πβ(1 − β)/(1 + β) = 0 ⇔ M/(4π) = f(β)
+      decl: SovietLean.Kovalevskaya1885.laplaceEq_iff
+    - label: Col. 47 — classical axis-ratio form λ = 1/β of Laplace's function
+      decl: SovietLean.Kovalevskaya1885.laplaceFunc_inv
+    - label: Col. 47 — positivity of M forces 0 < β < 1 (major axis in equatorial plane)
+      decl: SovietLean.Kovalevskaya1885.laplace_beta_lt_one
+    - label: Col. 47 — exact derivative of Laplace's function f'(β)
+      decl: SovietLean.Kovalevskaya1885.laplaceFunc_hasDerivAt
+    - label: Col. 47 — unique global maximizer β_max ∈ (0, 1) of Laplace's function
+      decl: SovietLean.Kovalevskaya1885.exists_unique_laplace_max
+    - label: Col. 47 — certified bounds 0.3855 < β_max < 0.3856 and 0.05430 < f(β_max) < 0.05431
+      decl: SovietLean.Kovalevskaya1885.laplace_max_bounds
+    - label: Col. 47 — no equilibrium exists above Laplace's critical mass bound (M/(4π) ≥ 0.05431)
+      decl: SovietLean.Kovalevskaya1885.laplace_no_equilibrium_above_max
+    - label: Cols. 47–48 — existence and uniqueness of two positive Laplace roots below the maximum
+      decl: SovietLean.Kovalevskaya1885.laplace_two_positive_roots
+    - label: Cols. 46–47, Eqs. (2)–(3) — elimination of n² gives n² = M + a² N and Eq. (3)
+      decl: SovietLean.Kovalevskaya1885.eq2_eq3_reduction
+    - label: Col. 48 — exact derivative F'(β) = 2Mβ + 4π − 8π/(1 + β)² for the Newton correction
+      decl: SovietLean.Kovalevskaya1885.laplaceEq_hasDerivAt
+    - label: Col. 48 — F'(β₀) ≠ 0 (opposite signs) at the two Laplace roots β₁ < β_max < β₂
+      decl: SovietLean.Kovalevskaya1885.laplaceEq_deriv_ne_zero_at_roots
+    - label: Cols. 46–47, Eq. (1) — exact algebraic solution for γ from the Gauss potential (8)–(9)
+      decl: SovietLean.Kovalevskaya1885.eq4_exact_solve_gamma
+    - label: Cols. 46–47, Eq. (1) — solution for γ from Kovalevskaya's col. 46 v₃ (with π restored)
+      decl: SovietLean.Kovalevskaya1885.eq4_kov_pi_solve_gamma
+    - label: Cols. 47–48 — unique resonance root β_* ∈ (0.2399, 0.24) of 15β³ + 11β² + 9β − 3
+      decl: SovietLean.Kovalevskaya1885.exists_unique_resonance
+    - label: Cols. 47–48 — strict non-ellipticity and sign flip of γ_exact across β_*
+      decl: SovietLean.Kovalevskaya1885.gammaExact_sign
+    - label: Cols. 47–48 — strict non-ellipticity and sign flip of γ_Kov (π-restored) across β_*
+      decl: SovietLean.Kovalevskaya1885.gammaKovPi_sign
+    - label: Col. 39, Eq. (2) — equatorial reflection symmetry of the cross-section curve L
+      decl: SovietLean.Kovalevskaya1885.crossSection_symmetry
+    - label: Col. 39, Eq. (2) — inner (t = 0) and outer (t = π) radial extrema of the cross-section
+      decl: SovietLean.Kovalevskaya1885.crossSection_radial_bounds
+    - label: Col. 48 — exact curvature κ(0) = 1/(a(β + 2aγ)²) at the inner vertex facing Saturn
+      decl: SovietLean.Kovalevskaya1885.crossSection_curvature_inner
+    - label: Col. 48 — exact curvature κ(π) = 1/(a(β − 2aγ)²) at the outer vertex
+      decl: SovietLean.Kovalevskaya1885.crossSection_curvature_outer
+    - label: Col. 48 — egg-shaped vertex curvature asymmetry κ(0) ≶ κ(π) ⇔ γ ≷ 0
+      decl: SovietLean.Kovalevskaya1885.curvature_asymmetry_iff
+contributors: [Michal Shavit]
