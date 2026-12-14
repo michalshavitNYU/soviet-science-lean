@@ -1,0 +1,73 @@
+id: 1932-kolmogorov-deutung-intuitionistische-logik
+subject: logic
+title_original: Zur Deutung der intuitionistischen Logik
+title_en: On the interpretation of intuitionistic logic
+authors: [A. N. Kolmogorov]
+year: 1932
+language: de
+source: Mathematische Zeitschrift 35 (1932), 58–65.
+summary: >
+  Kolmogorov interprets Brouwer–Heyting intuitionistic logic without intuitionistic metaphysics
+  by reading formulas as mathematical problems rather than truth-valued propositions, and
+  connectives as operations on problem solutions. He verifies that every axiom of Heyting's
+  1930 propositional calculus admits a general constructive solution, explains why excluded
+  middle and double negation elimination do not, and compares the resulting calculus of
+  problems with his 1925 minimal logic. This paper is the historical origin of the
+  Brouwer–Heyting–Kolmogorov (BHK) interpretation and propositions-as-types.
+existing_translations:
+  - >
+    "On the interpretation of intuitionistic logic", in P. Mancosu (ed.), From Brouwer to
+    Hilbert: The Debate on the Foundations of Mathematics in the 1920s, Oxford University
+    Press, 1998 (as cited secondhand; translator and page range not checked against the book).
+copyright:
+  status: in-copyright
+  note: >
+    Author died in 1987 and the paper was published in 1932: still in copyright in Russia and
+    the US. No translation is hosted here; the entry carries notes and Lean only.
+translation:
+  status: none
+  translators: []
+  reviewed_by: []
+lean:
+  module: SovietLean.Logic.Kolmogorov1932
+  results:
+    - label: § 1 — constructive solution extractor for Heyting's 1930 propositional calculus (BHK / propositions-as-types)
+      decl: SovietLean.Kolmogorov1932.solve
+    - label: § 1 — soundness of Heyting's propositional calculus for the calculus of problems
+      decl: SovietLean.Kolmogorov1932.soundness
+    - label: § 1 — Heyting's adjunction rule (1.2) derived from axioms 2.1, 2.11, 2.12, 2.14 and modus ponens
+      decl: SovietLean.Kolmogorov1932.and_intro_rule
+    - label: § 2 — double negation introduction a ⊃ ¬¬a in Heyting's calculus
+      decl: SovietLean.Kolmogorov1932.dni_heyting
+    - label: § 2 — Brouwer's law ¬¬¬a ⊃ ¬a (double negation collapses on negative problems)
+      decl: SovietLean.Kolmogorov1932.tne_heyting
+    - label: § 2 — double negation of excluded middle ¬¬(a ∨ ¬a) is provable in Heyting's calculus
+      decl: SovietLean.Kolmogorov1932.lem_dn_heyting
+    - label: § 2 — law of excluded middle a ∨ ¬a is not provable in Heyting's calculus
+      decl: SovietLean.Kolmogorov1932.not_heyting_lem
+    - label: § 2 — double negation elimination ¬¬a ⊃ a is not provable in Heyting's calculus
+      decl: SovietLean.Kolmogorov1932.not_heyting_dne
+    - label: § 2 — Peirce's law ((a ⊃ b) ⊃ a) ⊃ a is not provable in Heyting's calculus
+      decl: SovietLean.Kolmogorov1932.not_heyting_peirce
+    - label: § 2 — every theorem of Heyting's calculus is classically valid
+      decl: SovietLean.Kolmogorov1932.heyting_sound_bool
+    - label: § 2 — Glivenko's theorem (classical provability of φ iff Heyting provability of ¬¬φ)
+      decl: SovietLean.Kolmogorov1932.glivenko
+    - label: § 2 — constructive solution extractor for minimal logic (Heyting without 4.1) over an arbitrary target problem c
+      decl: SovietLean.Kolmogorov1932.solveMinimal
+    - label: § 2 — soundness of minimal logic over an arbitrary target problem c
+      decl: SovietLean.Kolmogorov1932.soundness_minimal
+    - label: § 2 — Heyting's axiom 4.1 (¬a ⊃ (a ⊃ b)) is independent of minimal logic
+      decl: SovietLean.Kolmogorov1932.not_minimal_efq
+    - label: § 2 — Glivenko's theorem fails in minimal logic (¬¬(¬¬a ⊃ a) requires axiom 4.1)
+      decl: SovietLean.Kolmogorov1932.not_minimal_glivenko
+    - label: Embedding of Kolmogorov's 1925 general logic 𝔅 into minimal logic (Heyting without 4.1)
+      decl: SovietLean.Kolmogorov1932.kolmogorov1925_B_to_minimal
+    - label: Embedding of Kolmogorov's 1925 classical logic ℌ into classical propositional calculus
+      decl: SovietLean.Kolmogorov1932.kolmogorov1925_H_to_classical
+contributors: [Michal Shavit]
+help_wanted: >
+  Extend the formalization from propositional problem schemes to Kolmogorov's remarks on
+  quantified problems (universal problems as dependent products Π x, P x and existential
+  problems as dependent sums Σ x, P x), and formalize completeness of Heyting's propositional
+  calculus with respect to finite Kripke models or Heyting algebras.
