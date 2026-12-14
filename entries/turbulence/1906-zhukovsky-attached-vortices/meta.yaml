@@ -1,0 +1,88 @@
+id: 1906-zhukovsky-attached-vortices
+subject: turbulence
+title_original: О присоединенных вихрях
+title_en: On attached vortices
+authors: [N. E. Zhukovsky]
+year: 1906
+language: ru
+source: >
+  Trudy Otdeleniya fizicheskikh nauk Imperatorskogo Obshchestva lyubitelei estestvoznaniya
+  13 (1906), no. 2, 12–25 (separate offprint: Moscow, Universitetskaya tipografiya, 1906;
+  presented to the Moscow Mathematical Society on 15 November 1905). Read from N. E. Zhukovsky,
+  Polnoe sobranie sochinenii, Vol. 5: Vikhri. Teoriya kryla. Aviatsiya (Moscow–Leningrad:
+  ONTI NKTP SSSR, 1937), pp. 48–71.
+links:
+  - http://www.e-heritage.ru/Book/10075056
+  - http://www.e-heritage.ru/Catalog/ShowPub/4923
+summary: >
+  The founding memoir of modern aerodynamic lift theory. Zhukovsky introduces "attached vortices"
+  enclosed within closed streamlines representing solid cylindrical bodies in a steady 2D
+  incompressible irrotational flow. Starting from a 3D momentum-divergence identity (giving
+  d'Alembert's paradox in circulation-free flow, § 2), he proves the Kutta–Zhukovsky lift theorem
+  and moment theorem for any system of attached vortices (§ 3, Eqs. (10), (13)), determines the
+  force on each individual body and recovers the Helmholtz–Kirchhoff vortex invariants (§ 4,
+  Eqs. (16)–(18)), verifies the lift formula by direct integration around a teardrop streamline
+  and solves the circular trajectory of a falling autorotating strip (§ 5), and computes the
+  hydrodynamic force on a flat plate with twin wake vortices (§ 6).
+existing_translations: []
+copyright:
+  status: public-domain
+  note: >
+    Author died 1921 and the memoir was first published in 1906: public domain in Russia
+    (life + 70 years expired in 1991) and in the US (published before 1931). Read from the 1937
+    collected-works scan in the Russian Academy of Sciences Electronic Library "Scientific
+    Heritage of Russia" (e-heritage.ru); no scan is included here.
+translation:
+  status: none
+  translators: []
+  reviewed_by: []
+help_wanted: >
+  Add a full English translation (`translation.md`) of the Russian memoir from the 1906 original
+  (*Trudy Otdeleniya fizicheskikh nauk IOLE* 13, no. 2, pp. 12–25) or the 1937 *Polnoe sobranie
+  sochinenii* Vol. 5 reprint (pp. 48–69, digitized at e-heritage.ru).
+lean:
+  module: SovietLean.Turbulence.Zhukovsky1906
+  results:
+    - label: General Laurent velocity — circulation ∮ w'(z) dz = Γ
+      decl: SovietLean.Zhukovsky1906.circulation_laurent
+    - label: § 2 — D'Alembert's paradox (Γ = 0 ⇒ zero resultant force)
+      decl: SovietLean.Zhukovsky1906.dalembert_paradox_laurent
+    - label: § 3 — Blasius–Kutta–Zhukovsky lift theorem for finite Laurent flows
+      decl: SovietLean.Zhukovsky1906.blasius_force_laurent
+    - label: § 3 — Asymptotic Blasius–Kutta–Zhukovsky force for w'(z) = (u − iv) − iΓ/(2πz) + O(z⁻²)
+      decl: SovietLean.Zhukovsky1906.blasius_force_tendsto
+    - label: § 3 — Lift force orthogonality to freestream and magnitude |P| = |ρΓ||v_∞|
+      decl: SovietLean.Zhukovsky1906.lift_orthogonal_and_norm
+    - label: § 3, Eq. (9) — Circulation of N attached vortices equals 2 ∑ kₙ
+      decl: SovietLean.Zhukovsky1906.circulation_vortices
+    - label: § 3, Eq. (10) — Resultant force P_x = 2ρv ∑ kₙ, P_y = −2ρu ∑ kₙ on N attached vortices
+      decl: SovietLean.Zhukovsky1906.zhukovsky_force_vortices
+    - label: § 3, Eq. (11) — Polar form of Zhukovsky's moment integral L = −ρR ∫ f_R f_θ dθ
+      decl: SovietLean.Zhukovsky1906.blasiusMoment_eq_polar_integral
+    - label: § 3, Eq. (13) — Resultant moment L = −2ρ ∑ kₙ(xₙu + yₙv) on N attached vortices
+      decl: SovietLean.Zhukovsky1906.zhukovsky_moment_vortices
+    - label: § 4, Eq. (17) — Uniform rectilinear motion of the center of vorticity
+      decl: SovietLean.Zhukovsky1906.vortex_center_velocity
+    - label: § 4, p. 56 — Moment-velocity identity ∑ kₙ(uₙxₙ + vₙyₙ) = u ∑ kₙxₙ + v ∑ kₙyₙ
+      decl: SovietLean.Zhukovsky1906.vortex_moment_sum_eq
+    - label: § 4, Eq. (18) — Conservation of moment of inertia of free vortices
+      decl: SovietLean.Zhukovsky1906.vortex_moment_of_inertia_conserved
+    - label: Direct Bernoulli pressure integration on the circular cylinder (drag = 0, lift = −ρuΓ)
+      decl: SovietLean.Zhukovsky1906.cylinder_pressure_force
+    - label: Stagnation-point condition on the circular cylinder (|Γ| ≤ 4πa|u|)
+      decl: SovietLean.Zhukovsky1906.cylinder_stagnation_iff
+    - label: § 5, Eqs. (21)–(22), (24) — Single-vortex stagnation condition k = −πuy₁ and lift P_y = 2ρπy₁u²
+      decl: SovietLean.Zhukovsky1906.teardrop_stagnation_condition
+    - label: § 5, Eqs. (25)–(27) — Direct verification of Zhukovsky's teardrop loop integral
+      decl: SovietLean.Zhukovsky1906.teardrop_loop_direct_integral
+    - label: § 5, p. 60 — Teardrop loop height bound 1 < y₂/y₁ < 1 + e⁻¹ < 3/2
+      decl: SovietLean.Zhukovsky1906.teardrop_loop_height_bound
+    - label: § 5, Eqs. (28)–(30) — Circular trajectory of the falling autorotating plate
+      decl: SovietLean.Zhukovsky1906.falling_plate_circular_trajectory
+    - label: § 6, Eqs. (35)–(36) — Algebraic reduction of the twin-vortex flat-plate velocity
+      decl: SovietLean.Zhukovsky1906.plate_twin_vortex_reduction
+    - label: § 6, p. 66 — Velocity at the plate edge A (with omitted π restored)
+      decl: SovietLean.Zhukovsky1906.plate_edge_velocity
+    - label: § 6, Eqs. (35), (39)–(40) — Drag force on the flat plate (with omitted ρ restored)
+      decl: SovietLean.Zhukovsky1906.plate_drag_formula
+contributors: [Michal Shavit]
