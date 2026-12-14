@@ -32,3 +32,4 @@ public import SovietLean.Analysis.Kantorovich1942
 public import SovietLean.Turbulence.Kolmogorov1941Turbulence
 public import SovietLean.Analysis.Kolmogorov1954KAM
 public import SovietLean.Probability.Kolmogorov1936
+public import SovietLean.Probability.Kolmogorov1931

@@ -1,0 +1,80 @@
+id: 1931-kolmogorov-analytische-methoden
+subject: probability
+title_original: Über die analytischen Methoden in der Wahrscheinlichkeitsrechnung
+title_en: On analytical methods in probability theory
+authors: [A. N. Kolmogorov]
+year: 1931
+language: de
+source: Mathematische Annalen 104 (1931), 415–458.
+summary: >
+  Founds the analytical theory of continuous-time Markov processes from the Chapman–Kolmogorov
+  equation, deriving the backward and forward systems of differential equations for transition
+  probabilities. This entry formalizes the finite-state continuous-time theory: stochastic and
+  Q-matrices, the matrix-exponential Markov semigroup, the time-homogeneous and time-inhomogeneous
+  Kolmogorov forward and backward equations, uniqueness, and stationary distributions.
+existing_translations:
+  - >
+    "On analytical methods in probability theory", in Selected Works of A. N. Kolmogorov,
+    Vol. II: Probability Theory and Mathematical Statistics, ed. A. N. Shiryaev, Kluwer, 1992,
+    pp. 62–108.
+  - >
+    Russian translation: «Об аналитических методах в теории вероятностей», Uspekhi
+    Matematicheskikh Nauk 5 (1938), 5–41.
+copyright:
+  status: in-copyright
+  note: >
+    Author died in 1987 and the paper was published in 1931: still in copyright in Russia
+    (life + 70 years, plus 4 years wartime extension) and in the US (published in 1931, not
+    before 1931). No translation is hosted here; the entry carries notes and Lean only.
+translation:
+  status: none
+  translators: []
+  reviewed_by: []
+lean:
+  module: SovietLean.Probability.Kolmogorov1931
+  results:
+    - label: Diagonal entries of a Q-matrix are nonpositive
+      decl: SovietLean.Kolmogorov1931.IsQMatrix.diag_nonpos
+    - label: Initial condition P(0) = I
+      decl: SovietLean.Kolmogorov1931.semigroup_zero
+    - label: Chapman–Kolmogorov equation (matrix form)
+      decl: SovietLean.Kolmogorov1931.chapman_kolmogorov
+    - label: Chapman–Kolmogorov equation (entrywise)
+      decl: SovietLean.Kolmogorov1931.chapman_kolmogorov_apply
+    - label: Kolmogorov backward equation (matrix form)
+      decl: SovietLean.Kolmogorov1931.kolmogorov_backward
+    - label: Kolmogorov backward equation (entrywise)
+      decl: SovietLean.Kolmogorov1931.kolmogorov_backward_apply
+    - label: Kolmogorov forward equation (matrix form)
+      decl: SovietLean.Kolmogorov1931.kolmogorov_forward
+    - label: Kolmogorov forward equation (entrywise)
+      decl: SovietLean.Kolmogorov1931.kolmogorov_forward_apply
+    - label: Row sums of exp(t Q) equal 1
+      decl: SovietLean.Kolmogorov1931.semigroup_row_sum
+    - label: Nonnegativity of exp(t Q) for t ≥ 0
+      decl: SovietLean.Kolmogorov1931.semigroup_nonneg
+    - label: Stochasticity of exp(t Q) for t ≥ 0
+      decl: SovietLean.Kolmogorov1931.semigroup_isStochastic
+    - label: Characterization of Q-matrices via stochastic semigroups
+      decl: SovietLean.Kolmogorov1931.semigroup_isStochastic_iff
+    - label: Uniqueness for the forward equation
+      decl: SovietLean.Kolmogorov1931.unique_of_kolmogorov_forward
+    - label: Uniqueness for the backward equation
+      decl: SovietLean.Kolmogorov1931.unique_of_kolmogorov_backward
+    - label: Time-inhomogeneous forward equation (matrix form)
+      decl: SovietLean.Kolmogorov1931.inhomogeneous_forward
+    - label: Time-inhomogeneous forward equation (entrywise)
+      decl: SovietLean.Kolmogorov1931.inhomogeneous_forward_apply
+    - label: Time-inhomogeneous backward equation (matrix form)
+      decl: SovietLean.Kolmogorov1931.inhomogeneous_backward
+    - label: Time-inhomogeneous backward equation (entrywise)
+      decl: SovietLean.Kolmogorov1931.inhomogeneous_backward_apply
+    - label: Stationary distributions (π Q = 0 iff π P(t) = π for all t ≥ 0)
+      decl: SovietLean.Kolmogorov1931.stationary_iff
+contributors: [Michal Shavit]
+help_wanted: >
+  Formalize the continuous-state diffusion theory (Chapter IV of the paper): derive the
+  Kolmogorov backward parabolic PDE and the forward (Fokker–Planck) parabolic PDE for transition
+  densities p(s, x, t, y) from the Chapman–Kolmogorov integral equation and the infinitesimal
+  drift and diffusion moments. Also verify the exact section and equation numbers in the 1931
+  Mathematische Annalen text against a physical scan and refine the result labels accordingly.
