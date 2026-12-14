@@ -91,7 +91,13 @@ All results in `SovietLean/HighEnergy/Friedmann1922.lean` are fully proved; noth
 | ... $R(0) = 0$, $R(\pi A/c) = 0$, $R(\pi A/(2c)) = A$ | `periodicWorld_zero`, `periodicWorld_period`, `periodicWorld_half` | proved |
 | ... $R$ has period $\pi A/c$, as in (15) | `periodicWorld_periodic` | proved |
 | ... $0 \le R \le A$ ($x_0 = A$ when $\lambda = 0$) | `periodicWorld_le` | proved |
-| (7), (11)–(14) as integrals; root monotonicity in §2.3; periodicity for all $\lambda < 0$ | — | open |
+| §2.3: unique roots $x_0 = \Theta(\lambda, A) \in (0, \frac32 A)$ ($\lambda < \lambda_1$) and $x_0' = \vartheta(\lambda, A) \in (\frac32 A, \infty)$ ($0 < \lambda < \lambda_1$); unique positive root for $\lambda < 0$ | `existsUnique_thetaRoot`, `existsUnique_varthetaRoot`, `existsUnique_pos_root_of_neg` | proved |
+| §2.3: $\Theta(\lambda, A)$ strictly increasing in $\lambda$ and $A$; $\vartheta(\lambda, A)$ strictly decreasing in $\lambda$ and $A$ | `thetaRoot_strictMono_lam`, `thetaRoot_strictMono_A`, `varthetaRoot_strictAnti_lam`, `varthetaRoot_strictAnti_A` | proved |
+| (14) ⇒ (15), $\lambda = 0$: $\sqrt{x/(A - x)}$ integrable on $(0, A)$, integral $\pi A/2$, $(2/c)\int_0^A = \pi A/c$, matching the cycloid's equation and period | `period_integral_zero_integrableOn`, `period_integral_zero_Ioo`, `eq14_zero`, `periodicWorld_friedmann_eq` | proved |
+| (12), §2.4: time since creation $t'$ strictly increasing in $R_0$, strictly decreasing in $A$ and $\lambda$ | `creationTime_strictMono_R0`, `creationTime_strictAnti_A`, `creationTime_strictAnti_lam` | proved |
+| (12), §2.4: finite bound if $A > \frac23 R_0$; divergence $t'(\lambda) \to +\infty$ as $\lambda \to \lambda_1^+$ if $A \le \frac23 R_0$ | `creationTime_le_critical_of_lt`, `creationTime_tendsto_atTop` | proved |
+| (14), §2.6: finite positive world period $t_\pi = 2 t_{\text{half}}$ for every $\lambda < \lambda_1$ (and $t_\pi = \pi A/c$ at $\lambda = 0$) | `timeIntegrand_integrableOn_thetaRoot`, `halfPeriod_pos`, `worldPeriod_zero_eq` | proved |
+| §2.6: continuous periodic solution $R(t)$ of (6) with period $t_\pi$ and $0 \le R \le \Theta(\lambda, A)$ for every $\lambda < \lambda_1$ (in particular every $\lambda < 0$) | `generalPeriodicWorld_eq6`, `generalPeriodicWorld_periodic`, `generalPeriodicWorld_bounds`, `periodic_world_of_neg` | proved |
 | reduction of Einstein's equations (A)–(D₃) to (4), (5) | — | open |
 
 How the formal statements match the paper.
@@ -115,14 +121,44 @@ How the formal statements match the paper.
 - **Monotonic world.** `monotonic_world` proves the qualitative statement of §2.4: if
   $\lambda > \lambda_1$, a positive solution of (6) on a time interval has $R' \ne 0$, so $R$ is
   strictly monotone there. Which direction is a choice of the sign of time, as Friedmann notes.
-- **Periodic world.** Friedmann gives no closed form. For $\lambda = 0$ the integral (7) can be
-  done exactly, and the solution is a cycloid:
+- **Periodic world ($\lambda = 0$) and Eq. (14).** Friedmann gives no closed form. For $\lambda = 0$
+  the integral (7) can be done exactly, and the solution is a cycloid:
   $$R = \frac{A}{2}(1 - \cos\eta), \qquad t = \frac{A}{2c}(\eta - \sin\eta).$$
   The Lean file defines $R(t)$ by inverting $\eta \mapsto \eta - \sin\eta$ and proves that it
   solves (6) at every time with $R(t) \ne 0$. At the zeros, $R = 0$ and (6) is singular. The
   radius starts at $0$, reaches $A$ at $t = \pi A/(2c)$, returns to $0$ at $t = \pi A/c$ and
-  repeats. So for $\lambda = 0$ the world period (15), $t_\pi = \pi A/c$, is exact, not just an
-  approximation.
+  repeats. The improper integral (14) for $\lambda = 0$ is evaluated directly by the change of
+  variables $x = A \sin^2\theta$ on $(0, \pi/2)$ using Mathlib's 1D change-of-variables theorem,
+  establishing both integrability on $(0, A)$ and $(2/c)\int_0^A \sqrt{x/(A - x)}\,dx = \pi A/c$,
+  so for $\lambda = 0$ the world period (15) is exact.
+- **Root monotonicity (§2.3).** Solving the cubic family (10) for $y = (x - A)/x^3$, the function
+  $x \mapsto (x - A)/x^3$ is strictly increasing on $(0, \frac32 A]$ and strictly decreasing on
+  $[\frac32 A, \infty)$, with unique maximum $4/(27 A^2)$ at $x = \frac32 A$. This yields
+  existence and uniqueness of $x_0 = \Theta(\lambda, A) \in (0, \frac32 A)$ for all
+  $\lambda < \lambda_1$ (and its uniqueness among all positive roots when $\lambda < 0$) and of
+  $x_0' = \vartheta(\lambda, A) \in (\frac32 A, \infty)$ for $0 < \lambda < \lambda_1$, together
+  with strict monotonicity of $\Theta$ (increasing in both $\lambda$ and $A$) and $\vartheta$
+  (decreasing in both $\lambda$ and $A$).
+- **Time since creation, Eq. (12) (§2.4).** For $\lambda > \lambda_1 = 4c^2/(9A^2)$, the
+  integrand $\sqrt{x/(A - x + \frac{\lambda}{3c^2}x^3)}$ is continuous on $[0, R_0]$, giving
+  strict monotonicity of $t'(c, \lambda, A, R_0)$ in $R_0$ (increasing), $A$ (decreasing), and
+  $\lambda$ (decreasing). When $A > \frac23 R_0$, the critical radicand at $\lambda = \lambda_1$
+  remains strictly positive on $[0, R_0]$, bounding $t'$ uniformly. When $A \le \frac23 R_0$, the
+  exact factorization
+  $A - x + \frac{\lambda}{3c^2}x^3 = \frac{(2x - 3A)^2(x + 3A)}{27A^2} + \frac{\lambda - \lambda_1}{3c^2}x^3$
+  bounds the integrand from below on $[3A/4, 3A/2]$ by a multiple of $(3A/2 - x + \varepsilon)^{-1}$
+  with $\varepsilon \propto \sqrt{\lambda - \lambda_1}$, yielding a logarithmic lower bound that
+  diverges to $+\infty$ as $\lambda \to \lambda_1^+$.
+- **General periodic worlds for all $\lambda < \lambda_1$ (including all $\lambda < 0$, §2.6).**
+  Factoring the cubic at $x_0 = \Theta(\lambda, A)$ as $(x_0 - x) Q(x)$ shows that $Q(x)$ is
+  bounded above and below by positive constants on $[0, x_0]$, proving that the improper
+  half-period integral $t_{\text{half}} = (1/c)\int_0^{x_0} \sqrt{x/\operatorname{radicand}(x)}\,dx$
+  is finite and strictly positive. Inverting the continuous strictly increasing ascent-time map
+  $r \mapsto (1/c)\int_0^r$ on $[0, x_0]$ and folding time symmetrically with period
+  $t_\pi = 2 t_{\text{half}}$ produces a continuous periodic scale factor
+  `generalPeriodicWorld c lam A` oscillating between $0$ and $x_0$ that solves (6) at every time
+  $t$ with $R(t) \ne 0$, including the smooth turning points $R(t) = x_0$ where $R'(t) = 0$.
+  `periodic_world_of_neg` packages this explicitly for every $\lambda < 0$.
 
 ## Remarks on the original
 
