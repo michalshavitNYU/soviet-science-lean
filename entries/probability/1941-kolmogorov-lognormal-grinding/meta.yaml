@@ -7,10 +7,13 @@ year: 1941
 language: ru
 source: Doklady Akademii Nauk SSSR 31(2) (1941), 99–101.
 summary: >
-  Explains why crushed particles have log-normally distributed sizes: if each break shrinks
-  a particle by a random factor independent of its size, the logarithm of size is a sum of
-  independent terms, and the central limit theorem applies. The idea later reappears in
-  Kolmogorov's 1962 log-normal refinement of turbulence theory.
+  Explains why crushed particles have log-normally distributed sizes: in a discrete-time
+  self-similar breakage process where each particle independently splits into fragments whose
+  relative-size intensity measure does not depend on particle size, the normalized expected
+  particle-size distribution satisfies a convolution recurrence whose logarithmic variable obeys
+  the central limit theorem, converging to the normal distribution function Φ(x). The same
+  multiplicative cascade idea later reappears in Kolmogorov's 1962 log-normal refinement of
+  turbulence theory.
 copyright:
   status: in-copyright
   note: Author died 1987. No translation is hosted here; the entry carries notes and Lean only.
@@ -27,8 +30,31 @@ lean:
       decl: SovietLean.Kolmogorov1941.log_size_variance
     - label: Log-normal limit law (lineage form)
       decl: SovietLean.Kolmogorov1941.lognormal_limit
+    - label: Multiplicative integral recurrence for expected particle count N(r, t + 1) = ∫ N(r / k, t) dQ(k)
+      decl: SovietLean.Kolmogorov1941.expectedCountLE_succ
+    - label: Additive convolution recurrence in log-size T(x, t + 1) = ∫ T(x − u, t) dQ̃(u)
+      decl: SovietLean.Kolmogorov1941.logCountMeasure_Iic_succ
+    - label: Exponential growth of total expected particle count N(t) = N(0) · Q(ℝ)^t
+      decl: SovietLean.Kolmogorov1941.totalExpectedCount_eq
+    - label: Spine / many-to-one identity for the normalized expected log-size distribution
+      decl: SovietLean.Kolmogorov1941.spine_identity
+    - label: Spine random-walk representation of the normalized expected particle histogram
+      decl: SovietLean.Kolmogorov1941.spine_random_walk_identity
+    - label: One-step branching expectation equals multiplicative convolution
+      decl: SovietLean.Kolmogorov1941.expectedPopMeasure_stepPop
+    - label: Expected particle-count measure of the concrete branching fragmentation process
+      decl: SovietLean.Kolmogorov1941.expectedPopMeasure_popDist
+    - label: Explicit Gaussian integral formula for the standard normal CDF Φ(x)
+      decl: SovietLean.Kolmogorov1941.stdNormalCDF_eq_integral
+    - label: Weak convergence of the standardized expected log-size distribution to N(0, 1)
+      decl: SovietLean.Kolmogorov1941.standardized_convPow_weak_limit
+    - label: Kolmogorov's population log-normal limit theorem (general initial size distribution)
+      decl: SovietLean.Kolmogorov1941.population_lognormal_limit
+    - label: Kolmogorov's population log-normal limit theorem (single initial particle)
+      decl: SovietLean.Kolmogorov1941.population_lognormal_limit_single_particle
+    - label: Population log-normal limit theorem for the concrete branching fragmentation process
+      decl: SovietLean.Kolmogorov1941.branching_population_lognormal_limit
 contributors: [Michal Shavit]
 help_wanted: >
-  Formalize Kolmogorov's population statement: in the breakage process, the expected number
-  of particles of log-size below x, suitably normalized, tends to a normal distribution
-  function. Also: record the paper's own numbering in the labels.
+  Verify the paper's exact equation numbering against a scan of the 1941 Doklady AN SSSR
+  original and cite those numbers in the Lean result labels.
