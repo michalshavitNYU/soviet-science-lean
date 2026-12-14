@@ -20,3 +20,4 @@ public import SovietLean.Analysis.Suslin1917
 public import SovietLean.Analysis.Urysohn1925Metrization
 public import SovietLean.Mechanics.Kovalevskaya1889
 public import SovietLean.Analysis.Urysohn1925Connected
+public import SovietLean.Analysis.Kovalevskaya1875
