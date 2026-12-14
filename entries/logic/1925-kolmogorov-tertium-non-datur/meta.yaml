@@ -12,10 +12,10 @@ summary: >
   Kolmogorov gives axioms for the logic of implication and negation that are valid for every
   judgement (today: minimal logic) and shows that adding double negation gives Hilbert's
   classical logic. He then puts a double negation in front of every subformula and proves that
-  every classical derivation becomes a derivation without the law of excluded middle. So
-  classical mathematics stays correct when each statement is read as its own double negation,
-  its "pseudotruth". This is the first double-negation translation, now called the Kolmogorov
-  translation.
+  every classical derivation becomes a derivation without the law of excluded middle, extending
+  the analysis in chapter V to universal and existential quantifiers. So classical mathematics
+  stays correct when each statement is read as its own double negation, its "pseudotruth". This
+  is the first double-negation translation, now called the Kolmogorov translation.
 existing_translations:
   - >
     "On the principle of excluded middle", transl. J. van Heijenoort, in J. van Heijenoort (ed.),
@@ -61,8 +61,38 @@ lean:
       decl: SovietLean.Kolmogorov1925.not_B_dne
     - label: Hilbert's axiom A → (Ā → B) is not provable in 𝔅; not in the paper (cf. ch. II § 4)
       decl: SovietLean.Kolmogorov1925.not_B_efq
+    - label: Ch. IV–V — main theorem, first-order part (Γ ⊢ A in ℌ₁ ⇒ Γ* ⊢ A* in 𝔅₁)
+      decl: SovietLean.Kolmogorov1925.FO.fo_kolmogorov
+    - label: Converse of first-order main theorem (Γ* ⊢ A* in 𝔅₁ ⇒ Γ ⊢ A in ℌ₁); not in the paper
+      decl: SovietLean.Kolmogorov1925.FO.fo_kolmogorov_converse
+    - label: First-order equivalence (Γ ⊢ A in ℌ₁ ⇔ Γ* ⊢ A* in 𝔅₁); not in the paper
+      decl: SovietLean.Kolmogorov1925.FO.fo_kolmogorov_iff
+    - label: Every first-order formula is equivalent to its translation A* in ℌ₁
+      decl: SovietLean.Kolmogorov1925.FO.fo_kol_equiv_H
+    - label: Every translated first-order formula is of type A· (n(A*) → A* in 𝔅₁)
+      decl: SovietLean.Kolmogorov1925.FO.fo_stable_kol
+    - label: Ch. V — Principle P (universal generalization rule)
+      decl: SovietLean.Kolmogorov1925.FO.fo_principle_P
+    - label: Ch. V, formula (59) — ¬(a)A(a) → (Ea)¬A(a) in ℌ₁ (uses double negation)
+      decl: SovietLean.Kolmogorov1925.FO.fo_f59
+    - label: Ch. V, formula (60) — (Ea)¬A(a) → ¬(a)A(a) in 𝔅₁
+      decl: SovietLean.Kolmogorov1925.FO.fo_f60
+    - label: Ch. V, formula (61) — ¬(Ea)A(a) → (a)¬A(a) in 𝔅₁
+      decl: SovietLean.Kolmogorov1925.FO.fo_f61
+    - label: Ch. V, formula (62) — (a)¬A(a) → ¬(Ea)A(a) in 𝔅₁
+      decl: SovietLean.Kolmogorov1925.FO.fo_f62
+    - label: Ch. V — (a)A(a) → ¬(Ea)¬A(a) in 𝔅₁
+      decl: SovietLean.Kolmogorov1925.FO.fo_all_imp_not_ex_not
+    - label: Ch. V — ¬(Ea)¬A(a) → (a)A(a) in ℌ₁ (uses double negation)
+      decl: SovietLean.Kolmogorov1925.FO.fo_not_ex_not_imp_all
+    - label: Ch. V — (Ea)A(a) → ¬(a)¬A(a) in 𝔅₁
+      decl: SovietLean.Kolmogorov1925.FO.fo_ex_imp_not_all_not
+    - label: Ch. V — ¬(a)¬A(a) → (Ea)A(a) in ℌ₁ (uses double negation)
+      decl: SovietLean.Kolmogorov1925.FO.fo_not_all_not_imp_ex
+    - label: Formula (59) is not provable in 𝔅₁ (Kripke countermodel); not in the paper
+      decl: SovietLean.Kolmogorov1925.FO.fo_not_B_f59
+    - label: ¬(Ea)¬A(a) → (a)A(a) is not provable in 𝔅₁; not in the paper
+      decl: SovietLean.Kolmogorov1925.FO.fo_not_B_not_ex_not_imp_all
+    - label: ¬(a)¬A(a) → (Ea)A(a) is not provable in 𝔅₁; not in the paper
+      decl: SovietLean.Kolmogorov1925.FO.fo_not_B_not_all_not_imp_ex
 contributors: [Michal Shavit]
-help_wanted: >
-  Formalize the quantifier part of chapter V: Kolmogorov's axioms I–IV (63) for (a) and (Ea),
-  his principle P, and the proofs of formulas (59)–(62), with (59) using double negation. A
-  first-order version of the main theorem (translating (a)A(a) to n(a)nA(a)) would follow.
