@@ -61,17 +61,49 @@ $V_1(t) = V(1 - e^{-\frac{4\pi}{3} c^3 \beta t^3})$ (5c).
 | Poisson count with mean $r$ is $0$ with probability $e^{-r}$ | `void_prob` | proved |
 | (3) in Poisson form: $P$ uncrystallized with probability $e^{-\frac{4\pi}{3}c^3\Omega}$ | `uncrystallized_prob` | proved |
 | independent regions: void probabilities multiply | `void_prob_add` | proved |
-| (1) ⇒ (2): $\prod_i (1 - \alpha V' \Delta t') \to e^{-\int \alpha V'}$ | — | open |
+| Riemann sum convergence along arbitrary tagged partitions | `riemannSum_tendsto_integral` | proved |
+| (1) ⇒ (2): $\prod_i (1 - \alpha(t_i) V'(t_i) \Delta t_i) \to e^{-\int_0^t \alpha V'}$ (tagged & uniform) | `eq1_to_eq2_tagged`, `eq1_to_eq2_uniform` | proved |
+| (1) ⇒ (2), (3): exact right-endpoint product with $V'(t') = \frac{4\pi}{3}c^3(\int_{t'}^t k)^3$ | `eq1_to_eq2_kolmogorov` | proved |
+| Law of Rare Events: discrete independent cells $\to \mathrm{Po}(\int_0^t \alpha V')$ | `poissonBinomialPMF_eq_prob`, `poissonBinomialPMF_tendsto_poisson`, `discrete_nucleation_tendsto_poisson` | proved |
+| §1 space-time Poisson point process: $\mathrm{Po}(\Lambda(A))$ counts & disjoint independence | `pointCount_hasLaw_poisson`, `pointCount_indepFun_of_disjoint` | proved |
+| §1 infinitesimal assumptions: $P(X=1) = r + O(r^2)$, $P(X \ge 2) \le r^2/2$ | `poisson_infinitesimal_one`, `poisson_infinitesimal_ge_two` | proved |
+| §2 3D backward crystallization cone intensity $(\alpha\,dt' \otimes \mathrm{vol}_3)(C(P,t)) = \frac{4\pi}{3}c^3\Omega$ | `intensity_crystallizationCone` | proved |
+| §1–§2 derivation of `uncrystallized_prob` from the space-time Poisson process on $[0,T]\times V$ | `spaceTime_nucleation_hasLaw_cone`, `spaceTime_uncrystallized_prob` | proved |
 
 How the formal statements match the paper:
 
 - $\Omega$ is defined exactly as in (4), with interval integrals; $p(t)$ exactly as in (3).
-- The paper derives the Poisson structure from the infinitesimal assumption of §1 through the
-  product (1). The Lean file does not formalize that limit. Instead, `uncrystallized_prob`
-  assumes what the limit yields: the number of centres in the covering cone is Poisson with
-  mean $\frac{4\pi}{3}c^3\Omega$. It then concludes that the probability of "$P$ not yet
-  crystallized" is $1 - p(t)$. The Poisson law is Mathlib's `poissonMeasure`; `void_prob_add`
-  uses Mathlib's theorem that independent Poisson variables add.
+- **Passage from Eq. (1) to Eq. (2).** `eq1_to_eq2_tagged` proves the product limit
+  $\prod_i (1 - \alpha(t_i) V'(t_i) \Delta t_i) \to \exp(-\int_0^t \alpha(s) V'(s)\,ds)$ for
+  continuous $\alpha, V'$ on $[0, t]$ along arbitrary tagged partitions whose mesh tends to $0$
+  (using $|\log(1 - u) + u| \le 2u^2$ for $|u| \le 1/2$ and uniform-continuity Riemann sum
+  convergence `riemannSum_tendsto_integral`). `eq1_to_eq2_uniform` specializes to uniform
+  left-endpoint partitions $t_i = i \cdot t/n$, and `eq1_to_eq2_kolmogorov` specializes to
+  Kolmogorov's exact right-endpoint formula with $t_i = i\Delta t'$ ($i = 1, \dots, s$) and
+  $V'(t') = \frac{4\pi}{3} c^3 (\int_{t'}^t k(\tau)\,d\tau)^3$, converging to $1 - p(t)$.
+- **Law of Rare Events.** `poissonBinomialPMF_eq_prob` expresses the count of independent
+  Bernoulli trials as `poissonBinomialPMF`; `poissonBinomialPMF_tendsto_poisson` proves that
+  for every $k \in \mathbb{N}$ this PMF converges to $e^{-\Lambda} \Lambda^k / k!$ whenever
+  $\sum p_i \to \Lambda$ and $\max_i p_i \to 0$; `discrete_nucleation_tendsto_poisson` applies
+  this to the discrete time-step nucleation model to recover Mathlib's `poissonMeasure`.
+- **Space-time Poisson nucleation model of §1 and derivation of Eq. (3).** On any nonempty
+  measurable space $E$ with finite intensity measure $\Lambda$, `poissonPointProcessMeasure Λ`
+  constructs a Poisson point process on $\mathbb{N} \times (\mathbb{N} \to E)$ by pairing
+  Mathlib's `poissonMeasure` (for the total count) with Mathlib's `Measure.infinitePi` (for
+  i.i.d. positions from the normalized intensity). `pointCount_hasLaw_poisson` and
+  `pointCount_indepFun_of_disjoint` prove that counts in measurable sets follow
+  $\mathrm{Po}(\Lambda(A))$ and are independent on disjoint sets; `poisson_infinitesimal_one`
+  and `poisson_infinitesimal_ge_two` verify Kolmogorov's §1 infinitesimal axioms. In
+  $\mathbb{R} \times \mathbb{R}^3$ (`EuclideanSpace ℝ (Fin 3)`),
+  `intensity_crystallizationCone` evaluates the intensity measure $(\alpha\,dt') \otimes \mathrm{vol}_3$
+  of the isotropic backward crystallization cone $C(P, t)$ via Mathlib's
+  `EuclideanSpace.volume_ball_fin_three` and Tonelli's theorem to get $\frac{4\pi}{3} c^3 \Omega$.
+  Restricting to a finite-volume sample $[0, T] \times V$ for an interior point $P$ satisfying
+  §2's boundary-distance condition $B(P, c\int_0^t k) \subseteq V$,
+  `spaceTime_nucleation_hasLaw_cone` proves that the cone count follows
+  $\mathrm{Po}(\frac{4\pi}{3} c^3 \Omega)$, and `spaceTime_uncrystallized_prob` invokes
+  `uncrystallized_prob` directly to conclude $P(\text{cone empty}) = 1 - p(t)$. The earlier
+  abstract lemmas `void_prob`, `uncrystallized_prob`, and `void_prob_add` remain intact.
 - (7a) is proved in exact form, using Mathlib's evaluation
   $\int_0^\infty e^{-b x^p}dx = b^{-1/p}\,\Gamma(1/p + 1)$, so
   $\int_0^\infty e^{-\xi^4}d\xi = \Gamma(5/4)$. The numerical constant $0.9$ is not formalized.

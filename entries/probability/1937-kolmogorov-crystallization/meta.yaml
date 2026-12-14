@@ -56,8 +56,32 @@ lean:
       decl: SovietLean.Kolmogorov1937.uncrystallized_prob
     - label: Void probabilities of independent regions multiply (the product in Eq. (1))
       decl: SovietLean.Kolmogorov1937.void_prob_add
+    - label: Riemann sum convergence for continuous functions along tagged partitions
+      decl: SovietLean.Kolmogorov1937.riemannSum_tendsto_integral
+    - label: §2, Eq. (1) ⇒ (2) — ∏ (1 − α(tᵢ) V′(tᵢ) Δtᵢ) → exp(−∫₀ᵗ α V′) for tagged partitions
+      decl: SovietLean.Kolmogorov1937.eq1_to_eq2_tagged
+    - label: §2, Eq. (1) ⇒ (2) — uniform-partition product limit tᵢ = i · t / n
+      decl: SovietLean.Kolmogorov1937.eq1_to_eq2_uniform
+    - label: §2, Eq. (1) ⇒ (2), (3) — right-endpoint product with V′(t′) = (4π/3) c³ (∫_{t′}^t k)³ tends to 1 − p(t)
+      decl: SovietLean.Kolmogorov1937.eq1_to_eq2_kolmogorov
+    - label: §2 — independent Bernoulli cell count equals the Poisson-binomial PMF
+      decl: SovietLean.Kolmogorov1937.poissonBinomialPMF_eq_prob
+    - label: Law of Rare Events — Poisson-binomial PMF converges to exp(−Λ) Λᵏ / k!
+      decl: SovietLean.Kolmogorov1937.poissonBinomialPMF_tendsto_poisson
+    - label: §1–§2 — discrete time-step nucleation counts converge in law to Po(∫₀ᵗ α V′)
+      decl: SovietLean.Kolmogorov1937.discrete_nucleation_tendsto_poisson
+    - label: §1 — constructed space-time Poisson point process has Po(Λ(A)) counts
+      decl: SovietLean.Kolmogorov1937.pointCount_hasLaw_poisson
+    - label: §1 — counts in disjoint measurable regions are independent
+      decl: SovietLean.Kolmogorov1937.pointCount_indepFun_of_disjoint
+    - label: §1, assumption 1 — |P(X = 1) − r| ≤ r² for X ~ Po(r)
+      decl: SovietLean.Kolmogorov1937.poisson_infinitesimal_one
+    - label: §1, assumption 1 — P(X ≥ 2) ≤ r² / 2 for X ~ Po(r)
+      decl: SovietLean.Kolmogorov1937.poisson_infinitesimal_ge_two
+    - label: §2 — intensity of the 3D backward crystallization cone equals (4π/3) c³ Ω
+      decl: SovietLean.Kolmogorov1937.intensity_crystallizationCone
+    - label: §1–§2 — space-time Poisson count in the backward cone follows Po((4π/3) c³ Ω)
+      decl: SovietLean.Kolmogorov1937.spaceTime_nucleation_hasLaw_cone
+    - label: §2, Eq. (3) — uncrystallized probability derived from the constructed space-time Poisson process
+      decl: SovietLean.Kolmogorov1937.spaceTime_uncrystallized_prob
 contributors: [Michal Shavit]
-help_wanted: >
-  Formalize the passage from Eq. (1) to Eq. (2): for continuous α and V′, the product
-  ∏ (1 − α(tᵢ) V′(tᵢ) Δt′) tends to exp(−∫₀ᵗ α V′ dt′) as Δt′ → 0. Better still, construct the
-  space-time Poisson process of §1 and derive the Poisson count used in `uncrystallized_prob`.
