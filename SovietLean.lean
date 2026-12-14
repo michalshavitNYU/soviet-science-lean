@@ -34,3 +34,4 @@ public import SovietLean.Analysis.Kolmogorov1954KAM
 public import SovietLean.Probability.Kolmogorov1936
 public import SovietLean.Probability.Kolmogorov1931
 public import SovietLean.Probability.Kolmogorov1958Entropy
+public import SovietLean.NumberTheory.Zolotarev1872Reciprocity
