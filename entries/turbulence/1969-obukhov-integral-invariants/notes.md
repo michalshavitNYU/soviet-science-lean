@@ -61,7 +61,13 @@ All statements are in Obukhov's "Cartesian" coordinates $g_{ik} = \delta_{ik}$.
 | canonical $n=3$ form is admissible iff $p+q+r=0$ | `canonical_cyclic` | proved |
 | $E$ and $I$ conserved for $n = 3$ | `rigid_body_integrals` | proved |
 | $N = n(n+2)(n-2)/3$ for $n \ge 2$ | `finrank_shtSpace` | proved |
-| Millionshchikov closure ⇒ exact Gaussian, second integral | — | not yet stated |
+| Dikii's matrix $A$ is symmetric, traceless, pseudotensor under $O(3)$ | `dikiiMatrix_isHermitian`, `dikiiMatrix_transformTensor` | proved |
+| every $n = 3$ S.H.T. rotates into canonical form (eqs. (13)–(14), fn. 1) | `dikii_canonical_form` | proved |
+| every $n = 3$ S.H.T. has a second independent quadratic integral (eq. (15)) | `sht3_second_integral` | proved |
+| Millionshchikov closure (28) reduces eq. (27) under (25) | `fk3_millionshchikov_eq` | proved |
+| stationary closure ⇒ $\sigma = B^{-1}$ is an exact integral & stationary Gaussian | `millionshchikov_stationary_integral`, `sht_integral_gives_millionshchikov_stationary` | proved |
+| stationary closure ⇒ exact Gaussian solution of the full Friedmann–Keller chain | `millionshchikov_exact_gaussian_chain` | proved |
+| non-trivial stationary solution ⇒ second independent quadratic integral | `millionshchikov_nontrivial_second_integral` | proved |
 
 ## Notes on the source
 
@@ -87,3 +93,64 @@ $$N = n\binom{n+1}{2} - \binom{n+2}{3} - n = \frac{n(n+2)(n-2)}{3}.$$
 - **A slip in the original.** The paper says the symmetry condition (5) is easy to check in the periodic
   case via Fourier modes. The argument given, that each $\Gamma^j_{ij}$ vanishes, actually proves
   the volume condition (7).
+
+## How Dikii's canonical form theorem is proved
+
+Following footnote 1 of the paper, associate to any $\Gamma \in \mathrm{shtSpace}(3)$ L. A. Dikii's
+$3 \times 3$ matrix $A_{ik} = \sum_{\lambda,\mu} \Gamma_{\lambda, k\mu}\varepsilon_{i\lambda\mu}$
+(`dikiiMatrix`).
+
+1. **Symmetry and tracelessness.** Symmetry of $\Gamma$ in its lower indices makes $\mathrm{tr}(A) = 0$
+   (`dikiiMatrix_trace_zero`), while combining symmetry, the cyclic identity (11), and $V_j = 0$
+   shows $A = A^T$ (`dikiiMatrix_isHermitian`).
+2. **Reconstruction.** The map $\Gamma \mapsto A$ is a linear isomorphism from the 5-dimensional
+   space $\mathrm{shtSpace}(3)$ onto the 5-dimensional space of traceless symmetric $3 \times 3$
+   matrices, with explicit inverse (`sht3_eq_from_dikiiMatrix`)
+   $$\Gamma_{i,jk} = \frac{1}{3}\sum_m \bigl(\varepsilon_{ijm} A_{mk} + \varepsilon_{ikm} A_{mj}\bigr).$$
+   Equivalently, every 3-dimensional S.H.T. takes the vector-product form
+   $\dot u = \tfrac{2}{3}(u \times A u)$.
+3. **Orthogonal transformation and diagonalization.** Under $u = Q v$ with $Q \in O(3)$
+   (`Qᵀ * Q = 1`), the pulled-back tensor $\tilde\Gamma$ stays in $\mathrm{shtSpace}(3)$
+   (`transformTensor_mem_shtSpace`), and Dikii's matrix transforms as a pseudotensor:
+   $A(\tilde\Gamma) = (\det Q)\, Q^T A(\Gamma) Q$ (`dikiiMatrix_transformTensor`). Applying
+   Mathlib's finite-dimensional spectral theorem (`Matrix.IsHermitian.conjStarAlgAut_star_eigenvectorUnitary`,
+   by Alexander Bentkamp) yields $U \in O(3)$ diagonalizing $A$; replacing $U$ by $-U$ when
+   $\det U = -1$ gives a proper rotation $Q \in SO(3)$ (`Q.det = 1`) such that
+   $A(\tilde\Gamma) = \mathrm{diag}(d_0, d_1, d_2)$. The reconstruction formula then gives
+   $\tilde\Gamma = \mathrm{canonical}(p, q, r)$ with
+   $p = \tfrac{2}{3}(d_2 - d_1)$, $q = \tfrac{2}{3}(d_0 - d_2)$, $r = \tfrac{2}{3}(d_1 - d_0)$,
+   satisfying $p + q + r = 0$ (`dikii_canonical_form`).
+4. **Second independent integral.** The quadratic form $I_A(u) = \sum_{i,k} A_{ik} u_i u_k$
+   (`dikiiIntegral`, which equals $\tfrac{1}{2}I$ of eq. (15) in canonical coordinates) is conserved
+   along every solution of $\dot u = \mathrm{field}\,\Gamma\,u$; because $\mathrm{tr}(A) = 0$ while
+   $\mathrm{tr}(I_3) = 3$, whenever $\Gamma \neq 0$ (hence $A \neq 0$), $A$ and $I_3$ are linearly
+   independent (`sht3_second_integral`).
+
+## How the Friedmann–Keller / Millionshchikov theorem is proved
+
+1. **Reduction of eq. (27).** Substituting Millionshchikov's closure (28) into eq. (27) and using
+   eq. (25) together with symmetry (5) cancels the $B^{\lambda\mu} B^{jk}$ terms and doubles the
+   remaining ones (`fk3_millionshchikov_eq`):
+   $$\mathrm{fk3}(\Gamma, B_4)_{ijk} = 2\Bigl(\Gamma^i_{\lambda\mu} B^{\lambda j} B^{\mu k} +
+   \Gamma^j_{\lambda\mu} B^{\lambda k} B^{\mu i} + \Gamma^k_{\lambda\mu} B^{\lambda i} B^{\mu j}\Bigr).$$
+2. **Exact quadratic integral and stationary Gaussian.** When this vanishes and $B$ is symmetric
+   with symmetric inverse $\sigma$ ($\sigma B = I$), contracting with $\sigma_{ai}\sigma_{bj}\sigma_{ck}$
+   yields Obukhov's generalized cyclic condition (10):
+   $\sigma_{a\lambda}\Gamma^\lambda_{bc} + \sigma_{b\lambda}\Gamma^\lambda_{ca} + \sigma_{c\lambda}\Gamma^\lambda_{ab} = 0$
+   (`isCyclicFor_of_fk3_millionshchikov`). Consequently $Q_\sigma(u) = \sigma_{ij} u^i u^j$ is an
+   exact integral of motion and the Gaussian log-density satisfies the Liouville equation (17)
+   (`millionshchikov_stationary_integral`). Conversely, for any S.H.T. ($\Gamma \in \mathrm{shtSpace}(n)$),
+   any symmetric invertible $B$ whose inverse $\sigma$ satisfies (10) automatically solves eqs. (25)
+   and (27)–(28) (`sht_integral_gives_millionshchikov_stationary`), where $V_j = 0$ is what kills the
+   extra trace terms in (25).
+3. **Exact solution of the entire infinite chain.** Centered Gaussian moments of all orders are
+   defined by the Wick/Isserlis pairing recurrence (`gaussianMoment B`), which reproduces $B$ at
+   order 2, vanishes at all odd orders (including $B^{ijk} = 0$), satisfies Millionshchikov's
+   relation (28) at order 4, and is totally symmetric under permutations (`gaussianMoment_perm`).
+   Expanding the $(m+1)$-th Friedmann–Keller right-hand side (`fkChainRHS`) along its two contracted
+   indices splits into the pairing of those two indices (which vanishes by eq. (25)) plus a sum over
+   ordered distinct triples $(p, q, w)$, whose average over cyclic shifts vanishes term-by-term by the
+   stationary eq. (27) (`millionshchikov_exact_gaussian_chain`).
+4. **Non-triviality.** If $B$ is not a scalar multiple of the identity (the Boltzmann white-noise
+   covariance), then $\sigma = B^{-1}$ is linearly independent of $I_n$, so $Q_\sigma$ is a second
+   quadratic integral independent of the energy (`millionshchikov_nontrivial_second_integral`).

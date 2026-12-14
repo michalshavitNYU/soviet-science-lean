@@ -39,8 +39,22 @@ lean:
       decl: SovietLean.Obukhov1969.rigid_body_integrals
     - label: N = n(n+2)(n−2)/3 independent components
       decl: SovietLean.Obukhov1969.finrank_shtSpace
+    - label: Footnote 1 — Dikii's matrix A is symmetric (Hermitian over ℝ)
+      decl: SovietLean.Obukhov1969.dikiiMatrix_isHermitian
+    - label: Footnote 1 — Dikii's matrix transforms as a pseudotensor under O(3)
+      decl: SovietLean.Obukhov1969.dikiiMatrix_transformTensor
+    - label: Eqs. (13)–(14), fn. 1 — every n = 3 S.H.T. rotates into canonical form (Dikii's theorem)
+      decl: SovietLean.Obukhov1969.dikii_canonical_form
+    - label: Eq. (15) — every n = 3 S.H.T. has a second independent quadratic integral
+      decl: SovietLean.Obukhov1969.sht3_second_integral
+    - label: Eqs. (25), (27)–(28) — Millionshchikov closure reduces the third Friedmann–Keller equation
+      decl: SovietLean.Obukhov1969.fk3_millionshchikov_eq
+    - label: Eqs. (10), (17), (25)–(28) — stationary Millionshchikov solution gives exact integral σ = B⁻¹ and stationary Gaussian
+      decl: SovietLean.Obukhov1969.millionshchikov_stationary_integral
+    - label: Converse for S.H.T. — an integral σ = B⁻¹ gives a stationary solution of (25) and (27)–(28)
+      decl: SovietLean.Obukhov1969.sht_integral_gives_millionshchikov_stationary
+    - label: Closing theorem — stationary Millionshchikov solution yields an exact Gaussian solution of the full Friedmann–Keller chain
+      decl: SovietLean.Obukhov1969.millionshchikov_exact_gaussian_chain
+    - label: Closing corollary — non-trivial stationary solution requires a second quadratic integral besides energy
+      decl: SovietLean.Obukhov1969.millionshchikov_nontrivial_second_integral
 contributors: [Michal Shavit]
-help_wanted: >
-  State and prove the paper's claim that every n = 3 system can be rotated into canonical
-  form (Dikii's argument via the matrix A), and its closing result on the Friedmann–Keller
-  chain with Millionshchikov's closure.
