@@ -43,10 +43,14 @@ lean:
       decl: SovietLean.Luzin1912.exists_continuous_eq_off
     - label: Consequence — a series of polynomials converging absolutely to f a.e.
       decl: SovietLean.Luzin1912.exists_polynomial_series
+    - label: Theorem I (one-sided strengthening) — right-hand derivative +∞ has measure zero
+      decl: SovietLean.Luzin1912.measure_hasRightInfiniteDerivAt_eq_zero
+    - label: Theorem I (general form) — derivative +∞ or −∞ has measure zero
+      decl: SovietLean.Luzin1912.measure_infinite_deriv_eq_zero
+    - label: Theorem I — no continuous function has derivative +∞ or −∞ on a set of positive measure
+      decl: SovietLean.Luzin1912.not_exists_continuous_infinite_deriv
+    - label: Theorem II — every measurable function on [0, 1] is a.e. the derivative of a continuous function
+      decl: SovietLean.Luzin1912.exists_continuous_ae_hasDerivAt
+    - label: Theorem II (extended-real form) — every a.e. finite EReal-valued measurable function on [0, 1] is an a.e. derivative
+      decl: SovietLean.Luzin1912.exists_continuous_ae_hasDerivAt_ereal
 contributors: [Michal Shavit]
-help_wanted: >
-  Formalize the note's Theorems I and II. Theorem I: no continuous function has derivative +∞ or
-  −∞ on a set of positive measure. Theorem II: every measurable function on [0, 1], finite almost
-  everywhere, is almost everywhere the ordinary derivative of a function continuous on [0, 1].
-  Both need careful statements (one-sided versus two-sided infinite derivatives; a function with
-  values in EReal for Theorem II) before any proof.
