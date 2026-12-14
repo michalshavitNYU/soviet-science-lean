@@ -1,0 +1,118 @@
+id: 1837-lobachevsky-geometrie-imaginaire
+subject: geometry
+title_original: Géométrie imaginaire
+title_en: Imaginary geometry
+authors: [N. I. Lobachevsky]
+year: 1837
+language: fr
+source: >
+  Journal für die reine und angewandte Mathematik (Crelle's Journal), vol. 17 (1837),
+  pp. 295–320, article 18. Signed "Mr. N. Lobatschewsky, recteur de l'université de Cazan."
+links:
+  - https://gdz.sub.uni-goettingen.de/id/PPN243919689_0017
+summary: >
+  Lobachevsky's first international presentation of hyperbolic ("imaginary") geometry,
+  published in French in Crelle's Journal. Starting from the angle of parallelism Π(a)
+  and the fundamental trigonometric equations (1.)–(13.) for right and oblique triangles,
+  he establishes their consistency via the spherical-trigonometric correspondence (14.),
+  proves triangle existence and the strict angle-sum defect A + B + C < π from an exact
+  formula for cos((A + B + C)/2), recovers Euclidean geometry as the infinitesimal limit (15.),
+  and computes areas, volumes (Lambert quadrilaterals, circles, spheres, balls, cones,
+  pyramids), and new definite integrals.
+existing_translations: []
+copyright:
+  status: public-domain
+  note: >
+    N. I. Lobachevsky died in 1856 and the paper was published in 1837: public domain
+    worldwide, including in Russia (life + 70 years) and the United States (published
+    before 1931). Digitized copy held by the Göttingen State and University Library (GDZ).
+translation:
+  status: complete
+  translators: [Gemini (AI draft)]
+  reviewed_by: []
+lean:
+  module: SovietLean.Geometry.Lobachevsky1837Hyperbolic
+  results:
+    - label: Angle of parallelism Π(0) = π/2 (p. 296)
+      decl: SovietLean.Lobachevsky1837.angleOfParallelism_zero
+    - label: Angle of parallelism bounds 0 < Π(x) < π/2 for x > 0 (p. 296)
+      decl: SovietLean.Lobachevsky1837.angleOfParallelism_pos_lt
+    - label: Angle of parallelism Π(x) is strictly decreasing
+      decl: SovietLean.Lobachevsky1837.angleOfParallelism_strictAnti
+    - label: Reflection identity Π(-x) + Π(x) = π
+      decl: SovietLean.Lobachevsky1837.angleOfParallelism_neg
+    - label: Limit Π(x) → 0 as x → ∞
+      decl: SovietLean.Lobachevsky1837.angleOfParallelism_tendsto_zero
+    - label: Defining identity sin Π(x) = 2e^x / (e^(2x) + 1) = 1 / cosh x (p. 296)
+      decl: SovietLean.Lobachevsky1837.sin_angleOfParallelism
+    - label: Defining identity cos Π(x) = (e^(2x) - 1) / (e^(2x) + 1) = tanh x (p. 296)
+      decl: SovietLean.Lobachevsky1837.cos_angleOfParallelism
+    - label: Defining identity tan Π(x) = 1 / sinh x (p. 296)
+      decl: SovietLean.Lobachevsky1837.tan_angleOfParallelism
+    - label: Defining identity cot(Π(x)/2) = e^x (p. 296)
+      decl: SovietLean.Lobachevsky1837.cot_half_angleOfParallelism
+    - label: Differential identity dΠ(x)/dx = -sin Π(x) (pp. 304–318)
+      decl: SovietLean.Lobachevsky1837.deriv_angleOfParallelism
+    - label: Addition formula for cos Π(x + y)
+      decl: SovietLean.Lobachevsky1837.cos_angleOfParallelism_add
+    - label: Multiplicative functional equation for tan(Π(x + y)/2)
+      decl: SovietLean.Lobachevsky1837.tan_half_angleOfParallelism_add
+    - label: Hyperbolic distance triangle inequality on the hyperboloid ℍ²
+      decl: SovietLean.Lobachevsky1837.hypDist_triangle
+    - label: Eq. (1.) — right-triangle law sin Π(c) = sin Π(a) sin Π(b) (p. 296)
+      decl: SovietLean.Lobachevsky1837.HypTriangle.lobachevsky_eq1
+    - label: Hyperbolic Pythagorean theorem cosh c = cosh a cosh b (p. 296)
+      decl: SovietLean.Lobachevsky1837.HypTriangle.right_pythagorean
+    - label: Eq. (2.) — right-triangle law sin Π(c) = tan α tan β (p. 296)
+      decl: SovietLean.Lobachevsky1837.HypTriangle.lobachevsky_eq2
+    - label: Eq. (3.) — right-triangle law tan Π(c) = tan Π(a) sin α (p. 296)
+      decl: SovietLean.Lobachevsky1837.HypTriangle.lobachevsky_eq3
+    - label: Eq. (4.) — right-triangle law cos Π(b) = cos Π(c) cos α (p. 296)
+      decl: SovietLean.Lobachevsky1837.HypTriangle.lobachevsky_eq4
+    - label: Eq. (5.) — right-triangle law tan α = cos Π(a) tan Π(b) (p. 296)
+      decl: SovietLean.Lobachevsky1837.HypTriangle.lobachevsky_eq5
+    - label: Eq. (6.) — right-triangle law sin β = sin Π(a) cos α (p. 296)
+      decl: SovietLean.Lobachevsky1837.HypTriangle.lobachevsky_eq6
+    - label: Hyperbolic Law of Sines sinh a / sin α = sinh b / sin β = sinh c / sin γ
+      decl: SovietLean.Lobachevsky1837.HypTriangle.law_of_sines
+    - label: Eq. (7.) / (13.1) — tan Π(a) sin α = tan Π(b) sin β (pp. 297, 299)
+      decl: SovietLean.Lobachevsky1837.HypTriangle.lobachevsky_eq7
+    - label: First Hyperbolic Law of Cosines cosh c = cosh a cosh b - sinh a sinh b cos γ
+      decl: SovietLean.Lobachevsky1837.HypTriangle.law_of_cosines
+    - label: Eq. (10.) / (13.2) — sin Π(b) sin Π(c) / sin Π(a) = 1 - cos Π(b) cos Π(c) cos α (pp. 298–299)
+      decl: SovietLean.Lobachevsky1837.HypTriangle.lobachevsky_eq10
+    - label: Eq. (11.) / (13.3) — cot β sin α sin Π(c) + cos α - cos Π(c) / cos Π(b) = 0 (pp. 298–299)
+      decl: SovietLean.Lobachevsky1837.HypTriangle.lobachevsky_eq11
+    - label: Second (Dual) Hyperbolic Law of Cosines cos γ = -cos α cos β + sin α sin β cosh c
+      decl: SovietLean.Lobachevsky1837.HypTriangle.dual_law_of_cosines
+    - label: Eq. (12.) / (13.4) — cos α + cos β cos γ = sin β sin γ / sin Π(a) (p. 299)
+      decl: SovietLean.Lobachevsky1837.HypTriangle.lobachevsky_eq12
+    - label: Condition 2° — existence of a triangle from two sides and included angle (p. 300)
+      decl: SovietLean.Lobachevsky1837.hypTriangle_exists_sas
+    - label: Condition 1° — existence of a triangle from three sides satisfying triangle inequalities (p. 300)
+      decl: SovietLean.Lobachevsky1837.hypTriangle_exists_sss
+    - label: Exact formula for cos((α + β + γ)/2) in terms of sides a, b, c (p. 301)
+      decl: SovietLean.Lobachevsky1837.HypTriangle.cos_half_angle_sum
+    - label: Angle sum of every hyperbolic triangle is strictly less than π (pp. 301–302)
+      decl: SovietLean.Lobachevsky1837.HypTriangle.angle_sum_lt_pi
+    - label: Hyperbolic AAA congruence (angles uniquely determine all three sides)
+      decl: SovietLean.Lobachevsky1837.HypTriangle.aaa_congruence
+    - label: Eq. (15.) — Euclidean infinitesimal limit of the Law of Cosines (p. 302)
+      decl: SovietLean.Lobachevsky1837.euclidean_limit_law_of_cosines
+    - label: Eq. (28.) — Lambert quadrilateral fourth-angle formula tan(α + γ) = tan Π(y) / cos Π(x) (p. 304)
+      decl: SovietLean.Lobachevsky1837.lambert_quadrilateral_angle
+    - label: Gauss–Bonnet area defect of the Lambert quadrilateral S = π/2 - θ (p. 305)
+      decl: SovietLean.Lobachevsky1837.lambert_quadrilateral_area_defect
+    - label: Eq. (29.) — Fermi area element dS = dx cot Π(y) = dx sinh y (p. 304)
+      decl: SovietLean.Lobachevsky1837.lobachevsky_eq29
+    - label: Eq. (33.) — hyperbolic circle area 2π(cosh r - 1) and circumference 2π sinh r (p. 307)
+      decl: SovietLean.Lobachevsky1837.deriv_hypCircleArea
+    - label: Euclidean small-radius limit of hyperbolic circle area (p. 307)
+      decl: SovietLean.Lobachevsky1837.hypCircleArea_euclidean_limit
+    - label: Eq. (35.) — hyperbolic ball volume π(sinh(2r) - 2r) and sphere surface area 4π sinh² r (p. 309)
+      decl: SovietLean.Lobachevsky1837.deriv_hypBallVolume
+    - label: Euclidean small-radius limit (4/3)πr³ of hyperbolic ball volume (p. 309)
+      decl: SovietLean.Lobachevsky1837.hypBallVolume_euclidean_limit
+    - label: Eqs. (40.)–(41.) — hyperbolic right circular cone height and Euclidean cubic limit (p. 311)
+      decl: SovietLean.Lobachevsky1837.hypConeVolume_euclidean_limit
+contributors: [Michal Shavit]
