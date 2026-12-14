@@ -1,0 +1,56 @@
+id: 1958-kolmogorov-metric-invariant
+subject: probability
+title_original: Новый метрический инвариант транзитивных динамических систем и автоморфизмов пространств Лебега
+title_en: A new metric invariant of transitive dynamical systems and automorphisms of Lebesgue spaces
+authors: [A. N. Kolmogorov]
+year: 1958
+language: ru
+source: Doklady Akademii Nauk SSSR 119 (1958), no. 5, 861–864.
+summary: >
+  Introduces metric (Kolmogorov–Sinai) entropy for measure-preserving dynamical systems and uses
+  it to solve von Neumann's isomorphism problem by proving that Bernoulli shifts with different
+  base entropies—in particular the uniform 2-shift and 3-shift—are not metrically isomorphic.
+copyright:
+  status: in-copyright
+  note: >
+    Author died in 1987 and the note was published in 1958: still in copyright in Russia
+    (author's life plus 70 years) and the US (restored copyright for foreign works). No
+    translation is hosted here; the entry carries notes and Lean only.
+translation:
+  status: none
+  translators: []
+  reviewed_by: []
+lean:
+  module: SovietLean.Probability.Kolmogorov1958Entropy
+  results:
+    - label: Nonnegativity of partition entropy
+      decl: SovietLean.Kolmogorov1958.partEntropy_nonneg
+    - label: Upper bound H(α) ≤ log |ι|
+      decl: SovietLean.Kolmogorov1958.partEntropy_le_log_card
+    - label: Invariance of partition entropy under measure-preserving maps
+      decl: SovietLean.Kolmogorov1958.partEntropy_comp_measurePreserving
+    - label: Monotonicity of partition entropy under refinement
+      decl: SovietLean.Kolmogorov1958.partEntropy_comp_le
+    - label: Subadditivity of partition entropy
+      decl: SovietLean.Kolmogorov1958.partEntropy_join_le
+    - label: Additivity of partition entropy for independent partitions
+      decl: SovietLean.Kolmogorov1958.partEntropy_join_eq_add_of_indepFun
+    - label: Existence of the dynamical entropy rate h(T, α)
+      decl: SovietLean.Kolmogorov1958.tendsto_dynEntropy_div
+    - label: Metric isomorphism invariance of Kolmogorov–Sinai entropy
+      decl: SovietLean.Kolmogorov1958.ksEntropy_eq_of_conjugate
+    - label: Kolmogorov–Sinai generator theorem
+      decl: SovietLean.Kolmogorov1958.ksEntropy_eq_of_generator
+    - label: Exact entropy of a finite-state two-sided Bernoulli shift
+      decl: SovietLean.Kolmogorov1958.ksEntropy_bernoulliShift
+    - label: Entropy of the uniform k-shift equals log k
+      decl: SovietLean.Kolmogorov1958.ksEntropy_uniformBernoulliShift
+    - label: Non-isomorphism of uniform k-shifts and l-shifts (k ≠ l)
+      decl: SovietLean.Kolmogorov1958.not_conjugate_uniformBernoulliShift
+    - label: Non-isomorphism of the uniform 2-shift and 3-shift
+      decl: SovietLean.Kolmogorov1958.not_conjugate_two_three_shift
+contributors: [Michal Shavit]
+help_wanted: >
+  Extend isomorphism invariance to mod-0 (almost-everywhere) conjugacies of Lebesgue spaces,
+  compute the metric entropy of finite-state Markov shifts, and record the exact theorem and
+  section numbering from the 1958 Doklady scan in the Lean labels.
