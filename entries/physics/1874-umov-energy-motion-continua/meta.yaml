@@ -1,0 +1,75 @@
+id: 1874-umov-energy-motion-continua
+subject: physics
+title_original: Ableitung der Bewegungsgleichungen der Energie in continuirlichen Körpern
+title_en: Derivation of the equations of motion of energy in continuous bodies
+authors: [N. A. Umov]
+year: 1874
+language: de
+source: >
+  Zeitschrift für Mathematik und Physik 19 (1874), 418–431 (Article XIX).
+  Signed "Nicolaus Umow, Docent an der Universität Odessa".
+links:
+  - https://gdz.sub.uni-goettingen.de/id/PPN599415665_0019
+  - http://resolver.sub.uni-goettingen.de/purl?PID=PPN599415665_0019|LOG_0042
+summary: >
+  Umov introduces localized energy density, energy flux density (the Umov vector, predating
+  Poynting's vector by ten years), and energy propagation velocity in continuous media. Starting
+  from a hydrodynamic-style local energy continuity equation, he derives the energy flux vector for
+  elastic solids, ideal compressible and incompressible fluids, and viscous fluids; recovers the
+  longitudinal elastic wave speed and inverse-square wavefront decay from energy transport; and
+  proves a pressure-dependent minimum energy speed in incompressible fluids.
+existing_translations: []
+copyright:
+  status: public-domain
+  note: >
+    N. A. Umov died in 1915 and the paper was published in 1874: public domain in Russia
+    (life + 70 years), in the European Union (life + 70 years), and in the US (published before
+    1931). Digitized scan at the Göttinger Digitalisierungszentrum (GDZ).
+translation:
+  status: complete
+  translators: [Antigravity (AI draft)]
+  reviewed_by: []
+lean:
+  module: SovietLean.Physics.Umov1874EnergyMotion
+  results:
+    - label: §1, Eq. (I bis) — material-derivative continuity equation equivalent to Eq. (I)
+      decl: SovietLean.Umov1874.eqIbis_iff_eqI
+    - label: Remark 1, Eq. (1) & Eq. (I) — energy velocity transport identity v_E = S / J
+      decl: SovietLean.Umov1874.energy_velocity_transport
+    - label: §2, Eqs. (2)–(3) — 3D divergence theorem on a rectangular box
+      decl: SovietLean.Umov1874.divergence_theorem_box
+    - label: §2, Eqs. (2)–(3) — integral energy balance law on a 3D box
+      decl: SovietLean.Umov1874.integral_energy_balance_box
+    - label: §2, Eqs. (2)–(3) — total energy conservation under vanishing boundary flux
+      decl: SovietLean.Umov1874.total_energy_conservation_box
+    - label: §3, Eqs. (7)–(10) — Cauchy stress-power identity and elastic Umov flux S = -p · u'
+      decl: SovietLean.Umov1874.elastic_stress_power_identity
+    - label: §3, Eqs. (9)–(10) — local energy conservation in a linear isotropic elastic solid
+      decl: SovietLean.Umov1874.elastic_energy_continuity
+    - label: §4 (second), Eqs. (30)–(32) — traction work equals inward Umov energy flux
+      decl: SovietLean.Umov1874.traction_power_flux_identity
+    - label: §4 (first), Eqs. (11)–(16) — longitudinal elastic wave speed Ω² = (λ + 2μ)/ρ
+      decl: SovietLean.Umov1874.longitudinal_wave_speed
+    - label: §4 (first) — 1D elastic/acoustic wave local energy conservation
+      decl: SovietLean.Umov1874.wave1d_energy_continuity
+    - label: §4 (first) — 1D travelling wave energy velocity equals wave speed (v_E = c)
+      decl: SovietLean.Umov1874.traveling_wave_energy_velocity
+    - label: §4 (first), Eqs. (23), (25)–(26) — wavefront energy transport and geometric decay
+      decl: SovietLean.Umov1874.wavefront_energy_transport
+    - label: §5, Eqs. (34)–(37) — mechanical energy identity for Euler's equations
+      decl: SovietLean.Umov1874.euler_mechanical_energy_identity
+    - label: §5, Eqs. (34)–(37) — local energy conservation for an ideal barotropic fluid
+      decl: SovietLean.Umov1874.barotropic_fluid_energy_continuity
+    - label: §5, Eqs. (37), (42) — local energy conservation for an incompressible ideal fluid
+      decl: SovietLean.Umov1874.incompressible_fluid_energy_continuity
+    - label: §5, Eqs. (40), (42)–(48) — incompressible energy speed bounds i < c and c ≥ √(8p/ρ)
+      decl: SovietLean.Umov1874.incompressible_energy_speed_bounds
+    - label: §5, Eq. (52) — irrotational incompressible Euler equations in terms of c i
+      decl: SovietLean.Umov1874.irrotational_energy_speed_euler
+    - label: Remark 2 — stationary energy flow satisfies ∇ · S = 0
+      decl: SovietLean.Umov1874.stationary_energy_flow_div_zero
+    - label: Remark 2, Eqs. (4)–(6) — solenoidal gauge invariance S ↦ S + ∇ × A
+      decl: SovietLean.Umov1874.solenoidal_flux_invariance
+    - label: Linearity / superposition of local energy continuity
+      decl: SovietLean.Umov1874.energy_continuity_superposition
+contributors: [Michal Shavit]
