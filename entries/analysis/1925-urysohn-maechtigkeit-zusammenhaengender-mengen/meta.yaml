@@ -1,0 +1,79 @@
+id: 1925-urysohn-maechtigkeit-zusammenhaengender-mengen
+subject: analysis
+title_original: Über die Mächtigkeit der zusammenhängenden Mengen
+title_en: On the cardinality of connected sets
+authors: [P. S. Urysohn]
+year: 1925
+language: de
+source: >
+  Mathematische Annalen 94 (1925), 262–295. (Posthumous; prepared for publication by
+  P. Alexandroff. Dated Le Batz, 14 August 1924; received 23 August 1924.)
+links:
+  - http://resolver.sub.uni-goettingen.de/purl?PPN235181684_0094
+  - http://eudml.org/doc/159111
+summary: >
+  Urysohn's celebrated posthumous memoir investigates the cardinality of connected sets in general
+  topological spaces, systematizes the separation axioms (Hausdorff, Urysohn, regular, normal,
+  completely normal), proves that every set of positive dimension (hence every nontrivial connected
+  set) has cardinality at least the continuum in a normal space and is uncountable in a regular
+  space, constructs a countable connected second-countable Hausdorff space on which every
+  continuous real function is constant, and in Appendix III proves Urysohn's Lemma, its converse
+  characterizing normality, and the Tietze–Urysohn Extension Theorem.
+existing_translations: []
+copyright:
+  status: public-domain
+  note: >
+    Author died on 17 August 1924 and the paper was published in 1925: public domain in Russia
+    (author's life + 70 years) and in the US (published before 1931). Digital scan available via
+    GDZ and EuDML.
+translation:
+  status: partial
+  translators: [Gemini (AI draft)]
+  reviewed_by: []
+help_wanted: >
+  Translation of the remaining sections—Chapter III (§§ 12–17, construction of the countable
+  connected second-countable Hausdorff space $R$), Appendix I (§§ 18–21, heredity of separation
+  axioms and complete normality of second-countable normal spaces), and Appendix II (§§ 22–23,
+  a countable Hausdorff space failing the first countability axiom)—as well as a second-reader
+  check of the existing translation against the German original, and (optionally) a Lean
+  formalization of the Chapter III space $R$.
+lean:
+  module: SovietLean.Analysis.Urysohn1925Connected
+  results:
+    - label: "§ 25, Satz — Urysohn's Lemma (continuous f : X → [0, 1] separating disjoint closed sets)"
+      decl: SovietLean.Urysohn1925.urysohn_lemma
+    - label: § 28 (p. 293) — General [α, β] form of Urysohn's Lemma
+      decl: SovietLean.Urysohn1925.urysohn_lemma_Icc
+    - label: § 28 (p. 295) — Converse of Urysohn's Lemma (characterization of normality)
+      decl: SovietLean.Urysohn1925.normalSpace_iff_urysohn
+    - label: § 25, Vorbemerkung — Point separation by continuous functions in normal T₁ spaces
+      decl: SovietLean.Urysohn1925.exists_continuous_ne_of_normal
+    - label: § 25, Vorbemerkung — Complete regularity of normal T₁ spaces
+      decl: SovietLean.Urysohn1925.exists_continuous_zero_one_of_mem_isOpen
+    - label: § 5 — Equivalence of normality (γ) and separation by closed neighborhoods (γ̄)
+      decl: SovietLean.Urysohn1925.normalSpace_iff_closure_disjoint
+    - label: § 10, Hilfssatz 1 — Separation of closed F ⊆ G₁ by F ⊆ G₀ ⊆ Ḡ₀ ⊆ G₁
+      decl: SovietLean.Urysohn1925.hilfssatz_1
+    - label: § 10, Hilfssatz 4 & Zusatz — Real-indexed scale {G_t} with pairwise disjoint boundaries
+      decl: SovietLean.Urysohn1925.hilfssatz_4_real_scale
+    - label: § 9, Satz I (§ 11) — Every set of positive dimension in a normal T₁ space has cardinality ≥ 𝔠
+      decl: SovietLean.Urysohn1925.satz_I_posDim
+    - label: § 9, Satz I (connected spaces) — Every nontrivial connected normal T₁ space has cardinality ≥ 𝔠
+      decl: SovietLean.Urysohn1925.continuum_le_card_of_connectedSpace
+    - label: § 9, Corollary — No countable nontrivial space is connected and normal T₁
+      decl: SovietLean.Urysohn1925.not_countable_of_connected_normal
+    - label: § 4, Satz — Countable separated sets in a regular space are separable by open sets
+      decl: SovietLean.Urysohn1925.separated_countable_of_regular
+    - label: § 4, Folgerung — Every countable regular space is completely normal
+      decl: SovietLean.Urysohn1925.completelyNormalSpace_of_countable_regular
+    - label: § 9, Satz II — Every set of positive dimension in a regular T₁ space is uncountable
+      decl: SovietLean.Urysohn1925.uncountable_of_posDim_regular
+    - label: § 7, Folgerung — A space with a point inseparable from all others is connected
+      decl: SovietLean.Urysohn1925.connectedSpace_of_inseparable
+    - label: § 26 — Every continuous real function on a space with all pairs inseparable is constant
+      decl: SovietLean.Urysohn1925.continuous_const_of_inseparable
+    - label: § 27 — Point-separating continuous functions imply connected sets have cardinality ≥ 𝔠
+      decl: SovietLean.Urysohn1925.continuum_le_card_of_separatesPoints
+    - label: § 28 (pp. 293–294) — Tietze–Urysohn Extension Theorem for bounded continuous functions
+      decl: SovietLean.Urysohn1925.tietze_urysohn_extension
+contributors: [Michal Shavit]
