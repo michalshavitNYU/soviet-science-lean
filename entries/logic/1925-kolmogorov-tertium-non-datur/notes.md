@@ -67,10 +67,17 @@ seem to need excluded middle.
 
 ## What the Lean file proves
 
-The Lean file `SovietLean/Logic/Kolmogorov1925.lean` treats the propositional part. Formulas are
-built from variables with `⇒` (implication) and `∼` (negation). `Proves S Γ A` says that $A$
-follows from the hypotheses $\Gamma$ in system $S$ ($\mathfrak{B}$ or $\mathfrak{H}$), with
-Kolmogorov's axioms 1–6 as schemes and modus ponens as the only rule. Nothing uses `sorry`.
+The Lean file `SovietLean/Logic/Kolmogorov1925.lean` formalizes both the propositional part
+(chapters II–IV) and the first-order quantifier part (chapter V, in `namespace FO`).
+Propositional formulas are built from variables with `⇒` (implication) and `∼` (negation), and
+`Proves S Γ A` says that $A$ follows from the hypotheses $\Gamma$ in system $S$ ($\mathfrak{B}$
+or $\mathfrak{H}$), with Kolmogorov's axioms 1–6 as schemes and modus ponens as the only rule.
+First-order formulas `FO.FOFormula n` use well-scoped de Bruijn indices for `n` free variables
+with predicate atoms `atom r args`, `⇒₁`, `∼₁`, universal quantification `∀₁` (Kolmogorov's
+$(a)$), and existential quantification `∃₁` (his $(Ea)$). `FO.Proves S Γ A` adds Kolmogorov's
+quantifier axioms I–IV (63) and his universal generalization rule (Principle P, `FO.Proves.gen` /
+`FO.fo_principle_P`) to form minimal and classical predicate systems $\mathfrak{B}_1$ and
+$\mathfrak{H}_1$. Nothing uses `sorry`, and every proof is constructive (no `Classical.choice`).
 
 | Paper | Lean | Status |
 |---|---|---|
@@ -89,7 +96,19 @@ Kolmogorov's axioms 1–6 as schemes and modus ponens as the only rule. Nothing 
 | (26): $(A \to B) \to \{(\overline{A} \to B) \to B\}$ in $\mathfrak{H}$ | `f26` | proved |
 | Axiom 6 is not provable in $\mathfrak{B}$ (not in the paper) | `not_B_dne` | proved |
 | $A \to (\overline{A} \to B)$ is not provable in $\mathfrak{B}$ (not in the paper) | `not_B_efq` | proved |
-| Ch. V: quantifier axioms (63) and formulas (59)–(62) | — | open |
+| Ch. IV–V: if $\Gamma \vdash A$ in $\mathfrak{H}_1$ then $\Gamma^* \vdash A^*$ in $\mathfrak{B}_1$ | `FO.fo_kolmogorov` | proved |
+| First-order converse and equivalence: $\Gamma \vdash_{\mathfrak{H}_1} A \iff \Gamma^* \vdash_{\mathfrak{B}_1} A^*$ (not in the paper) | `FO.fo_kolmogorov_converse`, `FO.fo_kolmogorov_iff` | proved |
+| $A^* \to A$ and $A \to A^*$ in $\mathfrak{H}_1$ | `FO.fo_kol_equiv_H` | proved |
+| $n(A^*) \to A^*$ in $\mathfrak{B}_1$ for all first-order formulas | `FO.fo_stable_kol` | proved |
+| Ch. V: Principle P (universal generalization rule) | `FO.fo_principle_P` | proved |
+| Ch. V, (59): $\overline{(a)A(a)} \to (Ea)\overline{A(a)}$ in $\mathfrak{H}_1$ (uses double negation) | `FO.fo_f59` | proved |
+| Ch. V, (60): $(Ea)\overline{A(a)} \to \overline{(a)A(a)}$ in $\mathfrak{B}_1$ | `FO.fo_f60` | proved |
+| Ch. V, (61): $\overline{(Ea)A(a)} \to (a)\overline{A(a)}$ in $\mathfrak{B}_1$ | `FO.fo_f61` | proved |
+| Ch. V, (62): $(a)\overline{A(a)} \to \overline{(Ea)A(a)}$ in $\mathfrak{B}_1$ | `FO.fo_f62` | proved |
+| Ch. V: $(a)A(a) \to \overline{(Ea)\overline{A(a)}}$ in $\mathfrak{B}_1$ and classical converse in $\mathfrak{H}_1$ | `FO.fo_all_imp_not_ex_not`, `FO.fo_not_ex_not_imp_all` | proved |
+| Ch. V: $(Ea)A(a) \to \overline{(a)\overline{A(a)}}$ in $\mathfrak{B}_1$ and classical converse in $\mathfrak{H}_1$ | `FO.fo_ex_imp_not_all_not`, `FO.fo_not_all_not_imp_ex` | proved |
+| Formula (59) is not provable in $\mathfrak{B}_1$ (two-world Kripke model; not in the paper) | `FO.fo_not_B_f59` | proved |
+| $\overline{(Ea)\overline{A(a)}} \to (a)A(a)$ and $\overline{(a)\overline{A(a)}} \to (Ea)A(a)$ are not provable in $\mathfrak{B}_1$ (not in the paper) | `FO.fo_not_B_not_ex_not_imp_all`, `FO.fo_not_B_not_all_not_imp_ex` | proved |
 
 How the formal statements match the paper:
 
@@ -101,17 +120,36 @@ How the formal statements match the paper:
   conclusion uses the translated set $\Gamma^*$. With $\Gamma$ empty this is the pure logic.
 - **The translation.** `kol` follows (48)–(49): a variable $p$ becomes $\neg\neg p$,
   $A \to B$ becomes $\neg\neg(A^* \to B^*)$, and $\overline{A}$ becomes
-  $\neg\neg\neg A^*$, as in Kolmogorov's own list (54).
+  $\neg\neg\neg A^*$, as in Kolmogorov's own list (54). In `FO.kol`, predicate atoms become
+  $\neg\neg P(t_1, \ldots, t_k)$, universal quantification becomes $\neg\neg (a) A^*(a)$ (which
+  gives $n(a)nA(a)$ on atomic formulas), and existential quantification becomes
+  $\neg\neg (Ea) A^*(a)$. Every translated first-order formula starts with a double negation and
+  is therefore stable under double negation (`FO.fo_stable_kol`).
+- **First-order quantifiers and Principle P.** Using well-scoped de Bruijn indices (`FOFormula n`
+  for formulas in $n$ free variables), a formula $C$ in which the bound variable $0$ does not
+  occur free is represented syntactically as `weaken1 C : FOFormula (n + 1)`, and instantiating
+  variable $0$ with $x$ is `subst0 x A`. This encodes the side conditions of Kolmogorov's
+  quantifier axioms I–IV (63) and Principle P (`FO.Proves.gen`: from `weaken1 '' Γ ⊢ A` infer
+  `Γ ⊢ ∀₁ A`) with no variable-capture issues and yields a three-line first-order deduction
+  theorem (`FO.Proves.deduction`) from axioms 1–4, Principle P, and Axiom IV.
 - **The proofs.** Kolmogorov proves his formulas by long chains of substitutions and modus
-  ponens (§ 8 of ch. II, ch. III). The Lean proofs first establish the deduction theorem
-  (`deduction`) from axioms 1–4 and then argue in natural-deduction style. Only the statements,
-  not the individual steps, follow the paper. For the translated axioms (54) the paper proves the
-  formulas (55) in $\mathfrak{H}$, justified for judgements of type $A^{\cdot}$; the Lean proof
-  derives them directly in $\mathfrak{B}$.
-- **The independence results** use a two-valued model in which every negation counts as true.
-  Axioms 1–5 hold there, while double negation and $A \to (\overline{A} \to B)$ fail. The paper
-  only says that the second "may be provable from other axioms" (ch. II § 4); the model shows
-  that it is not provable from axioms 1–5.
+  ponens (§ 8 of ch. II, ch. III, ch. V). The Lean proofs first establish the deduction theorem
+  (`deduction` and `FO.Proves.deduction`) and then argue in natural-deduction style. Only the
+  statements, not the individual steps, follow the paper. For the translated axioms (54) the paper
+  proves the formulas (55) in $\mathfrak{H}$, justified for judgements of type $A^{\cdot}$; the
+  Lean proof derives them directly in $\mathfrak{B}$ (and similarly for axioms I–IV and Principle P
+  in $\mathfrak{B}_1$).
+- **The independence results** in the propositional part use a two-valued model in which every
+  negation counts as true. Axioms 1–5 hold there, while double negation and
+  $A \to (\overline{A} \to B)$ fail. The paper only says that the second "may be provable from
+  other axioms" (ch. II § 4); the model shows that it is not provable from axioms 1–5. In the
+  first-order part, `FO.fo_not_B_f59` uses a constructive two-world expanding-domain Kripke model
+  (world `false` has domain `{false}`, world `true` has domain `{false, true}`, and the unary
+  predicate holds only for `false`), showing that $\overline{(a)A(a)} \to (Ea)\overline{A(a)}$ is
+  unprovable in $\mathfrak{B}_1$ (and even in full intuitionistic predicate logic). A one-element
+  trivial-negation model (`FO.evalTrivFO`) similarly refutes the classical quantifier converses
+  $\overline{(Ea)\overline{A(a)}} \to (a)A(a)$ and $\overline{(a)\overline{A(a)}} \to (Ea)A(a)$
+  in $\mathfrak{B}_1$.
 
 ## Remarks on the original
 
@@ -148,3 +186,7 @@ before Johansson named it (1937).
   the end of the article.
 - The historical remarks in "Background" and "Legacy" (Gödel 1933, Gentzen, Johansson 1937) are
   standard but were not checked against sources for this entry.
+- In the Chapter V formalization, the exact permutation of numbers (60)–(62) among the three
+  minimal-logic De Morgan quantifier implications (and the exact ordering of Axioms III and IV in
+  (63)) should be verified against pp. 661–666 of the Math-Net.Ru scan; all four De Morgan
+  implications and their four dual implications are formalized and proved in `FO`.
