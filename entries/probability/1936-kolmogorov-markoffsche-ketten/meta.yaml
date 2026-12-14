@@ -1,0 +1,55 @@
+id: 1936-kolmogorov-markoffsche-ketten
+subject: probability
+title_original: Anfangsgründe der Theorie der Markoffschen Ketten mit unendlich vielen möglichen Zuständen
+title_en: Foundations of the theory of Markov chains with infinitely many possible states
+authors: [A. N. Kolmogorov]
+year: 1936
+language: de
+source: Matematicheskii Sbornik (N.S.) 1(43) (1936), no. 4, 607–610.
+summary: >
+  Founds the general theory of discrete-time Markov chains on a countably infinite state space:
+  communication classes, periodicity, first-passage probabilities, and the classification of states
+  into recurrent and transient via Green's series. This entry formalizes the countable-state
+  classification theory (Chapman–Kolmogorov, solidarity of period and recurrence, Kolmogorov's
+  recurrence criterion, transient decay) together with the finite-state ergodic theorem for
+  irreducible aperiodic chains, extending Markov (1906).
+existing_translations: []
+copyright:
+  status: in-copyright
+  note: "Author died in 1987 and the paper was published in 1936: still in copyright in Russia and the US. No translation is hosted here; the entry carries notes and Lean only."
+translation:
+  status: none
+  translators: []
+  reviewed_by: []
+lean:
+  module: SovietLean.Probability.Kolmogorov1936
+  results:
+    - label: n-step transition probabilities sum to 1
+      decl: SovietLean.Kolmogorov1936.CountableChain.hasSum_step_one
+    - label: Chapman–Kolmogorov equation (countable state space)
+      decl: SovietLean.Kolmogorov1936.CountableChain.chapman_kolmogorov
+    - label: Communication is an equivalence relation
+      decl: SovietLean.Kolmogorov1936.CountableChain.communicates_equivalence
+    - label: Solidarity of period across communicating states
+      decl: SovietLean.Kolmogorov1936.CountableChain.period_eq_of_communicates
+    - label: First-passage (renewal) decomposition
+      decl: SovietLean.Kolmogorov1936.CountableChain.step_succ_eq_sum_firstHit
+    - label: Recurrence criterion (Green's series vs. return probability 1)
+      decl: SovietLean.Kolmogorov1936.CountableChain.isRecurrent_iff_tsum_firstHit_eq_one
+    - label: Solidarity of recurrence across communicating states
+      decl: SovietLean.Kolmogorov1936.CountableChain.isRecurrent_iff_of_communicates
+    - label: Transient decay (P^(n)_{ji} → 0 for transient i)
+      decl: SovietLean.Kolmogorov1936.CountableChain.tendsto_zero_of_isTransient
+    - label: Finite irreducible aperiodic chain is primitive
+      decl: SovietLean.Kolmogorov1936.CountableChain.isPrimitive_of_irreducible_aperiodic
+    - label: Finite primitive ergodic theorem (unique π > 0, geometric rate)
+      decl: SovietLean.Kolmogorov1936.CountableChain.ergodic_theorem_primitive
+    - label: Finite-state ergodic theorem for irreducible aperiodic chains
+      decl: SovietLean.Kolmogorov1936.CountableChain.ergodic_theorem_finite_irreducible_aperiodic
+contributors: [Michal Shavit]
+help_wanted: >
+  Formalize the infinite-state positive-recurrent ergodic theorem: define the mean return time
+  `μ_j = ∑' n, n * L^{(n)}_{jj}` for a recurrent state `j`, distinguish positive recurrence
+  (`μ_j < ∞`) from null recurrence (`μ_j = ∞`), and prove that for an irreducible aperiodic
+  countable Markov chain, `P^{(n)}_{ij} → 1 / μ_j` (and `0` in the null-recurrent case), as well
+  as the Cesàro / periodic versions for period `d > 1`.
