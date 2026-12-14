@@ -7,8 +7,10 @@ year: 1928
 language: de
 source: Mathematische Annalen 99 (1928), 309–319.
 summary: >
-  Introduces Kolmogorov's maximal inequality and uses it for convergence of random
-  series. The inequality is proved in Lean, via Doob's maximal inequality.
+  Introduces Kolmogorov's maximal inequality and its reverse bound for uniformly bounded
+  summands, and applies them to establish almost-sure convergence of random series
+  (Kolmogorov's one-series theorem) and the Strong Law of Large Numbers for independent
+  non-identically distributed random variables. All ten core results are proved in Lean.
 copyright:
   status: in-copyright
   note: Author died 1987. No translation is hosted here.
@@ -19,7 +21,27 @@ lean:
   results:
     - label: Maximal inequality
       decl: SovietLean.Kolmogorov1928.maximal_inequality
+    - label: Finite tail maximal inequality
+      decl: SovietLean.Kolmogorov1928.tail_maximal_inequality_finite
+    - label: Infinite tail maximal inequality
+      decl: SovietLean.Kolmogorov1928.tail_maximal_inequality
+    - label: Reverse maximal inequality (uniformly bounded summands)
+      decl: SovietLean.Kolmogorov1928.reverse_maximal_inequality
+    - label: One-series theorem (mean zero)
+      decl: SovietLean.Kolmogorov1928.one_series_theorem
+    - label: One-series theorem (general mean)
+      decl: SovietLean.Kolmogorov1928.one_series_theorem_of_summable_variance
+    - label: Kronecker's lemma
+      decl: SovietLean.Kolmogorov1928.kronecker_lemma
+    - label: Strong Law of Large Numbers (general weights)
+      decl: SovietLean.Kolmogorov1928.strong_law_general
+    - label: Strong Law of Large Numbers (Kolmogorov variance criterion)
+      decl: SovietLean.Kolmogorov1928.strong_law_of_summable_variance_div_sq
+    - label: Strong Law of Large Numbers (uniformly bounded variances)
+      decl: SovietLean.Kolmogorov1928.strong_law_of_bounded_variance
 contributors: [Michal Shavit]
 help_wanted: >
-  Find where the inequality is stated in the paper (section and page) and use that as the
-  label. Formalize the paper's other results, e.g. the convergence criterion for random series.
+  Verify the exact section, page, and theorem numbers against a scan of the original
+  1928 Mathematische Annalen article (pp. 309–319) so the labels can cite them directly,
+  and formalize the full Three-Series Theorem (combining truncation with the reverse
+  maximal inequality already proved here).
