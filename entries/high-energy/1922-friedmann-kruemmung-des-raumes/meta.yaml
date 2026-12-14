@@ -80,10 +80,53 @@ lean:
       decl: SovietLean.Friedmann1922.periodicWorld_periodic
     - label: §2.6, λ = 0 — 0 ≤ R ≤ A = x₀
       decl: SovietLean.Friedmann1922.periodicWorld_le
+    - label: §2.3 — for λ < λ₁ there is a unique root x₀ = Θ(λ, A) in (0, 3A/2)
+      decl: SovietLean.Friedmann1922.existsUnique_thetaRoot
+    - label: §2.3 — for 0 < λ < λ₁ there is a unique root x₀' = ϑ(λ, A) in (3A/2, ∞)
+      decl: SovietLean.Friedmann1922.existsUnique_varthetaRoot
+    - label: §2.3 — for λ < 0 there is a unique positive root
+      decl: SovietLean.Friedmann1922.existsUnique_pos_root_of_neg
+    - label: §2.3 — Θ(λ, A) is strictly increasing in λ
+      decl: SovietLean.Friedmann1922.thetaRoot_strictMono_lam
+    - label: §2.3 — Θ(λ, A) is strictly increasing in A
+      decl: SovietLean.Friedmann1922.thetaRoot_strictMono_A
+    - label: §2.3 — ϑ(λ, A) is strictly decreasing in λ
+      decl: SovietLean.Friedmann1922.varthetaRoot_strictAnti_lam
+    - label: §2.3 — ϑ(λ, A) is strictly decreasing in A
+      decl: SovietLean.Friedmann1922.varthetaRoot_strictAnti_A
+    - label: (14), λ = 0 — √(x/(A − x)) is integrable on (0, A)
+      decl: SovietLean.Friedmann1922.period_integral_zero_integrableOn
+    - label: (14), λ = 0 — ∫₀^A √(x/(A − x)) dx = πA/2
+      decl: SovietLean.Friedmann1922.period_integral_zero_Ioo
+    - label: (14) ⇒ (15), λ = 0 — t_π = (2/c)∫₀^A √(x/(A − x)) dx = πA/c
+      decl: SovietLean.Friedmann1922.eq14_zero
+    - label: §2.6, λ = 0 — cycloid solves (R')²/R² = (A − R)c²/R³ with period (14)
+      decl: SovietLean.Friedmann1922.periodicWorld_friedmann_eq
+    - label: (12), §2.4 — time since creation t' increases with R₀
+      decl: SovietLean.Friedmann1922.creationTime_strictMono_R0
+    - label: (12), §2.4 — time since creation t' decreases with A (mass)
+      decl: SovietLean.Friedmann1922.creationTime_strictAnti_A
+    - label: (12), §2.4 — time since creation t' decreases with λ
+      decl: SovietLean.Friedmann1922.creationTime_strictAnti_lam
+    - label: (12), §2.4 — if A > 2R₀/3, t'(λ) is bounded by the finite value at λ₁
+      decl: SovietLean.Friedmann1922.creationTime_le_critical_of_lt
+    - label: (12), §2.4 — if A ≤ 2R₀/3, t'(λ) → +∞ as λ → λ₁⁺
+      decl: SovietLean.Friedmann1922.creationTime_tendsto_atTop
+    - label: (14), §2.6 — the world-period integrand is integrable on (0, Θ(λ, A)) for every λ < λ₁
+      decl: SovietLean.Friedmann1922.timeIntegrand_integrableOn_thetaRoot
+    - label: (14), §2.6 — half-period integral t_half is finite and positive for every λ < λ₁
+      decl: SovietLean.Friedmann1922.halfPeriod_pos
+    - label: (14), (15) — worldPeriod c 0 A = πA/c
+      decl: SovietLean.Friedmann1922.worldPeriod_zero_eq
+    - label: §2.6 — for every λ < λ₁, R(t) solves (6) wherever R(t) ≠ 0
+      decl: SovietLean.Friedmann1922.generalPeriodicWorld_eq6
+    - label: §2.6 — for every λ < λ₁, R(t) is periodic with period t_π (14)
+      decl: SovietLean.Friedmann1922.generalPeriodicWorld_periodic
+    - label: §2.6 — for every λ < λ₁, 0 ≤ R(t) ≤ Θ(λ, A)
+      decl: SovietLean.Friedmann1922.generalPeriodicWorld_bounds
+    - label: §2.6, λ < 0 — unique positive root, finite period t_π, and periodic solution of (6)
+      decl: SovietLean.Friedmann1922.periodic_world_of_neg
 contributors: [Michal Shavit]
 help_wanted: >
-  Formalize the integral formulas: (14) for λ = 0, t_π = (2/c)∫₀^A √(x/(A − x)) dx = πA/c (an
-  improper integral); the monotonicity of the roots Θ(λ, A), ϑ(λ, A) in §2.3; the properties of
-  the time since creation (12) in §2.4, including its divergence as λ → λ₁ when A ≤ 2R₀/3; and
-  the periodicity of R for every λ < 0 (§2.6). The reduction of Einstein's equations to (4), (5)
-  needs Lorentzian geometry, which Mathlib does not yet have.
+  The reduction of Einstein's field equations (A)–(D₃) to the ordinary differential equations (4),
+  (5) needs Lorentzian geometry, which Mathlib does not yet have.
