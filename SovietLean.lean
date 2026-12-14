@@ -37,3 +37,4 @@ public import SovietLean.Probability.Kolmogorov1958Entropy
 public import SovietLean.NumberTheory.Zolotarev1872Reciprocity
 public import SovietLean.Physics.Kovalevskaya1885SaturnRings
 public import SovietLean.Analysis.Ostrogradsky1831Heat
+public import SovietLean.Mechanics.Lyapunov1897Instability
