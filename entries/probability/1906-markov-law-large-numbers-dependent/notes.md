@@ -80,8 +80,17 @@ Every listed result is proved; there is no `sorry`.
 | §2, p. 142: $E(\sum z_k)^2 \le npq$ if $p' \le p''$ | `IsSimpleChain.second_moment_le_of_nonpos` | proved |
 | §2, p. 142: $E(\sum z_k)^2 \le npq(1 + p' - p'')/(1 - p' + p'')$ if $p' \ge p''$ | `IsSimpleChain.second_moment_le_of_nonneg` | proved |
 | §2: the frequency of $A$ tends to $p$ in probability | `IsSimpleChain.lln` | proved |
-| §3, p. 144: the recurrence for $\Omega_k$ | `Omega_recurrence` | proved |
-| §3, p. 145: $B = (p'' - p')(q\xi + p)$ | `numerator_B` | proved |
+| §3, p. 143: $P_{m,k} = V_{m,k} + U_{m,k}$ | `IsSimpleChain.P_prob_eq_add` | proved |
+| §3, p. 143: $U_{m,k} = q' V_{m,k-1} + q'' U_{m,k-1}$ from §2 | `IsSimpleChain.U_prob_recurrence` | proved |
+| §3, p. 143: $V_{m,k} = p' V_{m-1,k-1} + p'' U_{m-1,k-1}$ from §2 | `IsSimpleChain.V_prob_recurrence` | proved |
+| §3, p. 144: $\Phi_k = q'\Psi_{k-1} + q''\Phi_{k-1}$ and $\Psi_k = p'\xi\Psi_{k-1} + p''\xi\Phi_{k-1}$ | `IsSimpleChain.Phi_pgf_recurrence`, `IsSimpleChain.Psi_pgf_recurrence` | proved |
+| §3, p. 144: the recurrence for $\Omega_k$ (algebraic and for the PGF of §2) | `Omega_recurrence`, `IsSimpleChain.Omega_pgf_recurrence` | proved |
+| §3, p. 145: $B = (p'' - p')(q\xi + p)$ and generating function $\sum_{k=0}^\infty \Omega_k t^k$ | `numerator_B`, `IsSimpleChain.Omega_pgf_hasSum` | proved |
+| §4, p. 146: $\sum_{m=0}^n P^{a,b}_{m,n} = 1$, closed-form formula, and forward urn recurrence | `sum_polyaProb`, `polyaProb_eq`, `polyaProb_step` | proved |
+| §4, p. 146: factorial shift identity, mean $na/(a+b)$, and second factorial moment | `polyaProb_mul_shift`, `polya_mean`, `polya_second_factorial_moment` | proved |
+| §4, p. 147: $\sum (m - \frac{na}{a+b})^2 P^{a,b}_{m,n} = \frac{nab(n+a+b)}{(a+b)^2(a+b+1)}$ | `polya_variance` | proved |
+| §4, pp. 148–149: mode inequality and uniform case $P^{1,1}_{m,n} = 1/(n+1)$ | `polyaProb_le_succ_iff`, `polyaProb_one_one` | proved |
+| §4, pp. 147–148: $\mathrm{Var}(m/n) \to \frac{ab}{(a+b)^2(a+b+1)}$, reverse Chebyshev bound, failure of LLN (at $\frac{a}{a+b}$ and at any constant $g$) | `polya_scaled_variance_tendsto`, `polya_tail_lower_bound`, `polya_not_lln`, `polya_not_lln_any_limit` | proved |
 | §5, p. 152: $A^{(i)}$ lies between the extremes of $A^{(i-1)}$ | `T_mem` | proved |
 | §5, p. 153: $A^{(i)}_\alpha - A^{(i)}_\beta \le h\,\Delta^{(i-1)}$ | `T_sub_le` | proved |
 | §5, p. 153: $h < 1$ | `h_lt_one` | proved |
@@ -119,10 +128,33 @@ How the formal statements match the paper:
   assumed. The paper's $R_m$ is defined by its recurrence with $R_0 = 1$ (the value $R_1 = p'$ is
   `R_one`). The law of large numbers assumes $|p' - p''| < 1$. The paper uses this tacitly when
   it divides by $1 - p' + p''$; it rules out the chains that never change state or always do.
-- **§3.** Only the algebra is formalized: the elimination giving the second-order recurrence
-  (stated over any commutative ring, for any $\Phi, \Psi$ satisfying the paper's first-order
-  recurrences), and the simplification of $B$. The recurrences for $U_{m,k}$, $V_{m,k}$ are not
-  derived from the chain, and the power-series identity is not stated as such.
+- **§3.** Both the algebraic elimination (`Omega_recurrence`, `numerator_B`) and the full
+  probabilistic derivation from `IsSimpleChain` are formalized. Under `IsSimpleChain`,
+  `P_prob μ X m k` is $P(\sum_{i < k} X_i = m)$, while `U_prob μ X m k` and `V_prob μ X m k`
+  intersect this event with $\{X_{k-1} = 0\}$ and $\{X_{k-1} = 1\}$ respectively. Because the
+  count event $\{\sum_{i < k} X_i = m\}$ is measurable with respect to `past X (k - 1)`, the §2
+  chain hypotheses directly yield $P_{m,k} = V_{m,k} + U_{m,k}$ and Markov's coupled recurrences
+  for $U_{m,k}, V_{m,k}$ (`U_prob_recurrence`, `V_prob_recurrence`), hence the recurrences for
+  $\Phi_k, \Psi_k$ and for the probability generating function
+  $\Omega_k(\xi) = \sum_{m=0}^k P_{m,k}\xi^m$ (`Omega_pgf_recurrence`, holding for all $k \ge 0$
+  with $\Omega_0 = 1$). Summing the telescoping partial-sum identity gives Markov's generating
+  function formula (`Omega_pgf_hasSum`) as a convergent real series (`HasSum`) for $|\xi| \le 1$,
+  $|t| < 1$ whenever the denominator is nonzero.
+- **§4.** The Pólya-urn probability `polyaProb a b m n` ($P^{a,b}_{m,n}$) is defined recursively
+  by the urn transition on the first draw: with probability $a/(a+b)$ a white ball is drawn and
+  returned with a second white ball (transitioning to $(a+1, b)$), and with probability $b/(a+b)$
+  a black ball is drawn and returned with a second black ball (transitioning to $(a, b+1)$). From
+  this definition we prove $\sum_{m=0}^n P^{a,b}_{m,n} = 1$ (`sum_polyaProb`), Markov's
+  closed-form rising-factorial formula (`polyaProb_eq`), the forward-step urn recurrence after $n$
+  draws (`polyaProb_step`), his factorial shift identities (`polyaProb_mul_shift`,
+  `polyaProb_mul_mul_shift`), the exact mean and second factorial moment (`polya_mean`,
+  `polya_second_factorial_moment`), and his exact variance formula (`polya_variance`). We also
+  prove the uniform case $a = b = 1$ (`polyaProb_one_one`), his mode characterization
+  (`polyaProb_le_succ_iff`, formally confirming the sign erratum on p. 148), the limit of the
+  scaled variance (`polya_scaled_variance_tendsto`), Markov's exact reverse Chebyshev bound
+  $\xi\beta > \frac{ab}{(a+b)^2(a+b+1)} - \varepsilon^2$ (`polya_tail_lower_bound`), and the
+  consequent failure of the law of large numbers both at $\frac{a}{a+b}$ (`polya_not_lln`) and at
+  any fixed real number $g$ (`polya_not_lln_any_limit`).
 - **§5.** The structure `IsChain` records the hypotheses. The quantities take finitely many
   values, labelled by a finite type `S` (the paper's $\alpha, \beta, \gamma, \ldots$), and the
   numerical value of the label is `v`. The paper uses the same letter for both. For every event
@@ -188,5 +220,7 @@ How the formal statements match the paper:
 - **Footnote references.** The references in the footnotes were transcribed from the scan but
   not looked up: Chebyshev, *Works* vol. I ("On mean values") and vol. II, pp. 716–719; Korkine,
   *Comptes Rendus* t. XCVI; Markov, *Izvestiya Akad. Nauk* 1907.
-- **The urn examples.** The claims of §1 (urn without replacement, topped up) and §4 (variance
-  formula, mode, the case $a = b = 1$) were not checked independently.
+- **The §1 urn example.** The urn example of §1 (urn without replacement, topped up halfway
+  through) was not checked independently. (All claims of §4 — the closed-form formula, variance
+  formula, mode inequalities, the case $a = b = 1$, and failure of the law of large numbers — are
+  now formally verified in Lean.)

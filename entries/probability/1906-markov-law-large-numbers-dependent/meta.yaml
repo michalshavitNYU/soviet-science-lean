@@ -82,9 +82,44 @@ lean:
       decl: SovietLean.Markov1906.IsChain.abs_cov_le
     - label: §5 — law of large numbers for a chain with positive transition probabilities
       decl: SovietLean.Markov1906.IsChain.lln
+    - label: §3, p. 143 — P_{m,k} = V_{m,k} + U_{m,k} for the §2 chain
+      decl: SovietLean.Markov1906.IsSimpleChain.P_prob_eq_add
+    - label: §3, p. 143 — U_{m,k} = q' V_{m,k−1} + q'' U_{m,k−1} derived from §2
+      decl: SovietLean.Markov1906.IsSimpleChain.U_prob_recurrence
+    - label: §3, p. 143 — V_{m,k} = p' V_{m−1,k−1} + p'' U_{m−1,k−1} derived from §2
+      decl: SovietLean.Markov1906.IsSimpleChain.V_prob_recurrence
+    - label: §3, p. 144 — Φ_k = q' Ψ_{k−1} + q'' Φ_{k−1} for the §2 chain
+      decl: SovietLean.Markov1906.IsSimpleChain.Phi_pgf_recurrence
+    - label: §3, p. 144 — Ψ_k = p' ξ Ψ_{k−1} + p'' ξ Φ_{k−1} for the §2 chain
+      decl: SovietLean.Markov1906.IsSimpleChain.Psi_pgf_recurrence
+    - label: §3, p. 144 — probability generating function Ω_k = ∑ P_{m,k} ξ^m satisfies the §3 recurrence
+      decl: SovietLean.Markov1906.IsSimpleChain.Omega_pgf_recurrence
+    - label: §3, p. 145 — ∑ Ω_k t^k = (1 + (p'' − p')(q ξ + p) t) / (1 − (p' ξ + q'') t + (p' − p'') ξ t²)
+      decl: SovietLean.Markov1906.IsSimpleChain.Omega_pgf_hasSum
+    - label: §4, p. 146 — ∑_{m=0}^n P^{a,b}_{m,n} = 1 for Pólya's urn
+      decl: SovietLean.Markov1906.sum_polyaProb
+    - label: §4, p. 146 — closed-form rising-factorial formula for P^{a,b}_{m,n}
+      decl: SovietLean.Markov1906.polyaProb_eq
+    - label: §4 — forward-step urn recurrence for P^{a,b}_{m,n}
+      decl: SovietLean.Markov1906.polyaProb_step
+    - label: §4, p. 146 — m P^{a,b}_{m,n} = (na / (a + b)) P^{a+1,b}_{m−1,n−1}
+      decl: SovietLean.Markov1906.polyaProb_mul_shift
+    - label: §4, p. 146 — ∑ m P^{a,b}_{m,n} = na / (a + b)
+      decl: SovietLean.Markov1906.polya_mean
+    - label: §4, p. 146 — ∑ m(m − 1) P^{a,b}_{m,n} = n(n − 1)a(a + 1) / ((a + b)(a + b + 1))
+      decl: SovietLean.Markov1906.polya_second_factorial_moment
+    - label: §4, p. 147 — ∑ (m − na/(a+b))² P^{a,b}_{m,n} = nab(n + a + b) / ((a + b)²(a + b + 1))
+      decl: SovietLean.Markov1906.polya_variance
+    - label: §4, pp. 148–149 — P^{1,1}_{m,n} = 1 / (n + 1) for all m ≤ n
+      decl: SovietLean.Markov1906.polyaProb_one_one
+    - label: §4, p. 148 — mode inequality P^{a,b}_{m,n} ≤ P^{a,b}_{m+1,n} ↔ (a + b − 2)m ≤ (a − 1)n − b + 1
+      decl: SovietLean.Markov1906.polyaProb_le_succ_iff
+    - label: §4, p. 148 — Var(m / n) → ab / ((a + b)²(a + b + 1))
+      decl: SovietLean.Markov1906.polya_scaled_variance_tendsto
+    - label: §4, p. 148 — reverse Chebyshev bound ξ β > ab / ((a + b)²(a + b + 1)) − ε²
+      decl: SovietLean.Markov1906.polya_tail_lower_bound
+    - label: §4, pp. 147–148 — failure of the law of large numbers for Pólya's urn
+      decl: SovietLean.Markov1906.polya_not_lln
+    - label: §4, p. 148 — frequency m / n in Pólya's urn cannot concentrate around any constant g
+      decl: SovietLean.Markov1906.polya_not_lln_any_limit
 contributors: [Michal Shavit]
-help_wanted: >
-  Formalize §4: for the urn in which each ball drawn is returned with another of the same
-  colour, prove the variance formula ∑ (m − na/(a+b))² P^{a,b}_{m,n} = nab(n+a+b)/((a+b)²(a+b+1))
-  and that the law of large numbers fails. Also derive the §3 recurrences for U_{m,k}, V_{m,k}
-  from the hypotheses of §2, so that Ω_k is the probability generating function.
