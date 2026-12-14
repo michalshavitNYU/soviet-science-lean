@@ -1,0 +1,92 @@
+id: 1831-ostrogradsky-theorie-chaleur
+subject: analysis
+title_original: Note sur la théorie de la chaleur
+title_en: Note on the theory of heat
+authors: [M. V. Ostrogradsky]
+year: 1831
+language: fr
+source: >
+  Mémoires de l'Académie Impériale des Sciences de Saint-Pétersbourg, 6e série, Sciences
+  mathématiques, physiques et naturelles, Tome I (1831), pp. 129–138 (read 5 November 1828).
+  Signed "M. Ostrogradsky".
+links:
+  - https://archive.org/details/mmoiresdelacad11831akad
+summary: >
+  The foundational ten-page memoir in which Ostrogradsky publishes the three-dimensional divergence
+  theorem (Eq. (1)), uses it to build a symbolic integration-by-parts and formal-adjoint calculus
+  for linear constant-coefficient PDEs (Eqs. (2)–(10)), and applies the method to the 3D heat
+  equation with Robin (radiation) boundary conditions (Eqs. (11)–(21)) to establish eigenfunction
+  orthogonality and the Fourier–Ostrogradsky expansion formula, closing with a Dirichlet-kernel
+  discussion of 1D Fourier series (Eq. (22)) and a spherical-mean representation of the 3D heat
+  kernel linked to the wave equation (Eqs. (23)–(27)).
+existing_translations: []
+copyright:
+  status: public-domain
+  note: >
+    Author died 1862 and the paper was published in 1831: public domain worldwide, including
+    Russia (life + 70 years expired in 1932) and the US (published before 1931). Scan on the
+    Internet Archive; no scan is included here.
+translation:
+  status: complete
+  translators: [Antigravity (AI draft)]
+  reviewed_by: []
+lean:
+  module: SovietLean.Analysis.Ostrogradsky1831Heat
+  results:
+    - label: Eq. (1), p. 131 — Ostrogradsky's divergence theorem on a 3D box
+      decl: SovietLean.Ostrogradsky1831.ostrogradsky_divergence_box
+    - label: Eq. (1), p. 131 — general n-dimensional divergence theorem on a box
+      decl: SovietLean.Ostrogradsky1831.ostrogradsky_divergence_rn
+    - label: p. 131 — prism-slicing identity ∫ (∂p/∂x) ω = ∫ P cos λ s
+      decl: SovietLean.Ostrogradsky1831.integral_partialX_eq_fluxX
+    - label: p. 131 — prism-slicing identity ∫ (∂q/∂y) ω = ∫ Q cos μ s
+      decl: SovietLean.Ostrogradsky1831.integral_partialY_eq_fluxY
+    - label: p. 130 — prism-slicing identity ∫ (∂r/∂z) ω = ∫ R cos ν s
+      decl: SovietLean.Ostrogradsky1831.integral_partialZ_eq_fluxZ
+    - label: Eq. (3), p. 132 — symbolic operator ideal factorization
+      decl: SovietLean.Ostrogradsky1831.ostrogradsky_symbol_factorization
+    - label: Eq. (8), p. 133 — formal adjoint symbol factorization
+      decl: SovietLean.Ostrogradsky1831.ostrogradsky_adjoint_factorization
+    - label: pp. 132–135 — Green's first identity on a 3D box
+      decl: SovietLean.Ostrogradsky1831.green_first_identity
+    - label: pp. 132–135 — Green's first identity (energy form)
+      decl: SovietLean.Ostrogradsky1831.green_first_identity_self
+    - label: pp. 133, 135 — Green's second identity (symmetric bilinear form)
+      decl: SovietLean.Ostrogradsky1831.green_second_identity
+    - label: Eqs. (10), (15)–(18) — orthogonality of distinct Robin eigenfunctions
+      decl: SovietLean.Ostrogradsky1831.robin_eigenfunction_orthogonal
+    - label: p. 138 — reality of Robin eigenvalues (ϑ² is real)
+      decl: SovietLean.Ostrogradsky1831.robin_eigenvalue_real
+    - label: Rayleigh–Robin energy identity λ ∭ u² = ∭ |∇u|² + h ∬ u²
+      decl: SovietLean.Ostrogradsky1831.robin_eigenvalue_energy_eq
+    - label: p. 138 — nonnegativity of Robin eigenvalues (ϑ² ≥ 0 for h ≥ 0)
+      decl: SovietLean.Ostrogradsky1831.robin_eigenvalue_nonneg
+    - label: p. 138 — strict positivity of Robin eigenvalues (ϑ² > 0 for h > 0)
+      decl: SovietLean.Ostrogradsky1831.robin_eigenvalue_pos
+    - label: Eqs. (11)–(14) — separated mode solves 3D heat equation and Robin BC
+      decl: SovietLean.Ostrogradsky1831.separated_mode_solves_heat
+    - label: Eqs. (19)–(21) — Fourier–Ostrogradsky coefficient formula
+      decl: SovietLean.Ostrogradsky1831.fourier_ostrogradsky_coeff
+    - label: Eq. (20) — finite eigenfunction superposition solves 3D heat equation
+      decl: SovietLean.Ostrogradsky1831.superposition_solves_heat
+    - label: Eq. (20) — monotone L² energy decay of finite eigenfunction superpositions
+      decl: SovietLean.Ostrogradsky1831.superposition_energy_antitone
+    - label: Eqs. (11)–(12) — L² energy dissipation identity for smooth heat solutions
+      decl: SovietLean.Ostrogradsky1831.heat_energy_deriv_eq
+    - label: Eqs. (11)–(13) — uniqueness of smooth solutions to the 3D Robin heat IBVP
+      decl: SovietLean.Ostrogradsky1831.heat_robin_unique
+    - label: 1D Green's second identity on [0, L]
+      decl: SovietLean.Ostrogradsky1831.green_second_1d
+    - label: 1D Robin eigenfunction orthogonality on [0, L]
+      decl: SovietLean.Ostrogradsky1831.robin_1d_orthogonal
+    - label: 1D Robin eigenvalue nonnegativity on [0, L]
+      decl: SovietLean.Ostrogradsky1831.robin_1d_eigenvalue_nonneg
+    - label: 1D Dirichlet eigenfunctions sin(kπx/L) on [0, L]
+      decl: SovietLean.Ostrogradsky1831.dirichlet_mode_1d_eigenfunction
+    - label: p. 137 — Dirichlet kernel identity (with n + 1/2)
+      decl: SovietLean.Ostrogradsky1831.dirichlet_kernel_identity
+    - label: p. 138 — Dirichlet kernel unit integral normalization
+      decl: SovietLean.Ostrogradsky1831.dirichlet_kernel_integral_eq_one
+    - label: Eq. (22), p. 138 — pointwise convergence of the real Fourier cosine series
+      decl: SovietLean.Ostrogradsky1831.ostrogradsky_fourier_series_eq22
+contributors: [Michal Shavit]
