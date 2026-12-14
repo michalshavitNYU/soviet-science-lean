@@ -1,0 +1,99 @@
+id: 1879-markov-indefinite-quadratic-forms
+subject: number-theory
+title_original: Sur les formes quadratiques binaires indéfinies
+title_en: On indefinite binary quadratic forms
+authors: [A. A. Markov]
+year: 1879
+language: fr
+source: >
+  Mathematische Annalen 15 (1879), 381–406. Signed "A. Markoff in St. Petersburg" and dated
+  "St. Petersburg, 1879".
+links:
+  - https://gdz.sub.uni-goettingen.de/id/PPN235181684_0015
+summary: >
+  Markov's foundational memoir classifying all indefinite binary quadratic forms a x² + 2 b x y + c y²
+  of positive Gauss determinant D = b² - a c whose arithmetic infimum exceeds (2/3) √D. Extending
+  Korkin and Zolotarev's bounds √(4 D / 5) and √(D / 2), Markov encodes reduced forms by bi-infinite
+  continued fractions, classifies admissible partial-quotient sequences via a tower of balanced derived
+  sequences, proves finiteness and rationality above every threshold l > 2/3, constructs infinitely
+  many inequivalent forms with minimum (2/3) √D, and tabulates the first ten extremal forms f₀, …, f₉
+  corresponding to the first ten Markov numbers 1, 2, 5, 13, 29, 34, 89, 169, 194, 233.
+existing_translations: []
+copyright:
+  status: public-domain
+  note: >
+    Author died in 1922 and the memoir was published in 1879: public domain in Russia (life + 70
+    years expired in 1992) and in the US (published before 1931). Digitized scan at the Göttingen
+    Digitization Centre (GDZ); no scan is included here.
+translation:
+  status: complete
+  translators: [Gemini (AI draft)]
+  reviewed_by: []
+lean:
+  module: SovietLean.NumberTheory.Markov1879QuadraticForms
+  results:
+    - label: Vieta involution on a² + b² + c² = 3 a b c
+      decl: SovietLean.Markov1879.markov_vieta_a
+    - label: Generalized Markov–Hurwitz bound — a² + b² + c² = K a b c ⇒ K ≤ 3
+      decl: SovietLean.Markov1879.hurwitz_equation_le_three
+    - label: Pairwise coprimality of Markov triples (a, b)
+      decl: SovietLean.Markov1879.markov_coprime_ab
+    - label: Pairwise coprimality of Markov triples (b, c)
+      decl: SovietLean.Markov1879.markov_coprime_bc
+    - label: Pairwise coprimality of Markov triples (a, c)
+      decl: SovietLean.Markov1879.markov_coprime_ac
+    - label: Classification of singular Markov triples — only (1, 1, 1) and perms of (1, 1, 2)
+      decl: SovietLean.Markov1879.markov_singular_classification
+    - label: Strict descent on the largest entry — 0 < 3 a b - c < b for a < b < c
+      decl: SovietLean.Markov1879.markov_strict_descent
+    - label: Strict ascent on the middle entry — c < 3 a c - b for b < c
+      decl: SovietLean.Markov1879.markov_ascent_b
+    - label: Strict ascent on the smallest entry — c < 3 b c - a for a < c
+      decl: SovietLean.Markov1879.markov_ascent_a
+    - label: Markov's Tree Theorem — every Markov triple is generated from (1, 1, 1)
+      decl: SovietLean.Markov1879.markov_tree_complete
+    - label: Fibonacci family of Markov triples — (1, F_{2k+1}, F_{2k+3})
+      decl: SovietLean.Markov1879.markov_fib_family
+    - label: Pell family of Markov triples — (2, P_{2k+1}, P_{2k+3})
+      decl: SovietLean.Markov1879.markov_pell_family
+    - label: Infinitude of Markov numbers
+      decl: SovietLean.Markov1879.infinite_markov_numbers
+    - label: p. 389 — GL₂(ℤ)-invariance of the discriminant Δ(f)
+      decl: SovietLean.Markov1879.transform_disc_unimodular
+    - label: p. 389 — GL₂(ℤ)-invariance of the arithmetic infimum M(f)
+      decl: SovietLean.Markov1879.transform_infAbs_unimodular
+    - label: Existence and uniqueness of (k, l) with m₁ k ≡ m₂ (mod m) and k² + 1 = l m
+      decl: SovietLean.Markov1879.markov_kl_existsUnique
+    - label: Exact discriminant of the Markov form — Δ(f_m) = 9 m² - 4
+      decl: SovietLean.Markov1879.markovForm_disc
+    - label: Normalized infimum upper bound — M(f_m) / √Δ(f_m) ≤ 1 / √(9 - 4 / m²)
+      decl: SovietLean.Markov1879.markovForm_infAbs_le
+    - label: Markov spectrum values √(9 - 4 / m²) are strictly increasing in m ≥ 1
+      decl: SovietLean.Markov1879.markovConst_strictMono
+    - label: Markov spectrum values √(9 - 4 / m²) converge to the accumulation point 3
+      decl: SovietLean.Markov1879.markovConst_tendsto_three
+    - label: p. 381 — Exact minimum of f₀ (golden form x² + x y - y², M / √Δ = 1 / √5)
+      decl: SovietLean.Markov1879.goldenForm_exact_minimum
+    - label: p. 381 — Exact minimum of f₁ (silver form x² + 2 x y - y², M / √Δ = 1 / √8)
+      decl: SovietLean.Markov1879.silverForm_exact_minimum
+    - label: p. 381 — Exact minimum of f₂ (5 x² - 11 x y - 5 y², M / √Δ = 5 / √221)
+      decl: SovietLean.Markov1879.markovFormFive_exact_minimum
+    - label: p. 381 — Korkin–Zolotarev / Markov bound M(f) ≤ √(Δ / 5) = √(4 D / 5)
+      decl: SovietLean.Markov1879.korkin_zolotarev_markov_bound
+    - label: pp. 393, 395 — Continued-fraction identity 1/(2 + 1/g) + 1/(1 + 1/(1 + 1/g)) = 1
+      decl: SovietLean.Markov1879.markov_cf_identity
+    - label: p. 392 — Exclusion of digits ≥ 3 (L_κ < 2/3)
+      decl: SovietLean.Markov1879.markov_digit_ge_three_lt
+    - label: p. 392 — Exclusion of isolated 2s (1, 2, 1 ⇒ L_κ < 2/3)
+      decl: SovietLean.Markov1879.markov_isolated_two_lt
+    - label: p. 392 — Exclusion of isolated 1s (≤2, 2, 1, 2 ⇒ L_κ < 2/3)
+      decl: SovietLean.Markov1879.markov_isolated_one_lt
+    - label: pp. 397–399 — Balancedness theorem |r_i - r_j| ≤ 1 for derived sequences (R)
+      decl: SovietLean.Markov1879.markov_derived_seq_balanced
+    - label: pp. 382, 397 — Gauss determinant D of (2/3) √D (x² - √5 x y - y²)
+      decl: SovietLean.Markov1879.markov_threshold_form_inf_det
+    - label: p. 397 — Gauss determinant D of (2/3) √D (x² - (2√2 - 1) x y - √2 y²)
+      decl: SovietLean.Markov1879.markov_threshold_form_sup_det
+    - label: pp. 405–406 — Verification of all ten forms f₀, …, f₉ in Markov's 1879 table
+      decl: SovietLean.Markov1879.markov_table_1879_verified
+contributors: [Michal Shavit]
