@@ -7,11 +7,18 @@ year: 1941
 language: de
 source: Matematicheskii Sbornik (N.S.) 9(51) (1941), 3–24.
 summary: >
-  Founds the theory of commutative Banach algebras. This entry formalizes three basic
-  results: the spectrum is nonempty, the spectral radius formula, and the Gelfand–Mazur theorem.
+  Founds the theory of commutative Banach algebras ("normed rings"). This entry formalizes the
+  spectral foundations (nonempty spectrum, spectral radius formula, Gelfand–Mazur theorem) and the
+  central commutative theory: closedness of maximal ideals, bijection between maximal ideals and
+  multiplicative linear functionals (characters), automatic continuity and norm bounds, compact
+  Hausdorff character space, the Gelfand representation into continuous functions, Gelfand's
+  invertibility criterion, spectrum-range and sup-norm-spectral-radius identities, the radical
+  (quasinilpotent) characterization, and semisimplicity.
 copyright:
   status: in-copyright
-  note: Author died 2009. No translation is hosted here; the entry carries notes and Lean only.
+  note: >
+    Author died 2009 (under copyright in Russia under life + 70 and in the US). No translation or
+    scan is hosted here; the entry carries notes and Lean only.
 translation:
   status: none
 lean:
@@ -23,10 +30,50 @@ lean:
       decl: SovietLean.Gelfand1941.spectral_radius_formula
     - label: Gelfand–Mazur theorem
       decl: SovietLean.Gelfand1941.gelfand_mazur
+    - label: Automatic continuity of multiplicative linear functionals
+      decl: SovietLean.Gelfand1941.algHom_continuous
+    - label: Character values lie in the spectrum
+      decl: SovietLean.Gelfand1941.character_apply_mem_spectrum
+    - label: Pointwise contractivity of characters
+      decl: SovietLean.Gelfand1941.character_norm_apply_le
+    - label: Operator norm of characters is at most 1
+      decl: SovietLean.Gelfand1941.character_opNorm_le_one
+    - label: Operator norm of characters equals 1 (when ‖1‖ = 1)
+      decl: SovietLean.Gelfand1941.character_opNorm_eq_one
+    - label: Kernel of a character is a maximal ideal
+      decl: SovietLean.Gelfand1941.character_ker_isMaximal
+    - label: Maximal ideal / character space is compact Hausdorff
+      decl: SovietLean.Gelfand1941.characterSpace_compact_t2
+    - label: Gelfand transform is norm-contractive
+      decl: SovietLean.Gelfand1941.gelfandTransform_norm_le
+    - label: Every maximal ideal is closed
+      decl: SovietLean.Gelfand1941.maximal_ideal_isClosed
+    - label: Quotient by a maximal ideal is isomorphic to ℂ
+      decl: SovietLean.Gelfand1941.quotient_maximal_ideal_equiv_complex
+    - label: Bijection between maximal ideals and characters
+      decl: SovietLean.Gelfand1941.existsUnique_character_ker_eq
+    - label: Codimension-1 characterization of maximal ideals
+      decl: SovietLean.Gelfand1941.existsUnique_sub_algebraMap_mem_maximal
+    - label: Character space is nonempty for nontrivial algebras
+      decl: SovietLean.Gelfand1941.characterSpace_nonempty
+    - label: Gelfand invertibility criterion
+      decl: SovietLean.Gelfand1941.isUnit_iff_gelfandTransform_ne_zero
+    - label: Wiener-style invertibility corollary
+      decl: SovietLean.Gelfand1941.isUnit_iff_isUnit_gelfandTransform
+    - label: Range of the Gelfand transform equals the spectrum
+      decl: SovietLean.Gelfand1941.range_gelfandTransform_eq_spectrum
+    - label: Sup-norm of the Gelfand transform equals spectral radius (ℝ≥0∞)
+      decl: SovietLean.Gelfand1941.gelfandTransform_nnnorm_eq_spectralRadius
+    - label: Sup-norm of the Gelfand transform equals spectral radius (ℝ)
+      decl: SovietLean.Gelfand1941.gelfandTransform_norm_eq_spectralRadius
+    - label: Sup-norm of the Gelfand transform equals lim ‖aⁿ‖^(1/n)
+      decl: SovietLean.Gelfand1941.gelfandTransform_norm_eq_lim_pow_norm
+    - label: Kernel of the Gelfand transform equals the radical (intersection of maximal ideals)
+      decl: SovietLean.Gelfand1941.gelfandTransform_eq_zero_iff_mem_maximal
+    - label: Kernel of the Gelfand transform equals elements of zero spectral radius
+      decl: SovietLean.Gelfand1941.gelfandTransform_eq_zero_iff_spectralRadius_zero
+    - label: Radical equals generalized nilpotent (quasinilpotent) elements
+      decl: SovietLean.Gelfand1941.gelfandTransform_eq_zero_iff_quasinilpotent
+    - label: Semisimplicity criterion (injectivity of the Gelfand transform)
+      decl: SovietLean.Gelfand1941.gelfandTransform_injective_iff
 contributors: [Michal Shavit]
-help_wanted: >
-  Formalize the paper's central result, the Gelfand representation: a commutative Banach algebra
-  maps into continuous functions on its space of maximal ideals, and x is invertible exactly when
-  its transform never vanishes. Mathlib defines the transform (`WeakDual.gelfandTransform`) and
-  proves it is an isomorphism for commutative C*-algebras (`gelfandStarTransform`); check what
-  else it has, then state the paper's theorems, citing the paper's own theorem numbers.
