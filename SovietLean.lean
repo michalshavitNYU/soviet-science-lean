@@ -25,3 +25,4 @@ public import SovietLean.Probability.Markov1913
 public import SovietLean.NumberTheory.Schnirelmann1930
 public import SovietLean.Probability.Lyapunov1901
 public import SovietLean.Turbulence.Zhukovsky1906
+public import SovietLean.Analysis.Bernstein1912
