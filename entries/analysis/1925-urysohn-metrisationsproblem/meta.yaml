@@ -1,0 +1,66 @@
+id: 1925-urysohn-metrisationsproblem
+subject: analysis
+title_original: Zum Metrisationsproblem
+title_en: On the metrization problem
+authors: [P. S. Urysohn]
+year: 1925
+language: de
+source: >
+  Mathematische Annalen, Band 94 (1925), pp. 309–315 (received 28 September 1924).
+  Posthumous publication: §1 was drafted by Urysohn himself, and §§2–4 and the closing problem
+  were written up after his death by Paul Alexandroff from Urysohn's April and July 1924 lectures.
+links:
+  - http://resolver.sub.uni-goettingen.de/purl?PPN235181684_0094
+  - http://eudml.org/doc/159113
+summary: >
+  Urysohn's classic seven-page paper proving the metrization theorem for normal topological
+  (Hausdorff) spaces satisfying the second axiom of countability. After giving a self-contained
+  proof of Urysohn's lemma (§2), it constructs an explicit weighted ℓ¹ metric
+  ϱ(x, y) = ∑ 2⁻ⁿ |fₙ(x) − fₙ(y)| from all nested pairs of basic open sets (§3), deduces that a
+  compact (countably compact or bicompact) Hausdorff space is metrizable iff it is second-countable
+  (§4), and closes with the open problem — solved affirmatively by Tychonoff in 1926 — of whether
+  regularity alone suffices for second-countable spaces.
+existing_translations: []
+copyright:
+  status: public-domain
+  note: >
+    Urysohn died in 1924 and the paper was published in 1925 (Alexandroff's posthumous editing
+    is also pre-1931): public domain in Russia (life + 70 years for Urysohn expired in 1994;
+    publication date 1925) and in the US (published before 1931). Digitized at the Göttinger
+    Digitalisierungszentrum (GDZ) and indexed at EuDML.
+translation:
+  status: complete
+  translators: [Gemini (AI draft)]
+  reviewed_by: []
+lean:
+  module: SovietLean.Analysis.Urysohn1925Metrization
+  results:
+    - label: §2, Hilfssatz — Urysohn's lemma (continuous [0, 1] function separating disjoint closed sets)
+      decl: SovietLean.Urysohn1925Metrization.hilfssatz
+    - label: §3, Footnote 11 — in a normal Hausdorff space every open neighborhood contains a closed neighborhood
+      decl: SovietLean.Urysohn1925Metrization.exists_open_closure_subset_of_normal
+    - label: §3, Footnote 11 — every normal Hausdorff space is regular
+      decl: SovietLean.Urysohn1925Metrization.normal_t2_regular
+    - label: §3, Fact I — continuity of x ↦ ϱ(a, x) from uniform convergence of Eq. (3)
+      decl: SovietLean.Urysohn1925Metrization.rho_continuous_right
+    - label: §3, Eqs. (1)–(3) & Facts I–II — explicit weighted ℓ¹ metric ϱ generating the topology
+      decl: SovietLean.Urysohn1925Metrization.exists_urysohn_metric
+    - label: §2, Hauptsatz — every normal second-countable Hausdorff space is metrizable
+      decl: SovietLean.Urysohn1925Metrization.hauptsatz
+    - label: §2, p. 310 — for second-countable Hausdorff spaces, metrizability ⇔ normality
+      decl: SovietLean.Urysohn1925Metrization.metrizable_iff_normal_of_secondCountable
+    - label: §2, p. 310 — homeomorphic to a separable metric space ⇔ normal and second-countable
+      decl: SovietLean.Urysohn1925Metrization.homeomorph_separable_metric_iff
+    - label: §4, Footnote 14 — every bicompact (modern compact) Hausdorff space is normal
+      decl: SovietLean.Urysohn1925Metrization.normal_of_compact_t2
+    - label: §4, pp. 313–314 — every countably compact second-countable Hausdorff space is normal
+      decl: SovietLean.Urysohn1925Metrization.normal_of_countablyCompact_secondCountable_t2
+    - label: §4, Korollar (historical kompakt = countably compact) — metrizable ⇔ second-countable
+      decl: SovietLean.Urysohn1925Metrization.korollar_countablyCompact
+    - label: §4, Korollar (bikompakt = compact) — metrizable ⇔ second-countable
+      decl: SovietLean.Urysohn1925Metrization.korollar_compact
+    - label: p. 315, Closing problem (Tychonoff 1926) — every regular second-countable space is normal
+      decl: SovietLean.Urysohn1925Metrization.closing_problem_regular_secondCountable_normal
+    - label: p. 315, Closing problem (Tychonoff 1926) — regularity alone suffices for metrizability of second-countable Hausdorff spaces
+      decl: SovietLean.Urysohn1925Metrization.closing_problem_regular_secondCountable_metrizable
+contributors: [Michal Shavit]
