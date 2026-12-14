@@ -1,0 +1,100 @@
+id: 1901-steklov-cooling-heterogeneous-bar
+subject: analysis
+title_original: Problème de refroidissement d'une barre hétérogène
+title_en: Problem of cooling of a heterogeneous bar
+authors: [V. A. Steklov]
+year: 1901
+language: fr
+source: >
+  Annales de la Faculté des Sciences de Toulouse, 2e série, tome 3, n° 3 (1901), 281–313.
+  Signed "M. W. Stekloff".
+links:
+  - https://www.numdam.org/item/AFST_1901_2_3_3_281_0/
+summary: >
+  Steklov's landmark memoir on the cooling of a heterogeneous bar and the general Sturm–Liouville
+  eigenfunction expansion theorem under Robin boundary conditions. After transforming the
+  heterogeneous heat-conduction eigenvalue problem (n V')' + (g k − l) V = 0 to canonical form
+  V'' + (k p − q) V = 0, Steklov analyzes the resolvent via Schwarz constants W_{m,n}, proves
+  sharp Dirichlet and mean-zero Poincaré–Wirtinger inequalities with optimal constant π²/(b − a)²
+  using Picard's identity, derives the quadratic eigenvalue growth bound k_n ≥ π²(n − 1)²/(B(b − a)²),
+  establishes both L² and H¹ (energy) Bessel identities and the closure (Parseval) relation
+  ∫ p f² dx = ∑ A_s², and proves uniform and absolute convergence of Sturm–Liouville expansions
+  for C² and C³ functions.
+existing_translations: []
+copyright:
+  status: public-domain
+  note: >
+    Author died in 1926 and the memoir was published in 1901: public domain in Russia (life + 70
+    years expired in 1996) and in the US (published before 1931). Digitized by NUMDAM; no scan
+    is included in the repository.
+translation:
+  status: complete
+  translators: [Gemini (AI draft)]
+  reviewed_by: []
+lean:
+  module: SovietLean.Analysis.Steklov1901CoolingBar
+  results:
+    - label: §1, Eqs. (1)–(5) — separation of variables U(ξ, t) = A e^{−kt} V(ξ)
+      decl: SovietLean.Steklov1901.separation_of_variables
+    - label: §2, Eqs. (4)–(7) — Liouville–Steklov change of variable dx = dξ / n
+      decl: SovietLean.Steklov1901.change_of_variable_ode
+    - label: Lagrange–Green identity for the Sturm–Liouville operator (n u')'
+      decl: SovietLean.Steklov1901.lagrange_green_identity
+    - label: Self-adjointness under Robin boundary conditions (5)
+      decl: SovietLean.Steklov1901.lagrange_green_robin_eq_zero
+    - label: §8, Eq. (26) — weighted L²(g) orthogonality of eigenfunctions
+      decl: SovietLean.Steklov1901.eigenfunction_orthogonal
+    - label: Energy / Rayleigh quotient identity for (4)–(5)
+      decl: SovietLean.Steklov1901.rayleigh_energy_identity
+    - label: Nonnegativity of Sturm–Liouville eigenvalues
+      decl: SovietLean.Steklov1901.eigenvalue_nonneg
+    - label: §§1, 8 — strict positivity of eigenvalues (h > 0 or H > 0)
+      decl: SovietLean.Steklov1901.eigenvalue_pos
+    - label: Vanishing weighted Wronskian for eigenfunctions of equal eigenvalue
+      decl: SovietLean.Steklov1901.wronskian_eq_zero_of_same_eigenvalue
+    - label: §§7, 8 — simplicity of every Sturm–Liouville eigenvalue
+      decl: SovietLean.Steklov1901.eigenvalue_simple
+    - label: §4, Eq. (16) — shift invariance of Schwarz constants W_{m,n} = W_{m+s,n−s}
+      decl: SovietLean.Steklov1901.schwarz_constant_shift
+    - label: §4, Eq. (18') — positivity identity for odd-index Schwarz constants
+      decl: SovietLean.Steklov1901.schwarz_constant_odd_identity
+    - label: §5, Eq. (20) — monotonicity of Schwarz quotients W_{2s+2}² ≤ W_{2s} W_{2s+4}
+      decl: SovietLean.Steklov1901.schwarz_quotient_mono
+    - label: §10, Eq. (30) — Picard's differential identity
+      decl: SovietLean.Steklov1901.picard_identity
+    - label: §10, Théorème — sharp Dirichlet Poincaré inequality with constant π²/(b − a)²
+      decl: SovietLean.Steklov1901.poincare_dirichlet
+    - label: §10 — attainment of π²/(b − a)² by sin(π(x − a)/(b − a))
+      decl: SovietLean.Steklov1901.poincare_dirichlet_sharp
+    - label: §11, Théorème — sharp mean-zero Poincaré–Wirtinger inequality
+      decl: SovietLean.Steklov1901.poincare_mean_zero
+    - label: §11 — attainment of π²/(b − a)² by cos(π(x − a)/(b − a))
+      decl: SovietLean.Steklov1901.poincare_mean_zero_sharp
+    - label: §12, Théorème & Eq. (34) — subdivided Poincaré–Wirtinger inequality
+      decl: SovietLean.Steklov1901.poincare_subdivided
+    - label: §14, Théorème & Eq. (38) — quadratic eigenvalue lower bound k_n ≥ π²(n − 1)²/(B(b − a)²)
+      decl: SovietLean.Steklov1901.eigenvalue_quadratic_lower_bound
+    - label: §16 — best weighted L²(p) mean-square approximation by Fourier–Steklov sums
+      decl: SovietLean.Steklov1901.best_mean_square_approximation
+    - label: §16, Eqs. (40)–(41) — weighted L²(p) remainder identity S_N and Bessel's inequality
+      decl: SovietLean.Steklov1901.bessel_identity_and_ineq
+    - label: §16, pp. 303–304 — Steklov's energy (H¹) remainder identity T_N and inequality
+      decl: SovietLean.Steklov1901.energy_bessel_identity_and_ineq
+    - label: §§17–18, Eq. (43) — closure / Parseval equivalence
+      decl: SovietLean.Steklov1901.parseval_iff_mean_square_closure
+    - label: §21, Théorème — uniformly convergent eigenfunction series represents f
+      decl: SovietLean.Steklov1901.uniform_convergence_eq_f
+    - label: §25, Eq. (51) — explicit linear boundary reduction f₁ = f + A x + B
+      decl: SovietLean.Steklov1901.boundary_reduction_linear
+    - label: §1, Eqs. (1)–(2) — exact thermal energy dissipation identity
+      decl: SovietLean.Steklov1901.heat_energy_deriv
+    - label: §1 — exponential weighted L²(g) cooling decay
+      decl: SovietLean.Steklov1901.heat_energy_exponential_decay
+    - label: §1, Eqs. (1)–(3) — uniqueness of classical solutions of the heterogeneous heat equation
+      decl: SovietLean.Steklov1901.heat_solution_unique
+contributors: [Michal Shavit]
+help_wanted: >
+  Formalize the existence of the infinite Sturm–Liouville spectrum {k_n, V_n} (§§7–8),
+  the resolvent power-series convergence theorem (§6), the proof of closure S_n → 0 for C¹ and
+  continuous functions via the auxiliary resolvent equation (§§17–18), and the uniform/absolute
+  convergence expansion theorems for C² and C³ functions (§§22–25).
