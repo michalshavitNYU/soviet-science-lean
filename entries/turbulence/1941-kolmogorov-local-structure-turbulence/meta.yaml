@@ -1,0 +1,74 @@
+id: 1941-kolmogorov-local-structure-turbulence
+subject: turbulence
+title_original: "Локальная структура турбулентности в несжимаемой вязкой жидкости при очень больших числах Рейнольдса; О вырождении изотропной турбулентности; Рассеяние энергии в локально-изотропной турбулентности"
+title_en: "The local structure of turbulence, degeneration of isotropic turbulence, and dissipation of energy (K41)"
+authors: [A. N. Kolmogorov]
+year: 1941
+language: ru
+source: "Doklady Akademii Nauk SSSR 30 (1941), no. 4, 299–303; 31 (1941), no. 6, 538–541; 32 (1941), no. 1, 19–21."
+summary: >
+  The three foundational 1941 Doklady notes establishing the K41 statistical theory of
+  locally isotropic turbulence: microscales and the 2/3 and 4/3 laws from the First and
+  Second Similarity Hypotheses; the 10/7 energy decay law from Loitsyansky's invariant;
+  and the exact 4/5 law, dissipative-range quadratic law, and constant inertial-range
+  skewness from the Kármán–Howarth equation.
+existing_translations:
+  - "V. Levin, Proc. R. Soc. Lond. A 434 (1991), 9–13 and 15–17 (English translations of the 1st and 3rd notes)."
+copyright:
+  status: in-copyright
+  note: >
+    Author died in 1987 and the notes were published in 1941: still in copyright in Russia
+    (life + 70 years) and in the US (restored under URAA, 95 years from publication). No
+    translation is hosted here; the entry carries notes and Lean only.
+translation:
+  status: none
+  translators: []
+  reviewed_by: []
+lean:
+  module: SovietLean.Turbulence.Kolmogorov1941Turbulence
+  results:
+    - label: Note 1 — Unit microscale Reynolds number (Re_η = 1)
+      decl: SovietLean.Kolmogorov1941Turbulence.microscale_reynolds_one
+    - label: Note 1 — Microscale velocity relation (v_η = η / τ_η)
+      decl: SovietLean.Kolmogorov1941Turbulence.microscale_velocity_eq
+    - label: Note 1 — Microscale dissipation identities
+      decl: SovietLean.Kolmogorov1941Turbulence.microscale_dissipation_identities
+    - label: Note 1 — First Similarity Hypothesis (B_{dd} = (νε)^(1/2) β_d(r/η))
+      decl: SovietLean.Kolmogorov1941Turbulence.first_similarity_law
+    - label: Note 1 — Second Similarity Hypothesis ⇒ 2/3 law (global)
+      decl: SovietLean.Kolmogorov1941Turbulence.kolmogorov_two_thirds_law
+    - label: Note 1 — Second Similarity Hypothesis ⇒ 2/3 law (inertial subrange)
+      decl: SovietLean.Kolmogorov1941Turbulence.kolmogorov_two_thirds_law_inertial_range
+    - label: Note 1 — Incompressibility + 2/3 law ⇒ 4/3 transverse-to-longitudinal ratio
+      decl: SovietLean.Kolmogorov1941Turbulence.transverse_ratio_two_thirds
+    - label: Note 1 — Incompressibility + dissipative r² ⇒ B_{nn} = 2 B_{dd}
+      decl: SovietLean.Kolmogorov1941Turbulence.transverse_ratio_dissipative
+    - label: Note 2 — Loitsyansky conservation along the 10/7 and 2/7 profiles
+      decl: SovietLean.Kolmogorov1941Turbulence.kolmogorovDecay_loitsyansky
+    - label: Note 2 — Explicit 10/7 profile satisfies the self-similar decay ODE
+      decl: SovietLean.Kolmogorov1941Turbulence.kolmogorovDecay_hasDerivAt
+    - label: Note 2 — Loitsyansky invariant + decay ODE ⇒ 10/7 and 2/7 decay laws
+      decl: SovietLean.Kolmogorov1941Turbulence.kolmogorov_decay_ten_sevenths_law
+    - label: Note 3 — Flux-derivative form of the Kármán–Howarth equation
+      decl: SovietLean.Kolmogorov1941Turbulence.karman_howarth_flux_deriv
+    - label: Note 3 — Integrated Kolmogorov equation (B_{ddd} - 6ν B_{dd}' = -(4/5) ε r)
+      decl: SovietLean.Kolmogorov1941Turbulence.integrated_kolmogorov_equation
+    - label: Note 3 — Kármán–Howarth equation ⇒ integrated Kolmogorov equation
+      decl: SovietLean.Kolmogorov1941Turbulence.kolmogorov_equation_from_karman_howarth
+    - label: Note 3 — Exact 4/5 law (inviscid ν = 0)
+      decl: SovietLean.Kolmogorov1941Turbulence.four_fifths_law_inviscid
+    - label: Note 3 — Exact 4/5 law (inviscid limit ν → 0⁺)
+      decl: SovietLean.Kolmogorov1941Turbulence.four_fifths_law_inviscid_limit
+    - label: Note 3 — Viscous correction 6ν B_{dd}'/(εr) = 4C(η/r)^(4/3) under 2/3 scaling
+      decl: SovietLean.Kolmogorov1941Turbulence.viscous_correction_two_thirds
+    - label: Note 3 — Exact 4/5 law (inertial-range limit r/η → ∞)
+      decl: SovietLean.Kolmogorov1941Turbulence.four_fifths_law_inertial_limit
+    - label: Note 3 — Dissipative-range derivative limit B_{dd}'(r)/r → 2ε/(15ν)
+      decl: SovietLean.Kolmogorov1941Turbulence.dissipative_range_deriv_limit
+    - label: Note 3 — Dissipative-range quadratic law B_{dd}(r)/r² → ε/(15ν)
+      decl: SovietLean.Kolmogorov1941Turbulence.dissipative_range_quadratic_limit
+    - label: Note 3 — Constant inertial-range skewness S = -(4/5) C^(-3/2)
+      decl: SovietLean.Kolmogorov1941Turbulence.inertial_skewness
+    - label: Note 3 — Constant skewness + 4/5 law ⇒ 2/3 law with C = (4/(5(-S)))^(2/3)
+      decl: SovietLean.Kolmogorov1941Turbulence.two_thirds_from_four_fifths_and_skewness
+contributors: [Michal Shavit]

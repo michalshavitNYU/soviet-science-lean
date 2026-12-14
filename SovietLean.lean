@@ -29,3 +29,4 @@ public import SovietLean.Analysis.Bernstein1912
 public import SovietLean.Analysis.GelfandNaimark1943
 public import SovietLean.Logic.Kolmogorov1932
 public import SovietLean.Analysis.Kantorovich1942
+public import SovietLean.Turbulence.Kolmogorov1941Turbulence
