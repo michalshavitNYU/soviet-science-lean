@@ -17,3 +17,6 @@
 - id: mechanics
   name: Mechanics
   blurb: Classical and analytical mechanics, rigid body dynamics, integrable systems.
+- id: number-theory
+  name: Number theory
+  blurb: Additive and analytic number theory, primes, Diophantine approximation.

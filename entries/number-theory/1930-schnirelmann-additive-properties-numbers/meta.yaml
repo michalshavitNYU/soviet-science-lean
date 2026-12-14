@@ -1,0 +1,65 @@
+id: 1930-schnirelmann-additive-properties-numbers
+subject: number-theory
+title_original: Об аддитивных свойствах чисел
+title_en: On additive properties of numbers
+authors: [L. G. Schnirelmann]
+year: 1930
+language: ru
+source: >
+  Izvestiya Donskogo Politekhnicheskogo Instituta v Novocherkasske 14 (1930), 3–27. Read from
+  the 1939 reprint in Uspekhi Matematicheskikh Nauk 6 (1939), 9–25.
+links:
+  - https://www.mathnet.ru/rus/rm8935
+summary: >
+  The paper that achieved the first unconditional breakthrough toward Goldbach's conjecture:
+  every integer ≥ 2 is a sum of a bounded number of primes. Using lower asymptotic density,
+  iterated gap-filling (First Main Lemma), a second-moment sumset criterion combined with
+  Viggo Brun's sieve (Lemmas 2–4), and an exponential-sum criterion (Second Main Lemma),
+  Schnirelmann establishes bounded additive representations for primes, positive-density
+  subsequences of primes, multiplicative factors n^n and n!, and a generalized Waring's theorem
+  for p-th powers of any positive-density sequence.
+existing_translations: []
+copyright:
+  status: public-domain
+  note: >
+    Author died in 1938 and the paper was first published in 1930: public domain in Russia
+    (life + 70 years expired in 2008) and in the US (published before 1931). Read from the
+    1939 Uspekhi Matematicheskikh Nauk reprint on Math-Net.Ru.
+translation:
+  status: complete
+  translators: [Gemini (AI draft)]
+  reviewed_by: []
+lean:
+  module: SovietLean.NumberTheory.Schnirelmann1930
+  results:
+    - label: p. 9 — Equivalence of lower asymptotic density > α with liminf k / n_k > α
+      decl: SovietLean.Schnirelmann1930.hasLowerDensityGt_iff_liminf_seq
+    - label: p. 9 — Pigeonhole lemma (N(x) > x/2 ⇒ x ∈ S or x = n_i + n_j)
+      decl: SovietLean.Schnirelmann1930.pigeonhole_two_sum
+    - label: p. 9 — Pigeonhole lemma for x ∉ S (N(x) ≥ x/2 ⇒ x = n_i + n_j)
+      decl: SovietLean.Schnirelmann1930.pigeonhole_sum_of_notMem
+    - label: pp. 9–10 — First Main Lemma (at most 2⌊1/α⌋ terms + bounded remainder)
+      decl: SovietLean.Schnirelmann1930.first_main_lemma
+    - label: pp. 10–12 — Lemma Two (positive lower density of 2-fold sumset)
+      decl: SovietLean.Schnirelmann1930.lemma_two_sumset_density
+    - label: pp. 10–12 — Lemma Two (bounded additive representation from T(x, s) bound)
+      decl: SovietLean.Schnirelmann1930.lemma_two
+    - label: pp. 12–13 — Lemma Four (∑_{u=1}^r S²(u) < k r)
+      decl: SovietLean.Schnirelmann1930.lemma_four
+    - label: p. 12 — Chebyshev upper bound p_j ≤ C j ln j (from Mathlib Chebyshev.pi_ge)
+      decl: SovietLean.Schnirelmann1930.nth_prime_le_mul_log
+    - label: p. 13 — Theorem 1 (Goldbach–Schnirelmann, conditional on Brun's Lemma 3)
+      decl: SovietLean.Schnirelmann1930.theorem_one_of_brun
+    - label: p. 13 — Theorem 2 (positive-density prime subsequences, conditional on Lemma 3)
+      decl: SovietLean.Schnirelmann1930.theorem_two_of_brun
+    - label: pp. 15–16 — Parseval identity for [f_x(t)]^u (corrected period [0, 1])
+      decl: SovietLean.Schnirelmann1930.parseval_expSum
+    - label: pp. 15–16 — Second Main Lemma (continuous exponential-sum criterion)
+      decl: SovietLean.Schnirelmann1930.second_main_lemma
+    - label: pp. 16–17 — Corollary to Second Main Lemma (discrete mean inequality)
+      decl: SovietLean.Schnirelmann1930.discrete_mean_ge_sum_sq
+    - label: pp. 16–17 — Corollary to Second Main Lemma (discrete exponential-sum criterion)
+      decl: SovietLean.Schnirelmann1930.second_main_lemma_discrete
+    - label: pp. 18, 24–25 — Generalized Waring's theorem (conditional on Vinogradov bound)
+      decl: SovietLean.Schnirelmann1930.generalized_waring_of_vinogradov_bound
+contributors: [Michal Shavit]
