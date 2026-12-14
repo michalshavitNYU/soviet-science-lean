@@ -1,0 +1,72 @@
+id: 1916-privalov-conjugate-functions
+subject: analysis
+title_original: Sur les fonctions conjuguées
+title_en: On conjugate functions
+authors: [I. I. Privalov]
+year: 1916
+language: fr
+source: >
+  Bulletin de la Société Mathématique de France, tome 44 (1916), pp. 100–103.
+  Signed "I. Priwaloff".
+links:
+  - https://www.numdam.org/item/BSMF_1916__44__100_0/
+summary: >
+  A four-page note proving Privalov's theorem: if a 2π-periodic function f satisfies a
+  Lipschitz/Hölder condition of exponent α ∈ (0, 1), then its harmonic conjugate g satisfies a
+  condition with the exact same exponent α; if α = 1, then g satisfies a logarithmic modulus
+  bound O(|Δθ| log(1/|Δθ|)) and hence every Hölder exponent 1 − η (η > 0), while an explicit
+  trigonometric series counterexample shows that α = 1 is not preserved.
+existing_translations: []
+copyright:
+  status: public-domain
+  note: >
+    I. I. Privalov died on 13 July 1941 and the note was published in 1916: public domain in the
+    United States (published before 1931), in France/EU (life + 70 years expired in 2011), and in
+    Russia (even with the 4-year wartime extension, life + 70 + 4 expired in 2015). Scan linked
+    on NUMDAM; no scan is included here.
+translation:
+  status: complete
+  translators: [Antigravity (AI draft)]
+  reviewed_by: []
+lean:
+  module: SovietLean.Analysis.Privalov1916Conjugate
+  results:
+    - label: Poisson kernel positivity — P_r(θ) > 0 for 0 ≤ r < 1
+      decl: SovietLean.Privalov1916.poissonKernel_pos
+    - label: Poisson kernel normalization — (1/(2π)) ∫ P_r(θ) dθ = 1
+      decl: SovietLean.Privalov1916.integral_poissonKernel
+    - label: Conjugate Poisson kernel oddness — ∫ Q_r(θ) dθ = 0
+      decl: SovietLean.Privalov1916.integral_conjPoissonKernel
+    - label: Complex Schwarz kernel — (1 + r e^{iθ}) / (1 − r e^{iθ}) = P_r(θ) + i Q_r(θ)
+      decl: SovietLean.Privalov1916.schwarzKernel_eq
+    - label: Quantitative Fatou formula (p. 100) — |v(r, θ) − g(θ)| ≤ C(α) K (1 − r)^α
+      decl: SovietLean.Privalov1916.conjPoissonIntegral_sub_conjugateFunction_bound
+    - label: Fatou's formula (p. 100) — v(r, θ) → g(θ) as r → 1⁻
+      decl: SovietLean.Privalov1916.conjPoissonIntegral_tendsto_conjugateFunction
+    - label: Periodicity of the conjugate function g
+      decl: SovietLean.Privalov1916.conjugateFunction_periodic
+    - label: Footnote (1), p. 101 — α > 1 forces f to be constant
+      decl: SovietLean.Privalov1916.const_of_holder_gt_one
+    - label: Eq. (2), p. 101 — algebraic splitting of the integrand of (1)
+      decl: SovietLean.Privalov1916.privalov_integrand_identity
+    - label: p. 102 — second term of (2) integrates to zero on the outer region
+      decl: SovietLean.Privalov1916.integral_cot_outer_eq_zero
+    - label: Privalov's Main Theorem, 0 < α < 1 (pp. 100, 102) — g ∈ Lip_α with same exponent α
+      decl: SovietLean.Privalov1916.privalov_theorem_holder
+    - label: Privalov's Theorem, α = 1 (p. 102) — logarithmic bound O(|Δθ| log(1/|Δθ|))
+      decl: SovietLean.Privalov1916.privalov_theorem_lipschitz_log
+    - label: Privalov's Theorem, α = 1 (pp. 100, 102) — g ∈ Lip_{1−η} for every η ∈ (0, 1)
+      decl: SovietLean.Privalov1916.privalov_theorem_lipschitz_holder
+    - label: Counterexample (p. 102) — uniform convergence of f'(θ) = −∑ (a_n / n) sin(nθ)
+      decl: SovietLean.Privalov1916.counterexampleFDeriv_tendstoUniformly
+    - label: Counterexample (p. 102) — f is C¹ with derivative f'
+      decl: SovietLean.Privalov1916.counterexampleF_hasDerivAt
+    - label: Counterexample (p. 102) — f satisfies a Lipschitz condition of exponent 1
+      decl: SovietLean.Privalov1916.counterexampleF_lipschitz
+    - label: Counterexample (p. 102) — exact conjugate g(θ) = ∑ (a_n / n²) sin(nθ)
+      decl: SovietLean.Privalov1916.counterexample_conjugateFunction_eq
+    - label: Counterexample (pp. 102–103) — conjugate g fails to be Lip₁
+      decl: SovietLean.Privalov1916.counterexample_conjugate_not_lipschitz
+    - label: Counterexample (pp. 102–103) — explicit Lip₁ function with non-Lip₁ conjugate
+      decl: SovietLean.Privalov1916.exists_lipschitz_conjugate_not_lipschitz
+contributors: [Michal Shavit]
