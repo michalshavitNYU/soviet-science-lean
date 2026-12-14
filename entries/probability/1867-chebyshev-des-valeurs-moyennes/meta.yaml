@@ -1,0 +1,57 @@
+id: 1867-chebyshev-des-valeurs-moyennes
+subject: probability
+title_original: Des valeurs moyennes
+title_en: On mean values
+authors: [P. L. Chebyshev]
+year: 1867
+language: fr
+source: >
+  Journal de mathématiques pures et appliquées, 2e série, tome 12 (1867), pp. 177–184 (June 1867).
+  Signed "M. P.-L. de Tchébychef", translated from the Russian by M. N. de Khanikof, extracted
+  from Recueil des Sciences mathématiques (Matematicheskii Sbornik), t. II.
+links:
+  - https://www.numdam.org/item?id=JMPA_1867_2_12__177_0
+  - https://www.numdam.org/item/JMPA_1867_2_12__177_0.pdf
+summary: >
+  The paper establishing Chebyshev's inequality and his general weak law of large numbers. By
+  computing the exact second central moment of a sum of independent quantities with finite
+  expectations and second moments, Chebyshev proves that the sum lies within α standard
+  deviations of its mean with probability strictly greater than 1 − 1/α². Scaling by N and
+  setting α = √N / t yields a quantitative bound for the arithmetic mean (probability > 1 − t²/N),
+  from which follow Chebyshev's weak law of large numbers for sequences with bounded second
+  moments, Poisson's law of large numbers for events of varying probabilities, and Bernoulli's
+  theorem.
+existing_translations: []
+copyright:
+  status: public-domain
+  note: >
+    Author P. L. Chebyshev died 1894, French translator N. de Khanikof died 1878, and the paper
+    was published in 1867: public domain in Russia (life + 70 years expired in 1964), in France
+    (life + 70 years), and in the US (published before 1931). Scan hosted on NUMDAM / Gallica;
+    no scan is included here.
+translation:
+  status: complete
+  translators: [Gemini (AI draft)]
+  reviewed_by: []
+lean:
+  module: SovietLean.Probability.Chebyshev1867
+  results:
+    - label: pp. 179–181 (discrete) — exact variance of a sum of independent discrete quantities
+      decl: SovietLean.Chebyshev1867.discrete_sum_sq_dev_eq
+    - label: Theorem 1 (pp. 177–182, discrete product space) — P(|∑ xᵢ − ∑ aᵢ| ≤ α√V) > 1 − 1/α²
+      decl: SovietLean.Chebyshev1867.discrete_theorem_sum
+    - label: General strict Chebyshev inequality (closed interval) — P(|Y − a| ≤ α√(a₁ − a²)) > 1 − 1/α²
+      decl: SovietLean.Chebyshev1867.chebyshev_ineq
+    - label: pp. 179–181 (general) — E[(∑ Xᵢ − ∑ aᵢ)²] = ∑(a₁,ᵢ − aᵢ²) for pairwise independent variables
+      decl: SovietLean.Chebyshev1867.integral_sq_sub_sum_eq
+    - label: Theorem 1 (p. 177, general probability space) — P(∑ Xᵢ ∈ [∑ aᵢ ± α√(∑(a₁,ᵢ − aᵢ²))]) > 1 − 1/α²
+      decl: SovietLean.Chebyshev1867.theorem_sum
+    - label: Theorem 2 (p. 183) — P(|mean(X) − mean(a)| ≤ (1/t)√(mean(a₁) − mean(a²))) > 1 − t²/N
+      decl: SovietLean.Chebyshev1867.theorem_mean_ineq
+    - label: Theorem 3 (p. 183) — Chebyshev's weak law of large numbers for bounded second moments
+      decl: SovietLean.Chebyshev1867.theorem_wlln
+    - label: p. 184 — Poisson's law of large numbers for events of varying probabilities
+      decl: SovietLean.Chebyshev1867.poisson_lln
+    - label: p. 184 — Bernoulli's theorem for constant probability p
+      decl: SovietLean.Chebyshev1867.bernoulli_theorem
+contributors: [Michal Shavit]
