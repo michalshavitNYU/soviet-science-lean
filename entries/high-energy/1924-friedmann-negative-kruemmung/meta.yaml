@@ -83,10 +83,64 @@ lean:
       decl: SovietLean.Friedmann1924.openWorld_strictMonoOn
     - label: λ = 0 — R → ∞ as t → ∞
       decl: SovietLean.Friedmann1924.openWorld_tendsto
+    - label: §2.1 ⇒ (1) — off-diagonal stationary PDEs integrate to M = (P + Q)/x₃ + L
+      decl: SovietLean.Friedmann1924.eq1_of_stationaryOffDiag
+    - label: (1) ⇒ §2.1 — every M = (P + Q)/x₃ + L solves the off-diagonal stationary PDEs
+      decl: SovietLean.Friedmann1924.stationaryOffDiag_of_eq1
+    - label: (2) ⇒ (3) — P and Q are quadratic in x₁, x₂ with equal leading coefficients
+      decl: SovietLean.Friedmann1924.eq3_of_eq2
+    - label: (1)–(3) ⇒ (4) — reduction of the third equation of (2) to (4) (with L restored)
+      decl: SovietLean.Friedmann1924.eq4_of_eq2
+    - label: (4) ⇒ (5) — if M depends on x₁ or x₂, then λR² = 3 (printed λR³ = 3)
+      decl: SovietLean.Friedmann1924.eq5_of_eq4
+    - label: (4), (5) ⇔ (6) — with λR² = 3, Eq. (4) is equivalent to ∂L/∂x₃ + L/x₃ = 2n
+      decl: SovietLean.Friedmann1924.eq6_of_eq4_eq5
+    - label: (D′₁), (D′₂) — both stationary lapse functions solve Eq. (2) with λR² = 3
+      decl: SovietLean.Friedmann1924.stationaryM_solves_eq2
+    - label: §2.2 — for M = M(x₃), either λR² = 3, M = M₀/x₃ or λR² = 1, M = M₀ (Fock's case)
+      decl: SovietLean.Friedmann1924.stationary_indep_cases
+    - label: §2.2 — λR² = 3 forces ρ = 0 from the stationary (4,4) equation
+      decl: SovietLean.Friedmann1924.stationary_density_zero_of_eq5
+    - label: (D′₁) — vanishing mass density ρ = 0 (and λR² = 3)
+      decl: SovietLean.Friedmann1924.stationaryD1_density_zero
+    - label: (D′₂) — vanishing mass density ρ = 0 (and λR² = 3)
+      decl: SovietLean.Friedmann1924.stationaryD2_density_zero
+    - label: (D″) — the indefinite analogue λ = −3c²/R² likewise gives ρ = 0
+      decl: SovietLean.Friedmann1924.stationary_density_zero_indefinite
+    - label: λ < 0, A ≥ 0 — existence and uniqueness of the positive turning point x₁ > 0
+      decl: SovietLean.Friedmann1924.existsUnique_root_of_neg
+    - label: λ < 0, A ≥ 0 — exact factorization of the radicand around x₁
+      decl: SovietLean.Friedmann1924.radicand_factor
+    - label: λ < 0, A ≥ 0 — finiteness of the improper half-period integral
+      decl: SovietLean.Friedmann1924.timeIntegrand_intervalIntegrable
+    - label: λ < 0, A ≥ 0 — positivity of the half-period t_half > 0
+      decl: SovietLean.Friedmann1924.halfPeriod_pos
+    - label: λ < 0, A ≥ 0 — periodic scale factor R(t) solves the first integral wherever R ≠ 0
+      decl: SovietLean.Friedmann1924.negLamPeriodicWorld_eqA
+    - label: λ < 0, A ≥ 0 — R(t) is periodic with finite period t_π = 2 t_half
+      decl: SovietLean.Friedmann1924.negLamPeriodicWorld_periodic
+    - label: λ < 0, A ≥ 0 — R(0) = 0
+      decl: SovietLean.Friedmann1924.negLamPeriodicWorld_zero
+    - label: λ < 0, A ≥ 0 — R(t_half) = x₁
+      decl: SovietLean.Friedmann1924.negLamPeriodicWorld_half
+    - label: λ < 0, A ≥ 0 — R(t_π) = 0
+      decl: SovietLean.Friedmann1924.negLamPeriodicWorld_period
+    - label: λ < 0, A ≥ 0 — 0 ≤ R(t) ≤ x₁ for all t
+      decl: SovietLean.Friedmann1924.negLamPeriodicWorld_bounds
+    - label: λ < 0, A = 0 — √(−3c²/λ) sin(√(−λ/3) t) solves the first integral
+      decl: SovietLean.Friedmann1924.emptyNegLamWorld_eqA
+    - label: λ < 0, A = 0 — √(−3c²/λ) sin(√(−λ/3) t) solves the second-order (D″) equation
+      decl: SovietLean.Friedmann1924.emptyNegLamWorld_eqR
+    - label: λ < 0, A = 0 — closed-form half-period t_half = (π/2) √(−3/λ)
+      decl: SovietLean.Friedmann1924.halfPeriod_zero_eq
+    - label: λ < 0, A = 0 — closed-form period t_π = π √(−3/λ)
+      decl: SovietLean.Friedmann1924.negLamPeriod_zero_eq
+    - label: λ < 0, A = 0 — general periodic world equals √(−3c²/λ) sin(√(−λ/3) t) on [0, π√(−3/λ)]
+      decl: SovietLean.Friedmann1924.negLamPeriodicWorld_zero_eq_sin
+    - label: λ < 0, A = 0 — general periodic world equals √(−3c²/λ) |sin(√(−λ/3) t)| for all t
+      decl: SovietLean.Friedmann1924.negLamPeriodicWorld_zero_eq_abs_sin
 contributors: [Michal Shavit]
 help_wanted: >
-  Formalize the stationary analysis of §2, nos. 1–2: the integration of the second-order system
-  for M to (1) and (3), the relation λR² = 3 from (4) (printed λR³ = 3), and the vanishing of the
-  density for (D′₁) and (D′₂). For λ < 0, prove that solutions are periodic (as for the 1922
-  periodic world). The reduction of Einstein's equations to the equations for R needs Lorentzian
-  geometry, which Mathlib does not yet have.
+  The reduction of Einstein's field equations (A)–(C) for the half-space metrics (D′) and (D″) to
+  the stationary PDE system (2), the non-stationary ODE (9)/(D″), and the (4,4) density equations
+  needs Lorentzian geometry, which Mathlib does not yet have.
