@@ -34,11 +34,18 @@ the earlier results; with no information, `A` has the same probability `p` at ev
 `< n p q (1 + p' - p'')/(1 - p' + p'')` if `p' > p''`, and the law of large numbers holds: the
 frequency of `A` tends to `p` in probability.
 
-**§3.** A generating function for the number of occurrences of `A` (only its algebra is
-formalized here).
+**§3.** The probability generating function `Ω_k = ∑_{m=0}^k P_{m,k} ξ^m` for the number of
+occurrences of `A` in `k` trials, splitting `P_{m,k} = V_{m,k} + U_{m,k}` by the outcome of the
+last trial. From the §2 chain hypotheses, `U_{m,k}` and `V_{m,k}` satisfy coupled first-order
+recurrences, yielding `Ω_{k+2} - (p' ξ + q'') Ω_{k+1} + (p' - p'') ξ Ω_k = 0` and the generating
+function identity
+`∑_{k=0}^∞ Ω_k t^k = (1 + (p'' - p')(q ξ + p) t) / (1 - (p' ξ + q'') t + (p' - p'') ξ t²)`.
 
-**§4.** The Pólya-type urn (each ball drawn is returned with another of the same colour), for
-which the law of large numbers fails. Not formalized.
+**§4.** The Pólya-type urn (initially `a` white and `b` black balls; each ball drawn is returned
+with another of the same colour), for which `P^{a,b}_{m,n}` has an explicit rising-factorial
+formula, exact variance `n a b (n + a + b) / ((a + b)² (a + b + 1))`, uniform distribution for
+`a = b = 1`, and the law of large numbers fails (the frequency `m / n` cannot concentrate around
+`a / (a + b)` or any other constant `g`).
 
 **§5.** The general chain: `x_{k+1}` is independent of `x₁, …, x_{k-1}` once `x_k` is known, with
 transition probabilities `p_{α,γ}`, all positive. The conditional expectations
@@ -63,8 +70,14 @@ condition for the law of large numbers".
 | §2, p. 142: the bound for `p' ≤ p''` | `IsSimpleChain.second_moment_le_of_nonpos` | proved |
 | §2, p. 142: the bound for `p' ≥ p''` | `IsSimpleChain.second_moment_le_of_nonneg` | proved |
 | §2: law of large numbers for the simple chain | `IsSimpleChain.lln` | proved |
-| §3, p. 144: the recurrence for `Ω_k` | `Omega_recurrence` | proved |
-| §3, p. 145: the numerator `A + B t` | `numerator_B` | proved |
+| §3, p. 143: `P_{m,k} = V_{m,k} + U_{m,k}` | `IsSimpleChain.P_prob_eq_add` | proved |
+| §3, p. 143: recurrences for `U`, `V` | `U_prob_recurrence`, `V_prob_recurrence` | proved |
+| §3, p. 144: recurrences for `Φ`, `Ψ`, `Ω` | `Omega_recurrence`, `Omega_pgf_recurrence` | proved |
+| §3, p. 145: numerator `A + B t` & `∑ Ω_k t^k` | `numerator_B`, `Omega_pgf_hasSum` | proved |
+| §4, p. 146: formula for `P^{a,b}_{m,n}` & shift | `polyaProb_eq`, `polyaProb_mul_shift` | proved |
+| §4, pp. 146–147: mean, variance of Pólya's urn | `polya_mean`, `polya_variance` | proved |
+| §4, pp. 148–149: mode & case `a = b = 1` | `polyaProb_le_succ_iff`, `polyaProb_one_one` | proved |
+| §4, pp. 147–148: failure of the LLN | `polya_tail_lower_bound`, `polya_not_lln` | proved |
 | §5, p. 152: `A^{(i)}` lies between the extremes of `A^{(i-1)}` | `T_mem` | proved |
 | §5, p. 153: `A^{(i)}_α - A^{(i)}_β ≤ h Δ^{(i-1)}`, `h < 1` | `T_sub_le`, `h_lt_one` | proved |
 | §5, p. 154: a constant `H < 1` | `exists_H` | proved |
@@ -99,6 +112,20 @@ condition for the law of large numbers".
   whatever the results of the other preceding trials". The relation `p = p p' + q p''` is then
   derived, not assumed. The law of large numbers needs `|p' - p''| < 1`, which the paper
   assumes tacitly (it divides by `1 - p' + p''`).
+* **§3.** Under `IsSimpleChain`, `P_prob μ X m k` is `P(∑_{i<k} X_i = m)`, while `U_prob μ X m k`
+  and `V_prob μ X m k` intersect this event with `{X (k-1) = 0}` and `{X (k-1) = 1}` respectively.
+  Since `{∑_{i<k} X_i = m}` is measurable with respect to `past X (k - 1)`, the §2 chain hypotheses
+  directly yield the recurrences for `U_{m,k}`, `V_{m,k}`, `Φ_k`, `Ψ_k`, and `Ω_k` (including
+  `k = 0` with `Ω_0 = 1`), and the convergent generating function identity `Omega_pgf_hasSum` for
+  `|ξ| ≤ 1`, `|t| < 1`.
+* **§4.** `polyaProb a b m n` is defined directly by the urn transition on the first draw (draw
+  white with probability `a / (a + b)` and add a white ball, or black with probability
+  `b / (a + b)` and add a black ball). From this definition we prove `∑_{m=0}^n P^{a,b}_{m,n} = 1`,
+  Markov's closed-form rising-factorial formula (`polyaProb_eq`), the forward-step urn recurrence
+  (`polyaProb_step`), his factorial shift identities, his exact variance formula (`polya_variance`),
+  the mode inequality (`polyaProb_le_succ_iff`), the uniform case `a = b = 1` (`polyaProb_one_one`),
+  and his proof that the law of large numbers fails (`polya_tail_lower_bound`, `polya_not_lln`, and
+  `polya_not_lln_any_limit`).
 * **§5.** `IsChain μ X P`: `X k` takes values in a finite set `S` of labels (the paper's
   `α, β, γ, …`), `P α γ = p_{α,γ}` does not depend on `k`, and
   `P(E, X k = α, X (k+1) = γ) = p_{α,γ} P(E, X k = α)` for every event `E` determined by
@@ -107,13 +134,14 @@ condition for the law of large numbers".
   argument (a constant `H < 1` bounding every `h`) needs finitely many values, and we assume it.
   The initial law `p^{(1)}` is arbitrary. The paper's `A^{(i)}_α` is `(T P)^[i] v α`, its `h` is
   `h P α β`, and its `C` is `M - m` for bounds `m ≤ v ≤ M`.
-* **Strict versus non-strict.** The paper's inequalities `<` are proved as `≤`.
+* **Strict versus non-strict.** Most of the paper's inequalities `<` are proved as `≤`; Markov's
+  §4 reverse Chebyshev bound (`polya_tail_lower_bound`) is proved as a strict inequality `<`.
 
 ## What is not formalized
 
-§4 (the urn for which the law of large numbers fails) and the probabilistic meaning of §3 (that
-`Ω_k = ∑_m P_{m,k} ξ^m` with `P_{m,k}` the probability of `m` occurrences in `k` trials) are not
-formalized.
+In §1, the passage from "a larger `x_l` lowers the conditional expectation of `x_k`" to
+`E z_l z_k < 0` for general random variables and the topped-up urn example without replacement are
+not formalized.
 -/
 
 @[expose] public section
@@ -557,6 +585,970 @@ function has `A = 1` and `B = Ω₁ - (p' ξ + q'') = (p'' - p')(q ξ + p)`, usi
 theorem numerator_B {p p₁ p₂ ξ : ℝ} (hp : p = p * p₁ + (1 - p) * p₂) :
     ((1 - p) + p * ξ) - (p₁ * ξ + (1 - p₂)) = (p₂ - p₁) * ((1 - p) * ξ + p) := by
   linear_combination (ξ - 1) * hp
+
+/-! ## §3: probabilistic derivation of the recurrences and generating function (pp. 143–145) -/
+
+/-- p. 143: `P_{m,k}`, the probability that the event `A` occurs exactly `m` times in the first `k`
+trials. -/
+noncomputable def P_prob (μ : Measure Ω) (X : ℕ → Ω → ℝ) (m k : ℕ) : ℝ :=
+  μ.real {ω | ∑ i ∈ range k, X i ω = (m : ℝ)}
+
+/-- p. 143: `U_{m,k}`, the probability that `A` occurs `m` times in the first `k` trials and does
+not occur at the last trial (defined as `0` for `k = 0`). -/
+noncomputable def U_prob (μ : Measure Ω) (X : ℕ → Ω → ℝ) (m : ℕ) : ℕ → ℝ
+  | 0 => 0
+  | k + 1 => μ.real ({ω | ∑ i ∈ range (k + 1), X i ω = (m : ℝ)} ∩ {ω | X k ω = 0})
+
+/-- p. 143: `V_{m,k}`, the probability that `A` occurs `m` times in the first `k` trials and
+occurs at the last trial (defined as `0` for `k = 0`). -/
+noncomputable def V_prob (μ : Measure Ω) (X : ℕ → Ω → ℝ) (m : ℕ) : ℕ → ℝ
+  | 0 => 0
+  | k + 1 => μ.real ({ω | ∑ i ∈ range (k + 1), X i ω = (m : ℝ)} ∩ {ω | X k ω = 1})
+
+/-- p. 143: `Φ_k = ∑_{m=0}^k U_{m,k} ξ^m` (the `m = k` term vanishes for `k ≥ 1`). -/
+noncomputable def Phi_pgf (μ : Measure Ω) (X : ℕ → Ω → ℝ) (ξ : ℝ) (k : ℕ) : ℝ :=
+  ∑ m ∈ range (k + 1), U_prob μ X m k * ξ ^ m
+
+/-- p. 143: `Ψ_k = ∑_{m=0}^k V_{m,k} ξ^m` (the `m = 0` term vanishes for `k ≥ 1`). -/
+noncomputable def Psi_pgf (μ : Measure Ω) (X : ℕ → Ω → ℝ) (ξ : ℝ) (k : ℕ) : ℝ :=
+  ∑ m ∈ range (k + 1), V_prob μ X m k * ξ ^ m
+
+/-- p. 143: `Ω_k = ∑_{m=0}^k P_{m,k} ξ^m`, the probability generating function of the number of
+occurrences of `A` in the first `k` trials. -/
+noncomputable def Omega_pgf (μ : Measure Ω) (X : ℕ → Ω → ℝ) (ξ : ℝ) (k : ℕ) : ℝ :=
+  ∑ m ∈ range (k + 1), P_prob μ X m k * ξ ^ m
+
+namespace IsSimpleChain
+
+variable {X : ℕ → Ω → ℝ} {p p₁ p₂ : ℝ}
+
+theorem past_le_ambient (h : IsSimpleChain μ X p p₁ p₂) (k : ℕ) :
+    past X k ≤ ‹MeasurableSpace Ω› :=
+  iSup₂_le fun j _ ↦ (h.measurable j).comap_le
+
+theorem measurable_sum_past (_h : IsSimpleChain μ X p p₁ p₂) (k : ℕ) :
+    Measurable[past X k] (fun ω ↦ ∑ i ∈ range (k + 1), X i ω) := by
+  let _ : MeasurableSpace Ω := past X k
+  refine Finset.measurable_sum (range (k + 1)) fun i hi ↦ ?_
+  intro s hs
+  exact measurableSet_past X (Nat.lt_succ_iff.1 (mem_range.1 hi)) hs
+
+theorem measurableSet_sum_eq_past (h : IsSimpleChain μ X p p₁ p₂) (k m : ℕ) :
+    MeasurableSet[past X k] {ω | ∑ i ∈ range (k + 1), X i ω = (m : ℝ)} :=
+  h.measurable_sum_past k (measurableSet_singleton (m : ℝ))
+
+theorem measurableSet_sum_eq (h : IsSimpleChain μ X p p₁ p₂) (k m : ℕ) :
+    MeasurableSet {ω | ∑ i ∈ range k, X i ω = (m : ℝ)} := by
+  have hm : Measurable (fun ω ↦ ∑ i ∈ range k, X i ω) :=
+    Finset.measurable_sum (range k) fun i _ ↦ h.measurable i
+  exact hm (measurableSet_singleton (m : ℝ))
+
+theorem after_one_zero (h : IsSimpleChain μ X p p₁ p₂) (k : ℕ) (E : Set Ω)
+    (hE : MeasurableSet[past X k] E) :
+    μ.real (E ∩ {ω | X k ω = 1} ∩ {ω | X (k + 1) ω = 0}) =
+      (1 - p₁) * μ.real (E ∩ {ω | X k ω = 1}) := by
+  have hsplit := measureReal_inter_add_sdiff (μ := μ) (s := E ∩ {ω | X k ω = 1})
+    (h.measurableSet_eq (k + 1) 1)
+  rw [← h.zero_eq_diff (E ∩ {ω | X k ω = 1}) (k + 1), h.after_one k E hE] at hsplit
+  linarith
+
+theorem after_zero_zero (h : IsSimpleChain μ X p p₁ p₂) (k : ℕ) (E : Set Ω)
+    (hE : MeasurableSet[past X k] E) :
+    μ.real (E ∩ {ω | X k ω = 0} ∩ {ω | X (k + 1) ω = 0}) =
+      (1 - p₂) * μ.real (E ∩ {ω | X k ω = 0}) := by
+  have hsplit := measureReal_inter_add_sdiff (μ := μ) (s := E ∩ {ω | X k ω = 0})
+    (h.measurableSet_eq (k + 1) 1)
+  rw [← h.zero_eq_diff (E ∩ {ω | X k ω = 0}) (k + 1), h.after_zero k E hE] at hsplit
+  linarith
+
+theorem sum_eq_nat_cast (h : IsSimpleChain μ X p p₁ p₂) (k : ℕ) (ω : Ω) :
+    ∃ m : ℕ, m ≤ k ∧ ∑ i ∈ range k, X i ω = (m : ℝ) := by
+  induction k with
+  | zero => exact ⟨0, le_rfl, by simp⟩
+  | succ k ih =>
+    obtain ⟨m, hmk, hm⟩ := ih
+    rw [sum_range_succ, hm]
+    rcases h.zero_or_one k ω with h0 | h1
+    · exact ⟨m, by omega, by simp [h0]⟩
+    · exact ⟨m + 1, by omega, by simp [h1]⟩
+
+theorem U_prob_eq_zero_of_lt (h : IsSimpleChain μ X p p₁ p₂) {m k : ℕ} (hkm : k < m) :
+    U_prob μ X m (k + 1) = 0 := by
+  have hempty : {ω | ∑ i ∈ range (k + 1), X i ω = (m : ℝ)} ∩ {ω | X k ω = 0} = ∅ := by
+    ext ω
+    simp only [Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_and]
+    intro hsum h0
+    rw [sum_range_succ, h0, add_zero] at hsum
+    obtain ⟨r, hrk, hr⟩ := h.sum_eq_nat_cast k ω
+    rw [hr] at hsum
+    have : r = m := Nat.cast_injective hsum
+    omega
+  simp [U_prob, hempty]
+
+theorem V_prob_zero (h : IsSimpleChain μ X p p₁ p₂) (k : ℕ) :
+    V_prob μ X 0 (k + 1) = 0 := by
+  have hempty : {ω | ∑ i ∈ range (k + 1), X i ω = (0 : ℝ)} ∩ {ω | X k ω = 1} = ∅ := by
+    ext ω
+    simp only [Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_and]
+    intro hsum h1
+    rw [sum_range_succ, h1] at hsum
+    obtain ⟨r, -, hr⟩ := h.sum_eq_nat_cast k ω
+    rw [hr] at hsum
+    have : (0 : ℝ) ≤ (r : ℝ) := Nat.cast_nonneg r
+    linarith
+  simp [V_prob, hempty]
+
+/-- p. 143: `P_{m,k} = V_{m,k} + U_{m,k}` for `k ≥ 1`. -/
+theorem P_prob_eq_add (h : IsSimpleChain μ X p p₁ p₂) (m k : ℕ) :
+    P_prob μ X m (k + 1) = V_prob μ X m (k + 1) + U_prob μ X m (k + 1) := by
+  have hsplit := measureReal_inter_add_sdiff (μ := μ)
+    (s := {ω | ∑ i ∈ range (k + 1), X i ω = (m : ℝ)}) (h.measurableSet_eq k 1)
+  rw [← h.zero_eq_diff _ k] at hsplit
+  simpa [P_prob, U_prob, V_prob] using hsplit.symm
+
+/-- p. 143: `U_{m,k} = q' V_{m,k-1} + q'' U_{m,k-1}` (with `q' = 1 - p'`, `q'' = 1 - p''`). -/
+theorem U_prob_recurrence (h : IsSimpleChain μ X p p₁ p₂) (m k : ℕ) :
+    U_prob μ X m (k + 2) =
+      (1 - p₁) * V_prob μ X m (k + 1) + (1 - p₂) * U_prob μ X m (k + 1) := by
+  set E := {ω | ∑ i ∈ range (k + 1), X i ω = (m : ℝ)}
+  have hE : MeasurableSet[past X k] E := h.measurableSet_sum_eq_past k m
+  have hset : {ω | ∑ i ∈ range (k + 2), X i ω = (m : ℝ)} ∩ {ω | X (k + 1) ω = 0} =
+      E ∩ {ω | X (k + 1) ω = 0} := by
+    ext ω
+    simp only [Set.mem_inter_iff, Set.mem_ofPred_eq, E]
+    constructor <;> rintro ⟨hsum, h0⟩ <;> refine ⟨?_, h0⟩
+    · rwa [sum_range_succ, h0, add_zero] at hsum
+    · rw [sum_range_succ, h0, add_zero]; exact hsum
+  have hsplit := measureReal_inter_add_sdiff (μ := μ)
+    (s := E ∩ {ω | X (k + 1) ω = 0}) (h.measurableSet_eq k 1)
+  have e1 : E ∩ {ω | X (k + 1) ω = 0} ∩ {ω | X k ω = 1} =
+      E ∩ {ω | X k ω = 1} ∩ {ω | X (k + 1) ω = 0} := by
+    ext ω; simp only [Set.mem_inter_iff]; tauto
+  have e2 : (E ∩ {ω | X (k + 1) ω = 0}) \ {ω | X k ω = 1} =
+      E ∩ {ω | X k ω = 0} ∩ {ω | X (k + 1) ω = 0} := by
+    rw [h.zero_eq_diff E k]; ext ω; simp only [Set.mem_inter_iff, Set.mem_sdiff]; tauto
+  rw [e1, e2, h.after_one_zero k E hE, h.after_zero_zero k E hE] at hsplit
+  dsimp only [U_prob, V_prob]
+  rw [hset]
+  exact hsplit.symm
+
+/-- p. 143: `V_{m,k} = p' V_{m-1,k-1} + p'' U_{m-1,k-1}`. -/
+theorem V_prob_recurrence (h : IsSimpleChain μ X p p₁ p₂) (m k : ℕ) :
+    V_prob μ X (m + 1) (k + 2) =
+      p₁ * V_prob μ X m (k + 1) + p₂ * U_prob μ X m (k + 1) := by
+  set E := {ω | ∑ i ∈ range (k + 1), X i ω = (m : ℝ)}
+  have hE : MeasurableSet[past X k] E := h.measurableSet_sum_eq_past k m
+  have hset : {ω | ∑ i ∈ range (k + 2), X i ω = ((m + 1 : ℕ) : ℝ)} ∩ {ω | X (k + 1) ω = 1} =
+      E ∩ {ω | X (k + 1) ω = 1} := by
+    ext ω
+    simp only [Set.mem_inter_iff, Set.mem_ofPred_eq, Nat.cast_add, Nat.cast_one, E]
+    constructor <;> rintro ⟨hsum, h1⟩ <;> refine ⟨?_, h1⟩
+    · rw [sum_range_succ, h1] at hsum; linarith
+    · rw [sum_range_succ, h1, hsum]
+  have hsplit := measureReal_inter_add_sdiff (μ := μ)
+    (s := E ∩ {ω | X (k + 1) ω = 1}) (h.measurableSet_eq k 1)
+  have e1 : E ∩ {ω | X (k + 1) ω = 1} ∩ {ω | X k ω = 1} =
+      E ∩ {ω | X k ω = 1} ∩ {ω | X (k + 1) ω = 1} := by
+    ext ω; simp only [Set.mem_inter_iff]; tauto
+  have e2 : (E ∩ {ω | X (k + 1) ω = 1}) \ {ω | X k ω = 1} =
+      E ∩ {ω | X k ω = 0} ∩ {ω | X (k + 1) ω = 1} := by
+    rw [h.zero_eq_diff E k]; ext ω; simp only [Set.mem_inter_iff, Set.mem_sdiff]; tauto
+  rw [e1, e2, h.after_one k E hE, h.after_zero k E hE] at hsplit
+  dsimp only [U_prob, V_prob]
+  rw [hset]
+  exact hsplit.symm
+
+/-- p. 143: `Ω_k = Φ_k + Ψ_k` for `k ≥ 1`. -/
+theorem Omega_pgf_eq_add (h : IsSimpleChain μ X p p₁ p₂) (ξ : ℝ) (k : ℕ) :
+    Omega_pgf μ X ξ (k + 1) = Phi_pgf μ X ξ (k + 1) + Psi_pgf μ X ξ (k + 1) := by
+  simp only [Omega_pgf, Phi_pgf, Psi_pgf, ← sum_add_distrib]
+  refine sum_congr rfl fun m _ ↦ ?_
+  rw [h.P_prob_eq_add m k]; ring
+
+/-- p. 144: `Φ_k = q' Ψ_{k-1} + q'' Φ_{k-1}` derived from the §2 chain hypotheses. -/
+theorem Phi_pgf_recurrence (h : IsSimpleChain μ X p p₁ p₂) (ξ : ℝ) (k : ℕ) :
+    Phi_pgf μ X ξ (k + 2) =
+      (1 - p₁) * Psi_pgf μ X ξ (k + 1) + (1 - p₂) * Phi_pgf μ X ξ (k + 1) := by
+  simp only [Phi_pgf, Psi_pgf]
+  rw [sum_range_succ, h.U_prob_eq_zero_of_lt (by omega), zero_mul, add_zero]
+  simp_rw [h.U_prob_recurrence _ k, add_mul, sum_add_distrib, mul_assoc, ← mul_sum]
+
+/-- p. 144: `Ψ_k = p' ξ Ψ_{k-1} + p'' ξ Φ_{k-1}` derived from the §2 chain hypotheses. -/
+theorem Psi_pgf_recurrence (h : IsSimpleChain μ X p p₁ p₂) (ξ : ℝ) (k : ℕ) :
+    Psi_pgf μ X ξ (k + 2) =
+      p₁ * ξ * Psi_pgf μ X ξ (k + 1) + p₂ * ξ * Phi_pgf μ X ξ (k + 1) := by
+  simp only [Phi_pgf, Psi_pgf]
+  rw [sum_range_succ', h.V_prob_zero (k + 1), zero_mul, add_zero]
+  simp_rw [h.V_prob_recurrence _ k, pow_succ']
+  have : ∀ m, (p₁ * V_prob μ X m (k + 1) + p₂ * U_prob μ X m (k + 1)) * (ξ * ξ ^ m) =
+      p₁ * ξ * (V_prob μ X m (k + 1) * ξ ^ m) + p₂ * ξ * (U_prob μ X m (k + 1) * ξ ^ m) :=
+    fun m ↦ by ring
+  simp_rw [this, sum_add_distrib, ← mul_sum]
+
+theorem Omega_pgf_zero (_h : IsSimpleChain μ X p p₁ p₂) (ξ : ℝ) :
+    Omega_pgf μ X ξ 0 = 1 := by
+  simp [Omega_pgf, P_prob]
+
+theorem Phi_pgf_one (h : IsSimpleChain μ X p p₁ p₂) (ξ : ℝ) :
+    Phi_pgf μ X ξ 1 = 1 - p := by
+  simp only [Phi_pgf, sum_range_succ, range_zero, sum_empty, zero_add, pow_zero, mul_one, pow_one]
+  rw [h.U_prob_eq_zero_of_lt (m := 1) (k := 0) (by omega), zero_mul, add_zero]
+  have hset : {ω | ∑ i ∈ range 1, X i ω = (0 : ℝ)} ∩ {ω | X 0 ω = 0} = {ω | X 0 ω = 1}ᶜ := by
+    ext ω; simp [h.zero_eq_compl 0]
+  simp only [U_prob, Nat.cast_zero, hset]
+  rw [measureReal_compl (h.measurableSet_eq 0 1), probReal_univ, h.prob 0]
+
+theorem Psi_pgf_one (h : IsSimpleChain μ X p p₁ p₂) (ξ : ℝ) :
+    Psi_pgf μ X ξ 1 = p * ξ := by
+  simp only [Psi_pgf, sum_range_succ, range_zero, sum_empty, zero_add, pow_zero, mul_one, pow_one]
+  rw [h.V_prob_zero 0, zero_add]
+  have hset : {ω | ∑ i ∈ range 1, X i ω = (1 : ℝ)} ∩ {ω | X 0 ω = 1} = {ω | X 0 ω = 1} := by
+    ext ω; simp
+  simp only [V_prob, Nat.cast_one, hset, h.prob 0]
+
+theorem Omega_pgf_one (h : IsSimpleChain μ X p p₁ p₂) (ξ : ℝ) :
+    Omega_pgf μ X ξ 1 = (1 - p) + p * ξ := by
+  rw [h.Omega_pgf_eq_add ξ 0, h.Phi_pgf_one, h.Psi_pgf_one]
+
+theorem Omega_pgf_two (h : IsSimpleChain μ X p p₁ p₂) (ξ : ℝ) :
+    Omega_pgf μ X ξ 2 =
+      (1 - p) * (1 - p₂) + ((1 - p) * p₂ + p * (1 - p₁)) * ξ + p * p₁ * ξ ^ 2 := by
+  rw [h.Omega_pgf_eq_add ξ 1, h.Phi_pgf_recurrence ξ 0, h.Psi_pgf_recurrence ξ 0,
+    h.Phi_pgf_one, h.Psi_pgf_one]
+  ring
+
+/-- p. 144: the probability generating function `Ω_k = ∑_{m=0}^k P_{m,k} ξ^m` of the §2 chain
+satisfies `Ω_{k+2} - (p' ξ + q'') Ω_{k+1} + (p' - p'') ξ Ω_k = 0` for all `k ≥ 0`. -/
+theorem Omega_pgf_recurrence (h : IsSimpleChain μ X p p₁ p₂) (ξ : ℝ) (k : ℕ) :
+    Omega_pgf μ X ξ (k + 2) - (p₁ * ξ + (1 - p₂)) * Omega_pgf μ X ξ (k + 1)
+      + (p₁ - p₂) * ξ * Omega_pgf μ X ξ k = 0 := by
+  cases k with
+  | zero =>
+    rw [h.Omega_pgf_zero, h.Omega_pgf_one, h.Omega_pgf_two]
+    ring
+  | succ k =>
+    rw [h.Omega_pgf_eq_add ξ (k + 2), h.Omega_pgf_eq_add ξ (k + 1), h.Omega_pgf_eq_add ξ k]
+    exact Omega_recurrence p₁ p₂ ξ (fun j ↦ Phi_pgf μ X ξ (j + 1))
+      (fun j ↦ Psi_pgf μ X ξ (j + 1)) (h.Phi_pgf_recurrence ξ) (h.Psi_pgf_recurrence ξ) k
+
+theorem sum_P_prob (h : IsSimpleChain μ X p p₁ p₂) (k : ℕ) :
+    ∑ m ∈ range (k + 1), P_prob μ X m k = 1 := by
+  have hU : (Set.univ : Set Ω) = ⋃ m ∈ range (k + 1), {ω | ∑ i ∈ range k, X i ω = (m : ℝ)} := by
+    ext ω
+    simp only [Set.mem_univ, Set.mem_iUnion, Set.mem_ofPred_eq, true_iff]
+    obtain ⟨m, hmk, hm⟩ := h.sum_eq_nat_cast k ω
+    exact ⟨m, mem_range.2 (by omega), hm⟩
+  have hdisj : Set.PairwiseDisjoint (range (k + 1) : Set ℕ)
+      (fun m ↦ {ω | ∑ i ∈ range k, X i ω = (m : ℝ)}) := by
+    intro m _ m' _ hne
+    refine Set.disjoint_left.2 fun ω h1 h2 ↦ hne ?_
+    simp only [Set.mem_ofPred_eq] at h1 h2
+    exact Nat.cast_injective (h1.symm.trans h2)
+  have hmeas := measureReal_biUnion_finset (μ := μ) hdisj fun m _ ↦ h.measurableSet_sum_eq k m
+  rw [← hU, probReal_univ] at hmeas
+  simpa [P_prob] using hmeas.symm
+
+theorem abs_Omega_pgf_le_one (h : IsSimpleChain μ X p p₁ p₂) {ξ : ℝ} (hξ : |ξ| ≤ 1) (k : ℕ) :
+    |Omega_pgf μ X ξ k| ≤ 1 := by
+  calc |Omega_pgf μ X ξ k|
+      ≤ ∑ m ∈ range (k + 1), |P_prob μ X m k * ξ ^ m| := abs_sum_le_sum_abs _ _
+    _ ≤ ∑ m ∈ range (k + 1), P_prob μ X m k := by
+        refine sum_le_sum fun m _ ↦ ?_
+        have hP0 : 0 ≤ P_prob μ X m k := measureReal_nonneg
+        rw [abs_mul, abs_of_nonneg hP0, abs_pow]
+        have hpow : |ξ| ^ m ≤ 1 := pow_le_one₀ (abs_nonneg ξ) hξ
+        calc P_prob μ X m k * |ξ| ^ m ≤ P_prob μ X m k * 1 :=
+              mul_le_mul_of_nonneg_left hpow hP0
+          _ = P_prob μ X m k := mul_one _
+    _ = 1 := h.sum_P_prob k
+
+theorem Omega_pgf_partial_sum (h : IsSimpleChain μ X p p₁ p₂) (ξ t : ℝ) (N : ℕ) :
+    (1 - (p₁ * ξ + (1 - p₂)) * t + (p₁ - p₂) * ξ * t ^ 2) *
+        ∑ k ∈ range (N + 2), Omega_pgf μ X ξ k * t ^ k =
+      1 + (p₂ - p₁) * ((1 - p) * ξ + p) * t
+        - Omega_pgf μ X ξ (N + 2) * t ^ (N + 2)
+        + (p₁ - p₂) * ξ * Omega_pgf μ X ξ (N + 1) * t ^ (N + 3) := by
+  induction N with
+  | zero =>
+    simp only [sum_range_succ, range_zero, sum_empty, zero_add, pow_zero, mul_one, pow_one]
+    have hrec := h.Omega_pgf_recurrence ξ 0
+    have hB := numerator_B (ξ := ξ) h.stationary
+    simp only [zero_add] at hrec
+    rw [h.Omega_pgf_zero, h.Omega_pgf_one] at hrec ⊢
+    linear_combination t ^ 2 * hrec + t * hB
+  | succ N ih =>
+    rw [sum_range_succ, mul_add, ih]
+    have hrec := h.Omega_pgf_recurrence ξ (N + 1)
+    rw [show N + 1 + 2 = N + 3 by omega, show N + 1 + 1 = N + 2 by omega] at hrec
+    rw [show N + 1 + 2 = N + 3 by omega, show N + 1 + 1 = N + 2 by omega,
+      show N + 1 + 3 = N + 4 by omega]
+    linear_combination t ^ (N + 3) * hrec
+
+/-- p. 145: the generating function identity
+`(1 + (p'' - p')(q ξ + p) t) / (1 - (p' ξ + q'') t + (p' - p'') ξ t²) = ∑_{k=0}^∞ Ω_k t^k`,
+proved for `|ξ| ≤ 1`, `|t| < 1` whenever the denominator is nonzero. -/
+theorem Omega_pgf_hasSum (h : IsSimpleChain μ X p p₁ p₂) {ξ t : ℝ} (hξ : |ξ| ≤ 1) (ht : |t| < 1)
+    (hden : 1 - (p₁ * ξ + (1 - p₂)) * t + (p₁ - p₂) * ξ * t ^ 2 ≠ 0) :
+    HasSum (fun k ↦ Omega_pgf μ X ξ k * t ^ k)
+      ((1 + (p₂ - p₁) * ((1 - p) * ξ + p) * t) /
+        (1 - (p₁ * ξ + (1 - p₂)) * t + (p₁ - p₂) * ξ * t ^ 2)) := by
+  have hs : Summable (fun k ↦ Omega_pgf μ X ξ k * t ^ k) := by
+    refine Summable.of_norm_bounded (g := fun k ↦ |t| ^ k)
+      (summable_geometric_of_lt_one (abs_nonneg t) ht) fun k ↦ ?_
+    rw [Real.norm_eq_abs, abs_mul, abs_pow]
+    calc |Omega_pgf μ X ξ k| * |t| ^ k ≤ 1 * |t| ^ k :=
+          mul_le_mul_of_nonneg_right (h.abs_Omega_pgf_le_one hξ k) (pow_nonneg (abs_nonneg t) k)
+      _ = |t| ^ k := one_mul _
+  have hpow : Tendsto (fun N : ℕ ↦ |t| ^ N) atTop (𝓝 0) :=
+    tendsto_pow_atTop_nhds_zero_of_lt_one (abs_nonneg t) ht
+  have hrem1 : Tendsto (fun N : ℕ ↦ Omega_pgf μ X ξ (N + 2) * t ^ (N + 2)) atTop (𝓝 0) := by
+    refine squeeze_zero_norm (fun N ↦ ?_) (hpow.comp (tendsto_add_atTop_nat 2))
+    rw [Real.norm_eq_abs, abs_mul, abs_pow]
+    calc |Omega_pgf μ X ξ (N + 2)| * |t| ^ (N + 2) ≤ 1 * |t| ^ (N + 2) :=
+          mul_le_mul_of_nonneg_right (h.abs_Omega_pgf_le_one hξ (N + 2))
+            (pow_nonneg (abs_nonneg t) _)
+      _ = |t| ^ (N + 2) := one_mul _
+  have hrem2 : Tendsto
+      (fun N : ℕ ↦ (p₁ - p₂) * ξ * Omega_pgf μ X ξ (N + 1) * t ^ (N + 3)) atTop (𝓝 0) := by
+    have hbound : Tendsto (fun N : ℕ ↦ |(p₁ - p₂) * ξ| * |t| ^ (N + 3)) atTop (𝓝 0) := by
+      simpa using (hpow.comp (tendsto_add_atTop_nat 3)).const_mul |(p₁ - p₂) * ξ|
+    refine squeeze_zero_norm (fun N ↦ ?_) hbound
+    rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_pow]
+    calc |(p₁ - p₂) * ξ| * |Omega_pgf μ X ξ (N + 1)| * |t| ^ (N + 3)
+        ≤ |(p₁ - p₂) * ξ| * 1 * |t| ^ (N + 3) :=
+          mul_le_mul_of_nonneg_right
+            (mul_le_mul_of_nonneg_left (h.abs_Omega_pgf_le_one hξ (N + 1)) (abs_nonneg _))
+            (pow_nonneg (abs_nonneg t) _)
+      _ = |(p₁ - p₂) * ξ| * |t| ^ (N + 3) := by ring
+  set den := 1 - (p₁ * ξ + (1 - p₂)) * t + (p₁ - p₂) * ξ * t ^ 2
+  set num := 1 + (p₂ - p₁) * ((1 - p) * ξ + p) * t
+  have hmul : Tendsto (fun N : ℕ ↦ den * ∑ k ∈ range (N + 2), Omega_pgf μ X ξ k * t ^ k)
+      atTop (𝓝 num) := by
+    have hrhs : Tendsto (fun N : ℕ ↦ num - Omega_pgf μ X ξ (N + 2) * t ^ (N + 2)
+        + (p₁ - p₂) * ξ * Omega_pgf μ X ξ (N + 1) * t ^ (N + 3)) atTop (𝓝 num) := by
+      simpa using (tendsto_const_nhds.sub hrem1).add hrem2
+    exact hrhs.congr fun N ↦ (h.Omega_pgf_partial_sum ξ t N).symm
+  have hpart : Tendsto (fun N : ℕ ↦ ∑ k ∈ range (N + 2), Omega_pgf μ X ξ k * t ^ k)
+      atTop (𝓝 (num / den)) := by
+    have hdiv := hmul.div_const den
+    refine hdiv.congr fun N ↦ ?_
+    rw [mul_div_cancel_left₀ _ hden]
+  have hsum_shift : Tendsto (fun N : ℕ ↦ ∑ k ∈ range (N + 2), Omega_pgf μ X ξ k * t ^ k)
+      atTop (𝓝 (∑' k, Omega_pgf μ X ξ k * t ^ k)) :=
+    hs.hasSum.tendsto_sum_nat.comp (tendsto_add_atTop_nat 2)
+  rw [← tendsto_nhds_unique hsum_shift hpart]
+  exact hs.hasSum
+
+end IsSimpleChain
+
+/-! ## §4: Pólya's urn — variance formula and failure of the law of large numbers (pp. 145–149)
+
+An urn initially contains `a` white balls and `b` black balls. Each ball drawn is returned
+together with another ball of the same colour. We define `polyaProb a b m n` (Markov's
+`P^{a,b}_{m,n}`) recursively by the urn transition on the first draw, prove Markov's closed-form
+formula (p. 146), his factorial shift identities and exact variance formula (pp. 146–147), the
+uniform distribution for `a = b = 1` (pp. 148–149), and his proof that the law of large numbers
+fails (pp. 147–148). -/
+
+/-- **§4, p. 146: Pólya's urn probability `P^{a,b}_{m,n}`.** Starting from `a` white balls and `b`
+black balls, each ball drawn is returned together with another of the same colour.
+`polyaProb a b m n` is the probability of drawing exactly `m` white balls in `n` trials, defined by
+conditioning on the first draw. -/
+noncomputable def polyaProb (a b m : ℕ) : ℕ → ℝ
+  | 0 => if m = 0 then 1 else 0
+  | n + 1 =>
+      match m with
+      | 0 => (b : ℝ) / ((a : ℝ) + (b : ℝ)) * polyaProb a (b + 1) 0 n
+      | m + 1 =>
+          (a : ℝ) / ((a : ℝ) + (b : ℝ)) * polyaProb (a + 1) b m n +
+          (b : ℝ) / ((a : ℝ) + (b : ℝ)) * polyaProb a (b + 1) (m + 1) n
+
+theorem polyaProb_nonneg (a b m n : ℕ) : 0 ≤ polyaProb a b m n := by
+  induction n generalizing a b m with
+  | zero =>
+    dsimp [polyaProb]
+    split_ifs <;> norm_num
+  | succ n ih =>
+    cases m with
+    | zero =>
+      dsimp [polyaProb]
+      exact mul_nonneg (by positivity) (ih a (b + 1) 0)
+    | succ m =>
+      dsimp [polyaProb]
+      exact add_nonneg (mul_nonneg (by positivity) (ih (a + 1) b m))
+        (mul_nonneg (by positivity) (ih a (b + 1) (m + 1)))
+
+theorem polyaProb_eq_zero_of_lt {a b m n : ℕ} (h : n < m) : polyaProb a b m n = 0 := by
+  induction n generalizing a b m with
+  | zero =>
+    have hm : m ≠ 0 := by omega
+    simp [polyaProb, hm]
+  | succ n ih =>
+    cases m with
+    | zero => omega
+    | succ m =>
+      dsimp [polyaProb]
+      rw [ih (by omega), ih (by omega)]
+      ring
+
+/-- p. 146: `∑_{m=0}^n P^{a,b}_{m,n} = 1`. -/
+theorem sum_polyaProb {a b : ℕ} (hab : 0 < a + b) (n : ℕ) :
+    ∑ m ∈ range (n + 1), polyaProb a b m n = 1 := by
+  induction n generalizing a b with
+  | zero => simp [polyaProb]
+  | succ n ih =>
+    have hab' : (a : ℝ) + (b : ℝ) ≠ 0 := by exact_mod_cast hab.ne'
+    rw [sum_range_succ']
+    dsimp [polyaProb]
+    simp_rw [sum_add_distrib, ← mul_sum]
+    have h1 : ∑ m ∈ range (n + 1), polyaProb (a + 1) b m n = 1 := ih (by omega)
+    have h2 : ∑ m ∈ range (n + 1), polyaProb a (b + 1) (m + 1) n + polyaProb a (b + 1) 0 n = 1 := by
+      have hsum := ih (a := a) (b := b + 1) (by omega)
+      have hlast : polyaProb a (b + 1) (n + 1) n = 0 := polyaProb_eq_zero_of_lt (Nat.lt_succ_self n)
+      have hshift : ∑ m ∈ range (n + 1), polyaProb a (b + 1) (m + 1) n + polyaProb a (b + 1) 0 n =
+          ∑ m ∈ range (n + 2), polyaProb a (b + 1) m n :=
+        (Finset.sum_range_succ' (fun m ↦ polyaProb a (b + 1) m n) (n + 1)).symm
+      rw [hshift, sum_range_succ, hlast, add_zero, hsum]
+    rw [h1]
+    have hgroup : (a : ℝ) / ((a : ℝ) + (b : ℝ)) * 1 +
+        (b : ℝ) / ((a : ℝ) + (b : ℝ)) * ∑ m ∈ range (n + 1), polyaProb a (b + 1) (m + 1) n +
+        (b : ℝ) / ((a : ℝ) + (b : ℝ)) * polyaProb a (b + 1) 0 n =
+        (a : ℝ) / ((a : ℝ) + (b : ℝ)) +
+        (b : ℝ) / ((a : ℝ) + (b : ℝ)) *
+          (∑ m ∈ range (n + 1), polyaProb a (b + 1) (m + 1) n + polyaProb a (b + 1) 0 n) := by
+      ring
+    rw [hgroup, h2]
+    field_simp
+
+private theorem mul_succ_ascFactorial (x k : ℕ) :
+    x * (x + 1).ascFactorial k = x.ascFactorial (k + 1) := by
+  rw [Nat.ascFactorial_succ, Nat.succ_ascFactorial]
+
+private theorem ascFactorial_pos_of_pos {x : ℕ} (hx : 0 < x) (k : ℕ) :
+    0 < x.ascFactorial k := by
+  obtain ⟨y, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hx.ne'
+  exact Nat.ascFactorial_pos y k
+
+/-- **§4, p. 146: Markov's closed-form formula for Pólya's urn:**
+`P^{a,b}_{m,n} = C(n, m) · a(a+1)⋯(a+m-1) · b(b+1)⋯(b+n-m-1) / ((a+b)(a+b+1)⋯(a+b+n-1))`. -/
+theorem polyaProb_eq {a b m n : ℕ} (hab : 0 < a + b) (hmn : m ≤ n) :
+    polyaProb a b m n =
+      ((n.choose m : ℝ) * (a.ascFactorial m : ℝ) * (b.ascFactorial (n - m) : ℝ)) /
+        ((a + b).ascFactorial n : ℝ) := by
+  induction n generalizing a b m with
+  | zero =>
+    obtain rfl : m = 0 := Nat.eq_zero_of_le_zero hmn
+    simp [polyaProb]
+  | succ n ih =>
+    have hab_ne : ((a : ℝ) + (b : ℝ)) ≠ 0 := by exact_mod_cast hab.ne'
+    have hden_pos : 0 < (a + b + 1).ascFactorial n := ascFactorial_pos_of_pos (by omega) n
+    have hden_ne : ((a + b + 1).ascFactorial n : ℝ) ≠ 0 := by exact_mod_cast hden_pos.ne'
+    have hden_step : ((a + b).ascFactorial (n + 1) : ℝ) =
+        ((a : ℝ) + (b : ℝ)) * ((a + b + 1).ascFactorial n : ℝ) := by
+      have := mul_succ_ascFactorial (a + b) n
+      exact_mod_cast this.symm
+    cases m with
+    | zero =>
+      dsimp [polyaProb]
+      rw [ih (a := a) (b := b + 1) (m := 0) (by omega) (Nat.zero_le n)]
+      have hb_step : (b.ascFactorial (n + 1) : ℝ) = (b : ℝ) * ((b + 1).ascFactorial n : ℝ) := by
+        exact_mod_cast (mul_succ_ascFactorial b n).symm
+      have hcomm : a + (b + 1) = a + b + 1 := by omega
+      simp only [Nat.choose_zero_right, Nat.cast_one, Nat.ascFactorial_zero, Nat.sub_zero,
+        one_mul, hcomm]
+      rw [hden_step, hb_step]
+      field_simp
+    | succ m =>
+      dsimp [polyaProb]
+      have hmn' : m ≤ n := Nat.le_of_succ_le_succ hmn
+      have ha_step : (a.ascFactorial (m + 1) : ℝ) = (a : ℝ) * ((a + 1).ascFactorial m : ℝ) := by
+        exact_mod_cast (mul_succ_ascFactorial a m).symm
+      have hcomm1 : (a + 1) + b = a + b + 1 := by omega
+      have hcomm2 : a + (b + 1) = a + b + 1 := by omega
+      rcases eq_or_lt_of_le hmn' with rfl | hlt
+      · rw [ih (a := a + 1) (b := b) (m := m) (by omega) le_rfl,
+          polyaProb_eq_zero_of_lt (Nat.lt_succ_self m)]
+        simp only [Nat.choose_self, Nat.cast_one, Nat.sub_self, Nat.ascFactorial_zero,
+          one_mul, mul_one, mul_zero, add_zero, hcomm1]
+        rw [hden_step, ha_step]
+        field_simp
+      · have hle : m + 1 ≤ n := hlt
+        rw [ih (a := a + 1) (b := b) (m := m) (by omega) hmn',
+          ih (a := a) (b := b + 1) (m := m + 1) (by omega) hle]
+        have hsub : n + 1 - (m + 1) = n - m := by omega
+        have hsub' : n - (m + 1) + 1 = n - m := by omega
+        have hb_step : (b.ascFactorial (n - m) : ℝ) =
+            (b : ℝ) * ((b + 1).ascFactorial (n - (m + 1)) : ℝ) := by
+          have := mul_succ_ascFactorial b (n - (m + 1))
+          rw [hsub'] at this
+          exact_mod_cast this.symm
+        have hchoose : ((n + 1).choose (m + 1) : ℝ) =
+            (n.choose m : ℝ) + (n.choose (m + 1) : ℝ) := by
+          exact_mod_cast Nat.choose_succ_succ n m
+        rw [hcomm1, hcomm2, hsub, hden_step, hchoose]
+        field_simp
+        rw [ha_step, hb_step]
+        ring
+
+/-- Forward-step recurrence for Pólya's urn: after `n` draws, having observed `m` white balls, the
+urn contains `a + m` white balls and `b + n - m` black balls out of `a + b + n` total. -/
+theorem polyaProb_step {a b m n : ℕ} (hab : 0 < a + b) (hmn : m ≤ n) :
+    polyaProb a b (m + 1) (n + 1) =
+      ((a + m : ℕ) : ℝ) / ((a + b + n : ℕ) : ℝ) * polyaProb a b m n +
+      ((b + (n - (m + 1)) : ℕ) : ℝ) / ((a + b + n : ℕ) : ℝ) * polyaProb a b (m + 1) n := by
+  have hden_pos : 0 < (a + b).ascFactorial n := ascFactorial_pos_of_pos hab n
+  have hden_ne : ((a + b).ascFactorial n : ℝ) ≠ 0 := by exact_mod_cast hden_pos.ne'
+  have habn_ne : ((a + b + n : ℕ) : ℝ) ≠ 0 := by exact_mod_cast (show 0 < a + b + n by omega).ne'
+  have hden_succ : ((a + b).ascFactorial (n + 1) : ℝ) =
+      ((a + b + n : ℕ) : ℝ) * ((a + b).ascFactorial n : ℝ) := by
+    exact_mod_cast Nat.ascFactorial_succ (n := a + b) (k := n)
+  have ha_succ : (a.ascFactorial (m + 1) : ℝ) = ((a + m : ℕ) : ℝ) * (a.ascFactorial m : ℝ) := by
+    exact_mod_cast Nat.ascFactorial_succ (n := a) (k := m)
+  rw [polyaProb_eq hab (Nat.succ_le_succ hmn), polyaProb_eq hab hmn]
+  rcases eq_or_lt_of_le hmn with rfl | hlt
+  · rw [polyaProb_eq_zero_of_lt (Nat.lt_succ_self m)]
+    simp only [Nat.choose_self, Nat.cast_one, Nat.sub_self, Nat.ascFactorial_zero,
+      one_mul, mul_one, mul_zero, add_zero]
+    rw [hden_succ, ha_succ]
+    field_simp
+  · rw [polyaProb_eq hab hlt]
+    have hsub : n + 1 - (m + 1) = n - m := by omega
+    have hsub' : n - (m + 1) + 1 = n - m := by omega
+    have hb_succ : (b.ascFactorial (n - m) : ℝ) =
+        ((b + (n - (m + 1)) : ℕ) : ℝ) * (b.ascFactorial (n - (m + 1)) : ℝ) := by
+      have := Nat.ascFactorial_succ (n := b) (k := n - (m + 1))
+      rw [Nat.succ_eq_add_one, hsub'] at this
+      exact_mod_cast this
+    have hchoose : ((n + 1).choose (m + 1) : ℝ) = (n.choose m : ℝ) + (n.choose (m + 1) : ℝ) := by
+      exact_mod_cast Nat.choose_succ_succ n m
+    rw [hsub, hden_succ, hchoose]
+    field_simp
+    rw [ha_succ, hb_succ]
+    ring
+
+/-- p. 146: `m P^{a,b}_{m,n} = (n a / (a + b)) P^{a+1,b}_{m-1,n-1}`. -/
+theorem polyaProb_mul_shift {a b : ℕ} (hab : 0 < a + b) (m n : ℕ) :
+    ((m + 1 : ℕ) : ℝ) * polyaProb a b (m + 1) (n + 1) =
+      ((n + 1 : ℕ) : ℝ) * (a : ℝ) / ((a : ℝ) + (b : ℝ)) * polyaProb (a + 1) b m n := by
+  by_cases hmn : m ≤ n
+  · rw [polyaProb_eq hab (Nat.succ_le_succ hmn), polyaProb_eq (a := a + 1) (b := b) (by omega) hmn]
+    have hab_ne : ((a : ℝ) + (b : ℝ)) ≠ 0 := by exact_mod_cast hab.ne'
+    have hden_ne : (((a + 1) + b).ascFactorial n : ℝ) ≠ 0 := by
+      exact_mod_cast (ascFactorial_pos_of_pos (by omega : 0 < (a + 1) + b) n).ne'
+    have hden_step : ((a + b).ascFactorial (n + 1) : ℝ) =
+        ((a : ℝ) + (b : ℝ)) * (((a + 1) + b).ascFactorial n : ℝ) := by
+      have hcomm : (a + 1) + b = a + b + 1 := by omega
+      rw [hcomm]
+      exact_mod_cast (mul_succ_ascFactorial (a + b) n).symm
+    have ha_step : (a.ascFactorial (m + 1) : ℝ) = (a : ℝ) * ((a + 1).ascFactorial m : ℝ) := by
+      exact_mod_cast (mul_succ_ascFactorial a m).symm
+    have hchoose : ((n + 1 : ℕ) : ℝ) * (n.choose m : ℝ) =
+        ((n + 1).choose (m + 1) : ℝ) * ((m + 1 : ℕ) : ℝ) := by
+      exact_mod_cast Nat.add_one_mul_choose_eq n m
+    have hsub : n + 1 - (m + 1) = n - m := by omega
+    rw [hsub, hden_step]
+    field_simp
+    rw [ha_step]
+    linear_combination
+      -(a : ℝ) * ((a + 1).ascFactorial m : ℝ) * (b.ascFactorial (n - m) : ℝ) * hchoose
+  · have hlt : n < m := by omega
+    rw [polyaProb_eq_zero_of_lt (Nat.succ_lt_succ hlt), polyaProb_eq_zero_of_lt hlt]
+    ring
+
+/-- p. 146:
+`m (m - 1) P^{a,b}_{m,n} = (n (n - 1) a (a + 1) / ((a + b)(a + b + 1))) P^{a+2,b}_{m-2,n-2}`. -/
+theorem polyaProb_mul_mul_shift {a b : ℕ} (hab : 0 < a + b) (m n : ℕ) :
+    ((m + 2 : ℕ) : ℝ) * ((m + 1 : ℕ) : ℝ) * polyaProb a b (m + 2) (n + 2) =
+      ((n + 2 : ℕ) : ℝ) * ((n + 1 : ℕ) : ℝ) * (a : ℝ) * ((a + 1 : ℕ) : ℝ) /
+        (((a : ℝ) + (b : ℝ)) * ((a : ℝ) + (b : ℝ) + 1)) * polyaProb (a + 2) b m n := by
+  have h1 := polyaProb_mul_shift hab (m + 1) (n + 1)
+  have h2 := polyaProb_mul_shift (a := a + 1) (b := b) (by omega) m n
+  calc ((m + 2 : ℕ) : ℝ) * ((m + 1 : ℕ) : ℝ) * polyaProb a b (m + 2) (n + 2)
+      = ((m + 1 : ℕ) : ℝ) * (((m + 2 : ℕ) : ℝ) * polyaProb a b (m + 2) (n + 2)) := by ring
+    _ = ((n + 2 : ℕ) : ℝ) * (a : ℝ) / ((a : ℝ) + (b : ℝ)) *
+          (((m + 1 : ℕ) : ℝ) * polyaProb (a + 1) b (m + 1) (n + 1)) := by rw [h1]; ring
+    _ = ((n + 2 : ℕ) : ℝ) * (a : ℝ) / ((a : ℝ) + (b : ℝ)) *
+          (((n + 1 : ℕ) : ℝ) * ((a + 1 : ℕ) : ℝ) / (((a + 1 : ℕ) : ℝ) + (b : ℝ)) *
+            polyaProb (a + 2) b m n) := by rw [h2]
+    _ = _ := by
+      have hab_ne : (a : ℝ) + (b : ℝ) ≠ 0 := by exact_mod_cast hab.ne'
+      have hab1_ne : (a : ℝ) + (b : ℝ) + 1 ≠ 0 := by positivity
+      push_cast
+      field_simp
+      ring
+
+/-- **§4, p. 146:** `∑_{m=0}^n m P^{a,b}_{m,n} = n a / (a + b)`. -/
+theorem polya_mean {a b : ℕ} (hab : 0 < a + b) (n : ℕ) :
+    ∑ m ∈ range (n + 1), (m : ℝ) * polyaProb a b m n =
+      (n : ℝ) * (a : ℝ) / ((a : ℝ) + (b : ℝ)) := by
+  cases n with
+  | zero => simp [polyaProb]
+  | succ n =>
+    rw [sum_range_succ']
+    simp only [Nat.cast_zero, zero_mul, add_zero]
+    simp_rw [polyaProb_mul_shift hab _ n, ← mul_sum, sum_polyaProb (a := a + 1) (b := b) (by omega)]
+    ring
+
+/-- **§4, p. 146:**
+`∑_{m=0}^n m (m - 1) P^{a,b}_{m,n} = n (n - 1) a (a + 1) / ((a + b)(a + b + 1))`. -/
+theorem polya_second_factorial_moment {a b : ℕ} (hab : 0 < a + b) (n : ℕ) :
+    ∑ m ∈ range (n + 1), (m : ℝ) * ((m : ℝ) - 1) * polyaProb a b m n =
+      (n : ℝ) * ((n : ℝ) - 1) * (a : ℝ) * ((a : ℝ) + 1) /
+        (((a : ℝ) + (b : ℝ)) * ((a : ℝ) + (b : ℝ) + 1)) := by
+  cases n with
+  | zero => simp
+  | succ n =>
+    cases n with
+    | zero => simp [sum_range_succ]
+    | succ n =>
+      rw [sum_range_succ', sum_range_succ']
+      simp only [Nat.cast_zero, zero_mul, add_zero]
+      have hterm : ∀ m, ((m + 1 + 1 : ℕ) : ℝ) * (((m + 1 + 1 : ℕ) : ℝ) - 1) *
+          polyaProb a b (m + 1 + 1) (n + 2) =
+          ((m + 2 : ℕ) : ℝ) * ((m + 1 : ℕ) : ℝ) * polyaProb a b (m + 2) (n + 2) := by
+        intro m; push_cast; ring
+      simp_rw [hterm, polyaProb_mul_mul_shift hab _ n, ← mul_sum,
+        sum_polyaProb (a := a + 2) (b := b) (by omega)]
+      push_cast
+      ring
+
+/-- **§4, p. 147: Markov's exact variance formula for Pólya's urn:**
+`∑_{m=0}^n (m - n a / (a + b))² P^{a,b}_{m,n} = n a b (n + a + b) / ((a + b)² (a + b + 1))`. -/
+theorem polya_variance {a b : ℕ} (hab : 0 < a + b) (n : ℕ) :
+    ∑ m ∈ range (n + 1), ((m : ℝ) - (n : ℝ) * (a : ℝ) / ((a : ℝ) + (b : ℝ))) ^ 2 *
+        polyaProb a b m n =
+      (n : ℝ) * (a : ℝ) * (b : ℝ) * ((n : ℝ) + (a : ℝ) + (b : ℝ)) /
+        (((a : ℝ) + (b : ℝ)) ^ 2 * ((a : ℝ) + (b : ℝ) + 1)) := by
+  have hab_ne : (a : ℝ) + (b : ℝ) ≠ 0 := by exact_mod_cast hab.ne'
+  have hab1_ne : (a : ℝ) + (b : ℝ) + 1 ≠ 0 := by positivity
+  have hdecomp : ∀ m : ℕ,
+      ((m : ℝ) - (n : ℝ) * (a : ℝ) / ((a : ℝ) + (b : ℝ))) ^ 2 * polyaProb a b m n =
+      (m : ℝ) * ((m : ℝ) - 1) * polyaProb a b m n
+        - (2 * (n : ℝ) * (a : ℝ) / ((a : ℝ) + (b : ℝ)) - 1) * ((m : ℝ) * polyaProb a b m n)
+        + ((n : ℝ) * (a : ℝ) / ((a : ℝ) + (b : ℝ))) ^ 2 * polyaProb a b m n := fun m ↦ by ring
+  simp_rw [hdecomp, sum_add_distrib, sum_sub_distrib, ← mul_sum]
+  rw [polya_second_factorial_moment hab n, polya_mean hab n, sum_polyaProb hab n]
+  field_simp
+  ring
+
+/-- **§4, pp. 148–149:** when `a = b = 1`, every count `m = 0, …, n` has the same probability
+`1 / (n + 1)`. -/
+theorem polyaProb_one_one {m n : ℕ} (hmn : m ≤ n) :
+    polyaProb 1 1 m n = 1 / ((n : ℝ) + 1) := by
+  rw [polyaProb_eq (a := 1) (b := 1) (by omega) hmn]
+  have h1 : (1 : ℕ).ascFactorial m = m.factorial := Nat.one_ascFactorial m
+  have h2 : (1 : ℕ).ascFactorial (n - m) = (n - m).factorial := Nat.one_ascFactorial (n - m)
+  have h3 : (2 : ℕ).ascFactorial n = (n + 1).factorial := by
+    have := mul_succ_ascFactorial 1 n
+    rw [one_mul, Nat.one_ascFactorial] at this
+    exact this
+  have hchoose : n.choose m * m.factorial * (n - m).factorial = n.factorial :=
+    Nat.choose_mul_factorial_mul_factorial hmn
+  have hfac_ne : (n.factorial : ℝ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero n
+  have hn1_ne : ((n : ℝ) + 1) ≠ 0 := by positivity
+  rw [show (1 + 1 : ℕ) = 2 from rfl, h1, h2, h3]
+  have hchoose' : (n.choose m : ℝ) * (m.factorial : ℝ) * ((n - m).factorial : ℝ) =
+      (n.factorial : ℝ) := by exact_mod_cast hchoose
+  have hfac_succ : ((n + 1).factorial : ℝ) = ((n : ℝ) + 1) * (n.factorial : ℝ) := by
+    exact_mod_cast Nat.factorial_succ n
+  rw [hchoose', hfac_succ]
+  field_simp
+
+/-- The variance of the frequency `m / n` in Pólya's urn equals
+`a b (n + a + b) / (n (a + b)² (a + b + 1))`. -/
+theorem polya_scaled_variance {a b : ℕ} (hab : 0 < a + b) {n : ℕ} (hn : 0 < n) :
+    ∑ m ∈ range (n + 1), ((m : ℝ) / (n : ℝ) - (a : ℝ) / ((a : ℝ) + (b : ℝ))) ^ 2 *
+        polyaProb a b m n =
+      (a : ℝ) * (b : ℝ) * ((n : ℝ) + (a : ℝ) + (b : ℝ)) /
+        ((n : ℝ) * ((a : ℝ) + (b : ℝ)) ^ 2 * ((a : ℝ) + (b : ℝ) + 1)) := by
+  have hn' : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
+  have hab' : (a : ℝ) + (b : ℝ) ≠ 0 := by exact_mod_cast hab.ne'
+  have hab1' : (a : ℝ) + (b : ℝ) + 1 ≠ 0 := by positivity
+  have hterm : ∀ m : ℕ,
+      ((m : ℝ) / (n : ℝ) - (a : ℝ) / ((a : ℝ) + (b : ℝ))) ^ 2 * polyaProb a b m n =
+      ((1 : ℝ) / (n : ℝ) ^ 2) *
+        (((m : ℝ) - (n : ℝ) * (a : ℝ) / ((a : ℝ) + (b : ℝ))) ^ 2 * polyaProb a b m n) := by
+    intro m; field_simp
+  simp_rw [hterm, ← mul_sum, polya_variance hab n]
+  field_simp
+
+/-- **§4, p. 148:** as `n → ∞`, the variance of the frequency `m / n` tends to the strictly
+positive limit `a b / ((a + b)² (a + b + 1))`, rather than `0`. -/
+theorem polya_scaled_variance_tendsto {a b : ℕ} (hab : 0 < a + b) :
+    Tendsto (fun n : ℕ ↦ ∑ m ∈ range (n + 1),
+        ((m : ℝ) / (n : ℝ) - (a : ℝ) / ((a : ℝ) + (b : ℝ))) ^ 2 * polyaProb a b m n)
+      atTop (𝓝 ((a : ℝ) * (b : ℝ) / (((a : ℝ) + (b : ℝ)) ^ 2 * ((a : ℝ) + (b : ℝ) + 1)))) := by
+  have hab' : (a : ℝ) + (b : ℝ) ≠ 0 := by exact_mod_cast hab.ne'
+  have hab1' : (a : ℝ) + (b : ℝ) + 1 ≠ 0 := by positivity
+  set c := (a : ℝ) * (b : ℝ) / (((a : ℝ) + (b : ℝ)) ^ 2 * ((a : ℝ) + (b : ℝ) + 1))
+  set d := (a : ℝ) * (b : ℝ) / (((a : ℝ) + (b : ℝ)) * ((a : ℝ) + (b : ℝ) + 1))
+  have hlim : Tendsto (fun n : ℕ ↦ c + d / (n : ℝ)) atTop (𝓝 c) := by
+    simpa using tendsto_const_nhds.add (tendsto_const_div_atTop_nhds_zero_nat d)
+  refine hlim.congr' ?_
+  filter_upwards [eventually_ge_atTop 1] with n hn
+  have hn' : (n : ℝ) ≠ 0 := by exact_mod_cast (show 0 < n by omega).ne'
+  rw [polya_scaled_variance hab (by omega)]
+  dsimp [c, d]
+  field_simp
+  ring
+
+/-- **§4, p. 148:** Markov's mode inequality for Pólya's urn: for `a, b ≥ 1` and `m < n`,
+`P^{a,b}_{m,n} ≤ P^{a,b}_{m+1,n}` holds iff `(a + b - 2) m ≤ (a - 1) n - b + 1`. Consequently, a
+most probable value `μ` satisfies `(a - 1) n - b + 1 ≤ (a + b - 2) μ ≤ (a - 1) n + a - 1`
+(confirming that the second inequality on p. 148 has `≥`, not `≤`). -/
+theorem polyaProb_le_succ_iff {a b m n : ℕ} (ha : 0 < a) (hb : 0 < b) (hmn : m < n) :
+    polyaProb a b m n ≤ polyaProb a b (m + 1) n ↔
+      ((a : ℝ) + (b : ℝ) - 2) * (m : ℝ) ≤ ((a : ℝ) - 1) * (n : ℝ) - (b : ℝ) + 1 := by
+  have hab : 0 < a + b := by omega
+  rw [polyaProb_eq hab hmn.le, polyaProb_eq hab hmn]
+  have hden_pos : (0 : ℝ) < ((a + b).ascFactorial n : ℝ) := by
+    exact_mod_cast ascFactorial_pos_of_pos hab n
+  rw [div_le_div_iff_of_pos_right hden_pos]
+  have hsub : n - (m + 1) + 1 = n - m := by omega
+  have ha_succ : (a.ascFactorial (m + 1) : ℝ) = ((a + m : ℕ) : ℝ) * (a.ascFactorial m : ℝ) := by
+    exact_mod_cast Nat.ascFactorial_succ (n := a) (k := m)
+  have hb_succ : (b.ascFactorial (n - m) : ℝ) =
+      ((b + (n - (m + 1)) : ℕ) : ℝ) * (b.ascFactorial (n - (m + 1)) : ℝ) := by
+    have := Nat.ascFactorial_succ (n := b) (k := n - (m + 1))
+    rw [Nat.succ_eq_add_one, hsub] at this
+    exact_mod_cast this
+  have hchoose : ((n.choose (m + 1) : ℝ) * ((m + 1 : ℕ) : ℝ)) =
+      (n.choose m : ℝ) * ((n - m : ℕ) : ℝ) := by
+    have := Nat.choose_succ_right_eq n m
+    exact_mod_cast this
+  have hch_pos : (0 : ℝ) < (n.choose m : ℝ) := by exact_mod_cast Nat.choose_pos hmn.le
+  have ha_pos : (0 : ℝ) < (a.ascFactorial m : ℝ) := by exact_mod_cast ascFactorial_pos_of_pos ha m
+  have hb_pos : (0 : ℝ) < (b.ascFactorial (n - (m + 1)) : ℝ) := by
+    exact_mod_cast ascFactorial_pos_of_pos hb (n - (m + 1))
+  have hm1_pos : (0 : ℝ) < ((m + 1 : ℕ) : ℝ) := by positivity
+  have hfac_pos : (0 : ℝ) < (n.choose m : ℝ) * (a.ascFactorial m : ℝ) *
+      (b.ascFactorial (n - (m + 1)) : ℝ) := by positivity
+  rw [← mul_le_mul_iff_right₀ hm1_pos]
+  have hlhs : ((m + 1 : ℕ) : ℝ) *
+      ((n.choose m : ℝ) * (a.ascFactorial m : ℝ) * (b.ascFactorial (n - m) : ℝ)) =
+      ((n.choose m : ℝ) * (a.ascFactorial m : ℝ) * (b.ascFactorial (n - (m + 1)) : ℝ)) *
+        (((m + 1 : ℕ) : ℝ) * ((b + (n - (m + 1)) : ℕ) : ℝ)) := by
+    rw [hb_succ]; ring
+  have hrhs : ((m + 1 : ℕ) : ℝ) *
+      ((n.choose (m + 1) : ℝ) * (a.ascFactorial (m + 1) : ℝ) *
+        (b.ascFactorial (n - (m + 1)) : ℝ)) =
+      ((n.choose m : ℝ) * (a.ascFactorial m : ℝ) * (b.ascFactorial (n - (m + 1)) : ℝ)) *
+        (((n - m : ℕ) : ℝ) * ((a + m : ℕ) : ℝ)) := by
+    rw [ha_succ]
+    linear_combination (a.ascFactorial m : ℝ) * (b.ascFactorial (n - (m + 1)) : ℝ) *
+      ((a + m : ℕ) : ℝ) * hchoose
+  simp only [Nat.succ_eq_add_one]
+  rw [hlhs, hrhs, mul_le_mul_iff_right₀ hfac_pos]
+  have hcast1 : ((n - m : ℕ) : ℝ) = (n : ℝ) - (m : ℝ) := Nat.cast_sub hmn.le
+  have hcast2 : ((n - (m + 1) : ℕ) : ℝ) = (n : ℝ) - (m : ℝ) - 1 := by
+    rw [Nat.cast_sub hmn]; push_cast; ring
+  push_cast
+  rw [hcast1, hcast2]
+  constructor <;> intro h <;> nlinarith
+
+/-- **§4, p. 148:** Markov's reverse Chebyshev bound for Pólya's urn: with
+`ξ = max((a/(a+b))², (b/(a+b))²)` and `β = P(|m/n - a/(a+b)| > ε)`, we have
+`ξ β > a b / ((a + b)² (a + b + 1)) - ε²`. -/
+theorem polya_tail_lower_bound {a b : ℕ} (ha : 0 < a) (hb : 0 < b) {n : ℕ} (hn : 0 < n)
+    (ε : ℝ) :
+    (a : ℝ) * (b : ℝ) / (((a : ℝ) + (b : ℝ)) ^ 2 * ((a : ℝ) + (b : ℝ) + 1)) - ε ^ 2 <
+      max (((a : ℝ) / ((a : ℝ) + (b : ℝ))) ^ 2) (((b : ℝ) / ((a : ℝ) + (b : ℝ))) ^ 2) *
+        ∑ m ∈ (range (n + 1)).filter
+          (fun m : ℕ ↦ ε < |(m : ℝ) / (n : ℝ) - (a : ℝ) / ((a : ℝ) + (b : ℝ))|),
+          polyaProb a b m n := by
+  have hab : 0 < a + b := by omega
+  have ha' : (0 : ℝ) < a := by exact_mod_cast ha
+  have hb' : (0 : ℝ) < b := by exact_mod_cast hb
+  have hn' : (0 : ℝ) < n := by exact_mod_cast hn
+  set μ₀ := (a : ℝ) / ((a : ℝ) + (b : ℝ))
+  set ξ := max (((a : ℝ) / ((a : ℝ) + (b : ℝ))) ^ 2) (((b : ℝ) / ((a : ℝ) + (b : ℝ))) ^ 2)
+  set S_out := (range (n + 1)).filter (fun m : ℕ ↦ ε < |(m : ℝ) / (n : ℝ) - μ₀|)
+  set S_in := (range (n + 1)).filter (fun m : ℕ ↦ ¬ (ε < |(m : ℝ) / (n : ℝ) - μ₀|))
+  have hsq_le : ∀ m ∈ range (n + 1), ((m : ℝ) / (n : ℝ) - μ₀) ^ 2 ≤ ξ := by
+    intro m hm
+    have hm_le : (m : ℝ) ≤ (n : ℝ) := by exact_mod_cast Nat.lt_succ_iff.1 (mem_range.1 hm)
+    have h0 : 0 ≤ (m : ℝ) / (n : ℝ) := by positivity
+    have h1 : (m : ℝ) / (n : ℝ) ≤ 1 := (div_le_one hn').2 hm_le
+    have hlo : -((a : ℝ) / ((a : ℝ) + (b : ℝ))) ≤ (m : ℝ) / (n : ℝ) - μ₀ := by
+      dsimp [μ₀]; linarith
+    have hhi : (m : ℝ) / (n : ℝ) - μ₀ ≤ (b : ℝ) / ((a : ℝ) + (b : ℝ)) := by
+      have : 1 - (a : ℝ) / ((a : ℝ) + (b : ℝ)) = (b : ℝ) / ((a : ℝ) + (b : ℝ)) := by
+        field_simp; ring
+      dsimp [μ₀]; linarith
+    rcases le_or_gt ((m : ℝ) / (n : ℝ) - μ₀) 0 with hneg | hpos
+    · have : ((m : ℝ) / (n : ℝ) - μ₀) ^ 2 ≤ ((a : ℝ) / ((a : ℝ) + (b : ℝ))) ^ 2 := by
+        nlinarith
+      exact this.trans (le_max_left _ _)
+    · have : ((m : ℝ) / (n : ℝ) - μ₀) ^ 2 ≤ ((b : ℝ) / ((a : ℝ) + (b : ℝ))) ^ 2 := by
+        nlinarith
+      exact this.trans (le_max_right _ _)
+  have hsplit : ∑ m ∈ range (n + 1), ((m : ℝ) / (n : ℝ) - μ₀) ^ 2 * polyaProb a b m n =
+      ∑ m ∈ S_out, ((m : ℝ) / (n : ℝ) - μ₀) ^ 2 * polyaProb a b m n +
+      ∑ m ∈ S_in, ((m : ℝ) / (n : ℝ) - μ₀) ^ 2 * polyaProb a b m n :=
+    (sum_filter_add_sum_filter_not (range (n + 1)) _ _).symm
+  have hout : ∑ m ∈ S_out, ((m : ℝ) / (n : ℝ) - μ₀) ^ 2 * polyaProb a b m n ≤
+      ξ * ∑ m ∈ S_out, polyaProb a b m n := by
+    rw [mul_sum]
+    refine sum_le_sum fun m hm ↦ ?_
+    exact mul_le_mul_of_nonneg_right (hsq_le m (mem_filter.1 hm).1) (polyaProb_nonneg a b m n)
+  have hin : ∑ m ∈ S_in, ((m : ℝ) / (n : ℝ) - μ₀) ^ 2 * polyaProb a b m n ≤ ε ^ 2 := by
+    calc ∑ m ∈ S_in, ((m : ℝ) / (n : ℝ) - μ₀) ^ 2 * polyaProb a b m n
+        ≤ ∑ m ∈ S_in, ε ^ 2 * polyaProb a b m n := by
+          refine sum_le_sum fun m hm ↦ mul_le_mul_of_nonneg_right ?_ (polyaProb_nonneg a b m n)
+          have hle : |(m : ℝ) / (n : ℝ) - μ₀| ≤ ε := not_lt.1 (mem_filter.1 hm).2
+          rw [← sq_abs]
+          exact pow_le_pow_left₀ (abs_nonneg _) hle 2
+      _ = ε ^ 2 * ∑ m ∈ S_in, polyaProb a b m n := by rw [← mul_sum]
+      _ ≤ ε ^ 2 * ∑ m ∈ range (n + 1), polyaProb a b m n := by
+          refine mul_le_mul_of_nonneg_left ?_ (sq_nonneg ε)
+          exact sum_le_sum_of_subset_of_nonneg (filter_subset _ _) fun m _ _ ↦
+            polyaProb_nonneg a b m n
+      _ = ε ^ 2 := by rw [sum_polyaProb hab n, mul_one]
+  have hvar_gt :
+      (a : ℝ) * (b : ℝ) / (((a : ℝ) + (b : ℝ)) ^ 2 * ((a : ℝ) + (b : ℝ) + 1)) <
+        ∑ m ∈ range (n + 1), ((m : ℝ) / (n : ℝ) - μ₀) ^ 2 * polyaProb a b m n := by
+    rw [polya_scaled_variance hab hn]
+    have hdiff :
+        (a : ℝ) * (b : ℝ) * ((n : ℝ) + (a : ℝ) + (b : ℝ)) /
+          ((n : ℝ) * ((a : ℝ) + (b : ℝ)) ^ 2 * ((a : ℝ) + (b : ℝ) + 1)) -
+        (a : ℝ) * (b : ℝ) / (((a : ℝ) + (b : ℝ)) ^ 2 * ((a : ℝ) + (b : ℝ) + 1)) =
+        (a : ℝ) * (b : ℝ) / ((n : ℝ) * ((a : ℝ) + (b : ℝ)) * ((a : ℝ) + (b : ℝ) + 1)) := by
+      field_simp; ring
+    have hpos : 0 < (a : ℝ) * (b : ℝ) / ((n : ℝ) * ((a : ℝ) + (b : ℝ)) * ((a : ℝ) + (b : ℝ) + 1)) :=
+      by positivity
+    linarith
+  linarith
+
+/-- **§4, pp. 147–148: failure of the law of large numbers for Pólya's urn.** Whenever `a, b ≥ 1`
+and `ε² < a b / ((a + b)² (a + b + 1))`, the probability that `|m / n - a / (a + b)| ≥ ε`
+stays bounded away from `0` and cannot tend to `0` as `n → ∞`. -/
+theorem polya_not_lln {a b : ℕ} (ha : 0 < a) (hb : 0 < b) {ε : ℝ}
+    (hε : ε ^ 2 < (a : ℝ) * (b : ℝ) / (((a : ℝ) + (b : ℝ)) ^ 2 * ((a : ℝ) + (b : ℝ) + 1))) :
+    ¬ Tendsto (fun n : ℕ ↦ ∑ m ∈ (range (n + 1)).filter
+        (fun m : ℕ ↦ ε ≤ |(m : ℝ) / (n : ℝ) - (a : ℝ) / ((a : ℝ) + (b : ℝ))|),
+        polyaProb a b m n) atTop (𝓝 0) := by
+  intro htend
+  have ha' : (0 : ℝ) < a := by exact_mod_cast ha
+  have hb' : (0 : ℝ) < b := by exact_mod_cast hb
+  set ξ := max (((a : ℝ) / ((a : ℝ) + (b : ℝ))) ^ 2) (((b : ℝ) / ((a : ℝ) + (b : ℝ))) ^ 2)
+  have hξ_pos : 0 < ξ := lt_of_lt_of_le (by positivity) (le_max_left _ _)
+  set c := ((a : ℝ) * (b : ℝ) / (((a : ℝ) + (b : ℝ)) ^ 2 * ((a : ℝ) + (b : ℝ) + 1)) - ε ^ 2) / ξ
+  have hc_pos : 0 < c := div_pos (by linarith) hξ_pos
+  have hge : ∀ᶠ n : ℕ in atTop,
+      c ≤ ∑ m ∈ (range (n + 1)).filter
+        (fun m : ℕ ↦ ε ≤ |(m : ℝ) / (n : ℝ) - (a : ℝ) / ((a : ℝ) + (b : ℝ))|),
+        polyaProb a b m n := by
+    filter_upwards [eventually_ge_atTop 1] with n hn
+    have hlt := polya_tail_lower_bound ha hb (by omega : 0 < n) ε
+    have hmono : ∑ m ∈ (range (n + 1)).filter
+        (fun m : ℕ ↦ ε < |(m : ℝ) / (n : ℝ) - (a : ℝ) / ((a : ℝ) + (b : ℝ))|),
+        polyaProb a b m n ≤
+      ∑ m ∈ (range (n + 1)).filter
+        (fun m : ℕ ↦ ε ≤ |(m : ℝ) / (n : ℝ) - (a : ℝ) / ((a : ℝ) + (b : ℝ))|),
+        polyaProb a b m n := by
+      refine sum_le_sum_of_subset_of_nonneg ?_ fun m _ _ ↦ polyaProb_nonneg a b m n
+      intro m hm
+      simp only [mem_filter] at hm ⊢
+      exact ⟨hm.1, hm.2.le⟩
+    have hc_le : c ≤ ∑ m ∈ (range (n + 1)).filter
+        (fun m : ℕ ↦ ε < |(m : ℝ) / (n : ℝ) - (a : ℝ) / ((a : ℝ) + (b : ℝ))|),
+        polyaProb a b m n := by
+      rw [div_le_iff₀' hξ_pos]
+      exact hlt.le
+    exact hc_le.trans hmono
+  have hc_le0 : c ≤ 0 := ge_of_tendsto htend hge
+  linarith
+
+/-- **§4, p. 148:** in fact the frequency `m / n` in Pólya's urn cannot concentrate around *any*
+fixed real number `g` (in particular not around the limiting mode `(a - 1)/(a + b - 2)`), since
+`E((m/n - g)²) = E((m/n - a/(a+b))²) + (a/(a+b) - g)²` stays strictly above
+`a b / ((a + b)² (a + b + 1))`. -/
+theorem polya_not_lln_any_limit {a b : ℕ} (ha : 0 < a) (hb : 0 < b) (g : ℝ) {ε : ℝ}
+    (hε : ε ^ 2 < (a : ℝ) * (b : ℝ) / (((a : ℝ) + (b : ℝ)) ^ 2 * ((a : ℝ) + (b : ℝ) + 1))) :
+    ¬ Tendsto (fun n : ℕ ↦ ∑ m ∈ (range (n + 1)).filter
+        (fun m : ℕ ↦ ε ≤ |(m : ℝ) / (n : ℝ) - g|),
+        polyaProb a b m n) atTop (𝓝 0) := by
+  intro htend
+  have hab : 0 < a + b := by omega
+  have ha' : (0 : ℝ) < a := by exact_mod_cast ha
+  have hb' : (0 : ℝ) < b := by exact_mod_cast hb
+  set μ₀ := (a : ℝ) / ((a : ℝ) + (b : ℝ))
+  set M := (1 + |g|) ^ 2
+  have hM_pos : 0 < M := by positivity
+  set c := ((a : ℝ) * (b : ℝ) / (((a : ℝ) + (b : ℝ)) ^ 2 * ((a : ℝ) + (b : ℝ) + 1)) - ε ^ 2) / M
+  have hc_pos : 0 < c := div_pos (by linarith) hM_pos
+  have hge : ∀ᶠ n : ℕ in atTop,
+      c ≤ ∑ m ∈ (range (n + 1)).filter (fun m : ℕ ↦ ε ≤ |(m : ℝ) / (n : ℝ) - g|),
+        polyaProb a b m n := by
+    filter_upwards [eventually_ge_atTop 1] with n hn
+    have hn_pos : 0 < n := by omega
+    have hn' : (0 : ℝ) < n := by exact_mod_cast hn_pos
+    have hmean_div : ∑ m ∈ range (n + 1), ((m : ℝ) / (n : ℝ) - μ₀) * polyaProb a b m n = 0 := by
+      have hterm : ∀ m : ℕ, ((m : ℝ) / (n : ℝ) - μ₀) * polyaProb a b m n =
+          (1 / (n : ℝ)) * ((m : ℝ) * polyaProb a b m n) - μ₀ * polyaProb a b m n := fun m ↦ by ring
+      simp_rw [hterm, sum_sub_distrib, ← mul_sum, polya_mean hab n, sum_polyaProb hab n]
+      dsimp [μ₀]
+      field_simp
+      ring
+    have hbias : ∑ m ∈ range (n + 1), ((m : ℝ) / (n : ℝ) - g) ^ 2 * polyaProb a b m n =
+        ∑ m ∈ range (n + 1), ((m : ℝ) / (n : ℝ) - μ₀) ^ 2 * polyaProb a b m n + (μ₀ - g) ^ 2 := by
+      have hexp : ∀ m : ℕ, ((m : ℝ) / (n : ℝ) - g) ^ 2 * polyaProb a b m n =
+          ((m : ℝ) / (n : ℝ) - μ₀) ^ 2 * polyaProb a b m n +
+          2 * (μ₀ - g) * (((m : ℝ) / (n : ℝ) - μ₀) * polyaProb a b m n) +
+          (μ₀ - g) ^ 2 * polyaProb a b m n := fun m ↦ by ring
+      simp_rw [hexp, sum_add_distrib, ← mul_sum, hmean_div, sum_polyaProb hab n]
+      ring
+    set S_out := (range (n + 1)).filter (fun m : ℕ ↦ ε ≤ |(m : ℝ) / (n : ℝ) - g|)
+    set S_in := (range (n + 1)).filter (fun m : ℕ ↦ ¬ (ε ≤ |(m : ℝ) / (n : ℝ) - g|))
+    have hsplit : ∑ m ∈ range (n + 1), ((m : ℝ) / (n : ℝ) - g) ^ 2 * polyaProb a b m n =
+        ∑ m ∈ S_out, ((m : ℝ) / (n : ℝ) - g) ^ 2 * polyaProb a b m n +
+        ∑ m ∈ S_in, ((m : ℝ) / (n : ℝ) - g) ^ 2 * polyaProb a b m n :=
+      (sum_filter_add_sum_filter_not (range (n + 1)) _ _).symm
+    have hout : ∑ m ∈ S_out, ((m : ℝ) / (n : ℝ) - g) ^ 2 * polyaProb a b m n ≤
+        M * ∑ m ∈ S_out, polyaProb a b m n := by
+      rw [mul_sum]
+      refine sum_le_sum fun m hm ↦ mul_le_mul_of_nonneg_right ?_ (polyaProb_nonneg a b m n)
+      have hm_le : (m : ℝ) ≤ (n : ℝ) := by
+        exact_mod_cast Nat.lt_succ_iff.1 (mem_range.1 (mem_filter.1 hm).1)
+      have h0 : 0 ≤ (m : ℝ) / (n : ℝ) := by positivity
+      have h1 : (m : ℝ) / (n : ℝ) ≤ 1 := (div_le_one hn').2 hm_le
+      have habs : |(m : ℝ) / (n : ℝ) - g| ≤ 1 + |g| := by
+        calc |(m : ℝ) / (n : ℝ) - g| ≤ |(m : ℝ) / (n : ℝ)| + |g| := abs_sub _ _
+          _ = (m : ℝ) / (n : ℝ) + |g| := by rw [abs_of_nonneg h0]
+          _ ≤ 1 + |g| := by linarith
+      rw [← sq_abs]
+      exact pow_le_pow_left₀ (abs_nonneg _) habs 2
+    have hin : ∑ m ∈ S_in, ((m : ℝ) / (n : ℝ) - g) ^ 2 * polyaProb a b m n ≤ ε ^ 2 := by
+      calc ∑ m ∈ S_in, ((m : ℝ) / (n : ℝ) - g) ^ 2 * polyaProb a b m n
+          ≤ ∑ m ∈ S_in, ε ^ 2 * polyaProb a b m n := by
+            refine sum_le_sum fun m hm ↦ mul_le_mul_of_nonneg_right ?_ (polyaProb_nonneg a b m n)
+            have hle : |(m : ℝ) / (n : ℝ) - g| ≤ ε := (not_le.1 (mem_filter.1 hm).2).le
+            rw [← sq_abs]
+            exact pow_le_pow_left₀ (abs_nonneg _) hle 2
+        _ = ε ^ 2 * ∑ m ∈ S_in, polyaProb a b m n := by rw [← mul_sum]
+        _ ≤ ε ^ 2 * ∑ m ∈ range (n + 1), polyaProb a b m n := by
+            refine mul_le_mul_of_nonneg_left ?_ (sq_nonneg ε)
+            exact sum_le_sum_of_subset_of_nonneg (filter_subset _ _) fun m _ _ ↦
+              polyaProb_nonneg a b m n
+        _ = ε ^ 2 := by rw [sum_polyaProb hab n, mul_one]
+    have hvar_ge : (a : ℝ) * (b : ℝ) / (((a : ℝ) + (b : ℝ)) ^ 2 * ((a : ℝ) + (b : ℝ) + 1)) ≤
+        ∑ m ∈ range (n + 1), ((m : ℝ) / (n : ℝ) - μ₀) ^ 2 * polyaProb a b m n := by
+      rw [polya_scaled_variance hab hn_pos]
+      have hdiff :
+          (a : ℝ) * (b : ℝ) * ((n : ℝ) + (a : ℝ) + (b : ℝ)) /
+            ((n : ℝ) * ((a : ℝ) + (b : ℝ)) ^ 2 * ((a : ℝ) + (b : ℝ) + 1)) -
+          (a : ℝ) * (b : ℝ) / (((a : ℝ) + (b : ℝ)) ^ 2 * ((a : ℝ) + (b : ℝ) + 1)) =
+          (a : ℝ) * (b : ℝ) / ((n : ℝ) * ((a : ℝ) + (b : ℝ)) * ((a : ℝ) + (b : ℝ) + 1)) := by
+        field_simp; ring
+      have hpos :
+          0 ≤ (a : ℝ) * (b : ℝ) / ((n : ℝ) * ((a : ℝ) + (b : ℝ)) * ((a : ℝ) + (b : ℝ) + 1)) :=
+        by positivity
+      linarith
+    have hsq0 : 0 ≤ (μ₀ - g) ^ 2 := sq_nonneg _
+    rw [div_le_iff₀' hM_pos]
+    linarith
+  have hc_le0 : c ≤ 0 := ge_of_tendsto htend hge
+  linarith
 
 /-! ## §5: quantities linked in a chain, general finite case
 
