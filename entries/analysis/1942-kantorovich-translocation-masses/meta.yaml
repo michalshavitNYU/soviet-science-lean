@@ -1,0 +1,65 @@
+id: 1942-kantorovich-translocation-masses
+subject: analysis
+title_original: О перемещении масс
+title_en: On the translocation of masses
+authors: [L. V. Kantorovich]
+year: 1942
+language: ru
+source: >
+  Doklady Akademii Nauk SSSR 37 (1942), no. 7–8, 227–229
+  (English edition: C. R. (Doklady) Acad. Sci. URSS 37 (1942), 199–201).
+summary: >
+  Reformulates Monge's mass-transport problem on a compact metric space as a linear
+  minimization over joint distributions (transport plans) with given marginals, and proves
+  the optimality criterion in terms of 1-Lipschitz potentials. This three-page note founded
+  modern optimal transport theory and Kantorovich–Rubinstein duality.
+existing_translations:
+  - "Reprinted in Management Science 5 (1958), no. 1, 1–4; also J. Math. Sci. 133 (2006), no. 4, 1381–1382."
+copyright:
+  status: in-copyright
+  note: >
+    Author died in 1986 and the note was published in 1942: still in copyright in Russia
+    (life plus 70 years, plus 4 years for wartime work) and in the US. No translation is
+    hosted here; the entry carries notes and Lean only.
+translation:
+  status: none
+  translators: []
+  reviewed_by: []
+lean:
+  module: SovietLean.Analysis.Kantorovich1942
+  results:
+    - label: Existence of a transport plan (product coupling)
+      decl: SovietLean.Kantorovich1942.exists_transportPlan
+    - label: Existence of an optimal transport plan
+      decl: SovietLean.Kantorovich1942.exists_optimalPlan
+    - label: Weak Kantorovich duality (general cost)
+      decl: SovietLean.Kantorovich1942.weak_duality
+    - label: Complementary slackness (sufficiency)
+      decl: SovietLean.Kantorovich1942.complementary_slackness_suff
+    - label: Strong Kantorovich duality (general cost)
+      decl: SovietLean.Kantorovich1942.strong_duality
+    - label: Kantorovich optimality criterion (general cost, necessity & sufficiency)
+      decl: SovietLean.Kantorovich1942.optimalPlan_iff_exists_potentials
+    - label: Weak Kantorovich–Rubinstein duality (1-Lipschitz potentials)
+      decl: SovietLean.Kantorovich1942.kantorovich_rubinstein_weak
+    - label: Kantorovich (1942) Theorem — 1-Lipschitz potential criterion on a finite metric space
+      decl: SovietLean.Kantorovich1942.kantorovich_1942_potential_criterion
+    - label: Strong Kantorovich–Rubinstein duality
+      decl: SovietLean.Kantorovich1942.kantorovich_rubinstein_duality
+    - label: Dual representation of the Wasserstein-1 distance as a maximum over 1-Lipschitz potentials
+      decl: SovietLean.Kantorovich1942.wassersteinDist_isGreatest_lipschitz
+    - label: Wasserstein-1 distance — nonnegativity
+      decl: SovietLean.Kantorovich1942.wassersteinDist_nonneg
+    - label: Wasserstein-1 distance — self-distance vanishes
+      decl: SovietLean.Kantorovich1942.wassersteinDist_self
+    - label: Wasserstein-1 distance — definiteness (W₁(μ, ν) = 0 ↔ μ = ν)
+      decl: SovietLean.Kantorovich1942.wassersteinDist_eq_zero_iff
+    - label: Wasserstein-1 distance — symmetry
+      decl: SovietLean.Kantorovich1942.wassersteinDist_symm
+    - label: Wasserstein-1 distance — triangle inequality
+      decl: SovietLean.Kantorovich1942.wassersteinDist_triangle
+contributors: [Michal Shavit]
+help_wanted: >
+  Extend the formalization from finite discrete spaces to Borel probability measures on
+  general compact metric spaces (the full setting of Kantorovich's 1942 note), proving
+  weak-* compactness of couplings and Kantorovich–Rubinstein duality for Radon measures.

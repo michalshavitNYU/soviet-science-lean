@@ -3,7 +3,6 @@ module
 -- Root module: every entry's Lean file must be imported here.
 -- `python3 scripts/catalog.py validate` checks this list against the entries' `meta.yaml` files.
 public import SovietLean.Analysis.Gelfand1941NormedRings
-public import SovietLean.Analysis.GelfandNaimark1943
 public import SovietLean.Analysis.KPP1937
 public import SovietLean.Analysis.Egorov1911
 public import SovietLean.Probability.Kolmogorov1933ZeroOne
@@ -15,7 +14,6 @@ public import SovietLean.Probability.Markov1906
 public import SovietLean.Analysis.Luzin1912
 public import SovietLean.HighEnergy.Friedmann1922
 public import SovietLean.Logic.Kolmogorov1925
-public import SovietLean.Logic.Kolmogorov1932
 public import SovietLean.HighEnergy.Friedmann1924
 public import SovietLean.Probability.Chebyshev1867
 public import SovietLean.Analysis.Suslin1917
@@ -28,3 +26,6 @@ public import SovietLean.NumberTheory.Schnirelmann1930
 public import SovietLean.Probability.Lyapunov1901
 public import SovietLean.Turbulence.Zhukovsky1906
 public import SovietLean.Analysis.Bernstein1912
+public import SovietLean.Analysis.GelfandNaimark1943
+public import SovietLean.Logic.Kolmogorov1932
+public import SovietLean.Analysis.Kantorovich1942
