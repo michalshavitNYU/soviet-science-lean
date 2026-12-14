@@ -51,10 +51,21 @@ lean:
       decl: SovietLean.KPP1937.exists_real_rate_iff
     - label: For c ≥ 0, c² ≥ 4αD iff c ≥ 2√(αD)
       decl: SovietLean.KPP1937.sq_ge_iff_ge_two_sqrt
+    - label: Every travelling front U yields a global solution u(x, t) = U(x − ct) of u_t = D u_xx + F(u)
+      decl: SovietLean.KPP1937.travellingFront_solvesAt
+    - label: Existence of a strictly decreasing C² travelling front for every c ≥ 2√(αD) (phase-plane analysis)
+      decl: SovietLean.KPP1937.exists_monotone_front
+    - label: Existence of a monotone travelling front for classical C¹ KPP nonlinearities with F'(u) ≤ α on [0, 1]
+      decl: SovietLean.KPP1937.exists_monotone_front_of_contDiff
+    - label: Non-existence of positive fronts for subcritical speeds c² < 4αD (Sturm comparison)
+      decl: SovietLean.KPP1937.no_positive_front_of_subcritical
+    - label: Sharp speed characterization — for c ≥ 0, a monotone front exists iff c ≥ 2√(αD)
+      decl: SovietLean.KPP1937.exists_monotone_front_iff
+    - label: 2√(αD) is the least nonnegative speed of a nonlinear monotone travelling front
+      decl: SovietLean.KPP1937.minFrontSpeed_isLeast
 contributors: [Michal Shavit]
 help_wanted: >
-  State and prove the paper's main theorems in its own numbering: existence of a monotone
-  travelling front for every speed c ≥ 2√(αD) (phase-plane argument for D U'' + c U' + F(U) = 0),
-  and convergence of the solution with step initial data to the front of minimal speed. This
-  needs someone with access to the original French text to fix the exact hypotheses on F and
-  cite the paper's section and equation numbers in the labels.
+  Formalize the PDE convergence theorem: starting from step initial data, the solution of
+  u_t = D u_xx + F(u) converges in profile to the minimal-speed travelling front of speed
+  2√(αD). In addition, check the original French text to cite the paper's exact section,
+  theorem, and equation numbers in the labels and verify the exact regularity hypotheses on F.
