@@ -1,0 +1,67 @@
+id: 1912-bernstein-weierstrass-probabilites
+subject: analysis
+title_original: Démonstration du théorème de Weierstrass fondée sur le calcul des probabilités
+title_en: Proof of Weierstrass's theorem based on the calculus of probabilities
+authors: [S. N. Bernstein]
+year: 1912
+language: fr
+source: >-
+  Communications de la Société mathématique de Kharkow (Soobshcheniya Kharkovskogo
+  matematicheskogo obshchestva), 2nd series, 13 (1912), 1–2.
+summary: >
+  Gives a two-page constructive, probabilistic proof of Weierstrass's polynomial approximation
+  theorem by introducing what are now called Bernstein polynomials: the expected payoff of a
+  function evaluated at the empirical success frequency of n independent Bernoulli trials.
+  Using the binomial variance bound 1/(4n) and Chebyshev's inequality (Bernoulli's theorem),
+  Bernstein obtains an explicit uniform approximation estimate on [0, 1].
+existing_translations: []
+copyright:
+  status: in-copyright
+  note: >-
+    Published in 1912 (public domain in the US, pre-1931), but author died in 1968 (still in
+    copyright in Russia under life + 70 years). No translation is hosted here; the entry carries
+    notes and Lean only.
+translation:
+  status: none
+  translators: []
+  reviewed_by: []
+lean:
+  module: SovietLean.Analysis.Bernstein1912
+  results:
+    - label: Bernstein polynomial evaluation
+      decl: SovietLean.Bernstein1912.bernsteinPoly_eval
+    - label: Equivalence with Mathlib's bernsteinApproximation
+      decl: SovietLean.Bernstein1912.bernsteinOp_eq_bernsteinApproximation
+    - label: Partition of unity (0th binomial moment)
+      decl: SovietLean.Bernstein1912.binomial_sum_eq_one
+    - label: Mean of S_n / n (1st binomial moment)
+      decl: SovietLean.Bernstein1912.binomial_mean
+    - label: Variance of S_n / n (2nd central binomial moment)
+      decl: SovietLean.Bernstein1912.binomial_variance
+    - label: Uniform variance bound 1/(4n)
+      decl: SovietLean.Bernstein1912.binomial_variance_le
+    - label: Bernoulli / Chebyshev tail bound
+      decl: SovietLean.Bernstein1912.bernoulli_tail_bound
+    - label: Uniform Bernoulli / Chebyshev tail bound
+      decl: SovietLean.Bernstein1912.bernoulli_tail_bound_uniform
+    - label: Pointwise quantitative approximation bound
+      decl: SovietLean.Bernstein1912.bernsteinOp_sub_abs_le
+    - label: Uniform quantitative approximation bound on [0, 1]
+      decl: SovietLean.Bernstein1912.bernsteinOp_sub_abs_le_uniform
+    - label: Pointwise convergence at continuity points
+      decl: SovietLean.Bernstein1912.bernsteinOp_tendsto_at_continuousWithinAt
+    - label: Bernstein's Main Theorem (Weierstrass approximation on [0, 1], TendstoUniformlyOn)
+      decl: SovietLean.Bernstein1912.bernstein_weierstrass_unit_interval
+    - label: Bernstein's Main Theorem (Weierstrass approximation on [0, 1], ε–N form)
+      decl: SovietLean.Bernstein1912.bernstein_weierstrass_unit_interval_eps
+    - label: Weierstrass approximation on any compact interval [a, b]
+      decl: SovietLean.Bernstein1912.weierstrass_approximation_Icc
+    - label: Positivity of the Bernstein operator
+      decl: SovietLean.Bernstein1912.bernsteinOp_nonneg
+    - label: Monotonicity of the Bernstein operator
+      decl: SovietLean.Bernstein1912.bernsteinOp_mono
+    - label: Left endpoint interpolation B_n(f)(0) = f(0)
+      decl: SovietLean.Bernstein1912.bernsteinOp_zero
+    - label: Right endpoint interpolation B_n(f)(1) = f(1)
+      decl: SovietLean.Bernstein1912.bernsteinOp_one
+contributors: [Michal Shavit]
