@@ -31,3 +31,4 @@ public import SovietLean.Logic.Kolmogorov1932
 public import SovietLean.Analysis.Kantorovich1942
 public import SovietLean.Turbulence.Kolmogorov1941Turbulence
 public import SovietLean.Analysis.Kolmogorov1954KAM
+public import SovietLean.Probability.Kolmogorov1936
