@@ -1,0 +1,90 @@
+id: 1901-lyapunov-limite-de-probabilite
+subject: probability
+title_original: Nouvelle forme du théorème sur la limite de probabilité
+title_en: A new form of the theorem on the limit of probability
+authors: [A. M. Lyapunov]
+year: 1901
+language: fr
+source: >
+  Mémoires de l'Académie Impériale des Sciences de St.-Pétersbourg, 8th series, Classe
+  physico-mathématique, 12 (1901), no. 5, 1–24. Read 25 April 1901. Signed "A. Liapounoff".
+links:
+  - https://archive.org/details/zapiskiimperator1219unse
+  - https://www.biodiversitylibrary.org/item/263497
+summary: >
+  Lyapunov's landmark 1901 memoir establishing the Central Limit Theorem for independent,
+  not necessarily identically distributed random variables under the Lyapunov moment condition
+  (∑ E|xᵢ − αᵢ|^{2+δ})² / (∑ aᵢ)^{2+δ} → 0, with uniform convergence over all intervals (z₁, z₂)
+  and explicit error bounds via characteristic functions. Along the way he proves Lyapunov's
+  moment inequality, shows monotonicity of the Lyapunov condition in δ, derives the i.i.d. and
+  Chebyshev–Markov special cases, and proves that divergence of ∑ pᵢ(1 − pᵢ) alone suffices for
+  the normal limit of Poisson trials.
+existing_translations: []
+copyright:
+  status: public-domain
+  note: >
+    Author died 1918 and the memoir was published in 1901: public domain in Russia (life + 70
+    years expired in 1988) and in the US (published before 1931). Scan available via the
+    Internet Archive and the Biodiversity Heritage Library; no scan is included here.
+translation:
+  status: complete
+  translators: [Gemini (AI draft)]
+  reviewed_by: []
+lean:
+  module: SovietLean.Probability.Lyapunov1901
+  results:
+    - label: §1, Lemma (p. 2) — Lyapunov's moment inequality (finite-sum form)
+      decl: SovietLean.Lyapunov1901.lyapunov_moment_ineq_finset
+    - label: §1, Lemma (p. 3) — special case for probability weights
+      decl: SovietLean.Lyapunov1901.lyapunov_moment_ineq_finset_prob
+    - label: §1, Lemma (p. 2) — Lyapunov's moment inequality (general integral form)
+      decl: SovietLean.Lyapunov1901.lyapunov_moment_ineq
+    - label: §1, p. 3 — probability-measure form (E|X|^m)^l ≤ (E|X|^l)^m
+      decl: SovietLean.Lyapunov1901.moment_pow_le
+    - label: §3, Footnote 1 (p. 5) — existence of higher moments implies lower moments
+      decl: SovietLean.Lyapunov1901.integrable_rpow_of_le
+    - label: §6, p. 12 — aᵢ^{2+δ} ≤ dᵢ²
+      decl: SovietLean.Lyapunov1901.var_pow_le_moment_sq
+    - label: §2, p. 4 — dᵢ ≤ 2^{2+δ} dᵢ' (centered vs. uncentered moments)
+      decl: SovietLean.Lyapunov1901.centered_moment_le_uncentered
+    - label: §2, pp. 4–5 — uncentered Lyapunov condition implies centered condition
+      decl: SovietLean.Lyapunov1901.lyapunov_condition_of_uncentered
+    - label: §3, p. 5 — (∑ bᵢ)^δ ≤ (∑ aᵢ)^{δ−β} (∑ dᵢ)^β
+      decl: SovietLean.Lyapunov1901.lyapunov_sum_moment_ineq
+    - label: §3, p. 5 — monotonicity of the Lyapunov ratio in δ
+      decl: SovietLean.Lyapunov1901.lyapunov_ratio_mono
+    - label: §3, p. 5 — Lyapunov condition for δ implies condition for every 0 < β ≤ δ
+      decl: SovietLean.Lyapunov1901.lyapunov_condition_mono
+    - label: §9, p. 19 — lower bound Aₙ^{2+δ} ≤ Dₙ² n^δ
+      decl: SovietLean.Lyapunov1901.sum_var_pow_le
+    - label: Uniform asymptotic negligibility — max_{i < n} aᵢ / Aₙ → 0 under Lyapunov's condition
+      decl: SovietLean.Lyapunov1901.max_var_div_sum_tendsto_zero
+    - label: §6, Eq. (5) (p. 11) — cos z ≤ 1 − z²/2 + 2^{−δ} |z|^{2+δ}
+      decl: SovietLean.Lyapunov1901.cos_le_one_sub_sq_add_rpow
+    - label: §6, Eq. (6) (p. 11) — |sin z − z| ≤ (1/2) |z|^{2+δ}
+      decl: SovietLean.Lyapunov1901.abs_sin_sub_le_rpow
+    - label: §6, Eqs. (5)–(6) — complex bound |e^{iz} − (1 + iz − z²/2)| ≤ 2 |z|^{2+δ}
+      decl: SovietLean.Lyapunov1901.norm_cexp_I_mul_sub_le
+    - label: Characteristic-function convergence φ_{Sₙ}(t) → e^{−t²/4}
+      decl: SovietLean.Lyapunov1901.lyapunov_charFun_tendsto
+    - label: §2 — weak convergence of laws to gaussianReal 0 (1/2)
+      decl: SovietLean.Lyapunov1901.lyapunov_clt_tendsto_probabilityMeasure
+    - label: §2 — convergence in distribution (TendstoInDistribution)
+      decl: SovietLean.Lyapunov1901.lyapunov_clt_tendstoInDistribution
+    - label: §2, p. 3 — pointwise interval CLT P(z₁ < Sₙ < z₂) → (1/√π) ∫_{z₁}^{z₂} e^{−z²} dz
+      decl: SovietLean.Lyapunov1901.lyapunov_clt_interval
+    - label: §2, p. 3 — Main Theorem (uniform CLT over all z₁ < z₂)
+      decl: SovietLean.Lyapunov1901.lyapunov_clt_uniform
+    - label: §10, p. 21 — uniform CLT for i.i.d. variables with finite (2+δ)-th moment
+      decl: SovietLean.Lyapunov1901.lyapunov_clt_iid
+    - label: §11, p. 22 — Chebyshev–Markov bounded-moments theorem with n^β / Aₙ → 0
+      decl: SovietLean.Lyapunov1901.lyapunov_clt_chebyshev_markov
+    - label: §12, pp. 23–24 — Poisson trials CLT whenever ∑ pᵢ(1 − pᵢ) diverges
+      decl: SovietLean.Lyapunov1901.lyapunov_clt_poisson_trials
+contributors: [Michal Shavit]
+help_wanted: >
+  Formalize Lyapunov's explicit quantitative error bound |Δ| < Ω of order ε^{3δ} (for δ < 1)
+  and ε³ log(E/ε) (for δ = 1) from §§4–9 (which requires formalizing the Gaussian smoothing
+  inequality (3)–(4) from Lyapunov's 1900 Bulletin memoir and the Fourier integral estimates of
+  §§5–8), as well as the explicit example on pp. 19–20 showing that δ = 1/2 can yield a strictly
+  better convergence rate than δ = 1.
