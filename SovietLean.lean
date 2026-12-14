@@ -39,3 +39,4 @@ public import SovietLean.Physics.Kovalevskaya1885SaturnRings
 public import SovietLean.Analysis.Ostrogradsky1831Heat
 public import SovietLean.Mechanics.Lyapunov1897Instability
 public import SovietLean.Analysis.Steklov1901CoolingBar
+public import SovietLean.Analysis.Privalov1916Conjugate
