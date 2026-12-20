@@ -1,0 +1,83 @@
+id: 1967-galeev-sagdeev-neoclassical-transport
+subject: physics
+title_original: "Явления переноса в разреженной плазме в тороидальных магнитных ловушках"
+title_en: "Transport phenomena in a collisionless plasma in a toroidal magnetic system"
+authors: [A. A. Galeev, R. Z. Sagdeev]
+year: 1967
+language: ru
+source: "Zhurnal Eksperimental'noi i Teoreticheskoi Fiziki (ZhETF) 53 (1967), no. 1 (7), 348–359."
+summary: >
+  The foundational paper establishing neoclassical transport theory in axisymmetric toroidal
+  magnetic confinement systems: the trapped/passing dichotomy and unique bounce angle in a
+  toroidal 1/R magnetic field, the exact trapped-particle fraction f_t = √(2ε/(1+ε)), banana
+  orbit width from canonical toroidal angular momentum conservation, the Galeev–Sagdeev
+  banana-regime diffusion scaling D_B = q² (R/r)^(3/2) ν ρ_L², and the continuous three-regime
+  (Banana, Plateau, Pfirsch–Schlüter) neoclassical diffusivity curve.
+existing_translations:
+  - "A. A. Galeev and R. Z. Sagdeev, Soviet Physics JETP 26 (1968), no. 1, 233–240."
+copyright:
+  status: in-copyright
+  note: >
+    Published in 1967; A. A. Galeev died in 2022 and R. Z. Sagdeev (b. 1932) is living. Still in
+    copyright in Russia (life + 70 years) and in the US (restored under URAA, 95 years from
+    publication). No translation or scan is hosted here; the entry carries notes and Lean only.
+translation:
+  status: none
+  translators: []
+  reviewed_by: []
+lean:
+  module: SovietLean.Physics.GaleevSagdeev1967Neoclassical
+  results:
+    - label: Positivity of the 1/R toroidal magnetic field B(θ) = B₀ / (1 + ε cos θ)
+      decl: SovietLean.GaleevSagdeev1967.toroidalB_pos
+    - label: Toroidal field extrema at outboard (θ = 0) and inboard (θ = π) midplanes
+      decl: SovietLean.GaleevSagdeev1967.toroidalB_bounds
+    - label: Exact mirror ratio (1 + ε)/(1 - ε) and trapping threshold 2ε/(1 + ε) (exact and linearized models)
+      decl: SovietLean.GaleevSagdeev1967.toroidal_mirror_ratio
+    - label: Parallel velocity squared v_∥²(θ) from energy and magnetic moment conservation
+      decl: SovietLean.GaleevSagdeev1967.vParSq_from_invariants
+    - label: Passing particles (λ² > 2ε/(1 + ε)) circulate freely with v_∥²(θ) > 0 everywhere
+      decl: SovietLean.GaleevSagdeev1967.passing_particle_vParSq_pos
+    - label: Trapping equivalence (turning point exists iff λ² < 2ε/(1 + ε))
+      decl: SovietLean.GaleevSagdeev1967.trapped_iff_inboard_neg
+    - label: Unique bounce angle θ_b ∈ (0, π) and sign structure of v_∥²(θ) for trapped particles
+      decl: SovietLean.GaleevSagdeev1967.trapped_particle_bounce_angle
+    - label: Exact isotropic trapped-particle fraction f_t(ε) = √(2ε/(1 + ε)) via interval integral
+      decl: SovietLean.GaleevSagdeev1967.trappedFraction_eq
+    - label: Two-sided bounds √ε < f_t(ε) < √(2ε) and 0 < f_t(ε) < 1 on (0, 1)
+      decl: SovietLean.GaleevSagdeev1967.trappedFraction_bounds
+    - label: Strict monotonicity of the trapped-particle fraction on (0, 1)
+      decl: SovietLean.GaleevSagdeev1967.trappedFraction_strictMono
+    - label: Boundary limits f_t(ε) → 0 as ε → 0⁺ and f_t(ε) → 1 as ε → 1⁻
+      decl: SovietLean.GaleevSagdeev1967.trappedFraction_limits
+    - label: Small-aspect-ratio asymptotic f_t(ε) / √(2ε) → 1 as ε → 0⁺
+      decl: SovietLean.GaleevSagdeev1967.trappedFraction_small_eps_asymptotic
+    - label: Banana radial half-width ρ_θ |λ| and full width 2 ρ_θ |λ| from canonical momentum conservation
+      decl: SovietLean.GaleevSagdeev1967.banana_radial_excursion_from_canonical_momentum
+    - label: Exact maximum banana width Δr_{b,max} = 2√2 q ρ_L / √(ε(1 + ε))
+      decl: SovietLean.GaleevSagdeev1967.maxBananaWidth_eq
+    - label: Small-aspect-ratio scaling Δr_{b,max} / (2√2 q ρ_L ε^{-1/2}) → 1 as ε → 0⁺
+      decl: SovietLean.GaleevSagdeev1967.maxBananaWidth_small_eps_asymptotic
+    - label: Maximum banana width strictly exceeds the Larmor radius (ρ_L < 2 q ρ_L < Δr_{b,max})
+      decl: SovietLean.GaleevSagdeev1967.maxBananaWidth_gt_larmor
+    - label: Galeev–Sagdeev banana diffusion D_B = q² ε^{-3/2} ν ρ_L² from trapped random walk
+      decl: SovietLean.GaleevSagdeev1967.bananaDiff_from_random_walk
+    - label: Neoclassical enhancement D_B / D_cl = q² (R/r)^{3/2} and D_B / D_PS = (R/r)^{3/2} > 1
+      decl: SovietLean.GaleevSagdeev1967.bananaDiff_enhancement_ratios
+    - label: Exact trapping-cone banana diffusion D_B^{exact} = √2 (1 + ε)^{-1/2} q² ε^{-3/2} ν ρ_L²
+      decl: SovietLean.GaleevSagdeev1967.exactBananaDiff_eq
+    - label: Small-ε asymptotic matching D_B^{exact} / (√2 D_B) → 1 as ε → 0⁺
+      decl: SovietLean.GaleevSagdeev1967.exactBananaDiff_small_eps_asymptotic
+    - label: Dimensionless neoclassical collisionality ν_* = ν q R / (ε^{3/2} v_T)
+      decl: SovietLean.GaleevSagdeev1967.collisionality_eq
+    - label: Regime boundaries ν₁ (ν_* = 1), ν₂ (ν_* = ε^{-3/2}), and plateau width ratio ν₂/ν₁ = ε^{-3/2}
+      decl: SovietLean.GaleevSagdeev1967.regime_boundaries_characterization
+    - label: Exact diffusivity matching at banana–plateau (ν₁) and plateau–Pfirsch–Schlüter (ν₂) boundaries
+      decl: SovietLean.GaleevSagdeev1967.regime_boundary_matching
+    - label: Strict diffusivity ordering across the Banana, Plateau, and Pfirsch–Schlüter regimes
+      decl: SovietLean.GaleevSagdeev1967.regime_ordering
+    - label: Minimax representation D_neo(ν) = max(D_PS(ν), min(D_B(ν), D_P)) on [0, ∞)
+      decl: SovietLean.GaleevSagdeev1967.neoclassicalDiff_eq_max_min
+    - label: Global continuity, monotonicity, and collision-independent plateau of D_neo(ν) on [0, ∞)
+      decl: SovietLean.GaleevSagdeev1967.neoclassicalDiff_continuous_monotone_and_plateau
+contributors: [Michal Shavit]
