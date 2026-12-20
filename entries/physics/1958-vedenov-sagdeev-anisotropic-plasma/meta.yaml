@@ -1,0 +1,91 @@
+id: 1958-vedenov-sagdeev-anisotropic-plasma
+subject: physics
+title_original: "О некоторых свойствах плазмы с анизотропным распределением скоростей ионов в магнитном поле"
+title_en: "Some properties of a plasma with an anisotropic ion velocity distribution in a magnetic field"
+authors: [A. A. Vedenov, R. Z. Sagdeev]
+year: 1958
+language: ru
+source: "Fizika plazmy i problema upravlyaemykh termoyadernykh reaktsii (ed. M. A. Leontovich), Vol. 3, pp. 278–284 (Izd-vo AN SSSR, Moscow, 1958)."
+summary: >
+  Foundational kinetic stability analysis of a collisionless magnetized plasma with anisotropic
+  ion pressures (bi-Maxwellian temperatures T_par and T_perp). Establishes the exact kinetic
+  mirror instability threshold β_perp (T_perp / T_par - 1) > 1 alongside the firehose instability
+  threshold β_par - β_perp > 2, resolves the factor-of-6 discrepancy with double-adiabatic (CGL)
+  fluid theory through the bi-Maxwellian velocity moment ratio ⟨v_perp⁴⟩ / ⟨v_perp²⟩² = 2, and
+  defines the low-frequency (β_par, β_perp) stability wedge whose width vanishes as β → ∞.
+existing_translations:
+  - "A. A. Vedenov and R. Z. Sagdeev, 'Some properties of a plasma with an anisotropic ion velocity distribution in a magnetic field,' in Plasma Physics and the Problem of Controlled Thermonuclear Reactions, Vol. 3, ed. M. A. Leontovich, pp. 332–339 (Pergamon Press, 1959)."
+copyright:
+  status: in-copyright
+  note: >
+    A. A. Vedenov died in 2008 and R. Z. Sagdeev was born in 1932; published in 1958. Still in
+    copyright in Russia (life + 70 years) and in the US (restored under URAA, 95 years from
+    publication). No translation is hosted here; the entry carries notes and Lean only.
+translation:
+  status: none
+  translators: []
+  reviewed_by: []
+lean:
+  module: SovietLean.Physics.VedenovSagdeev1958Anisotropic
+  results:
+    - label: Beta ratio equals pressure ratio (β_perp / β_par = P_perp / P_par)
+      decl: SovietLean.VedenovSagdeev1958.beta_ratio_eq_pressure_ratio
+    - label: Anisotropy acceleration in terms of Alfvén speed and plasma beta
+      decl: SovietLean.VedenovSagdeev1958.pressure_diff_div_rho_eq_alfven_beta
+    - label: Alfvén / firehose dispersion relation in beta form
+      decl: SovietLean.VedenovSagdeev1958.firehoseOmegaSq_eq_beta
+    - label: Firehose instability criterion (pressure form, P_par - P_perp > B₀²/(4π))
+      decl: SovietLean.VedenovSagdeev1958.firehose_instability_iff_pressure
+    - label: Firehose instability criterion (beta form, β_par - β_perp > 2)
+      decl: SovietLean.VedenovSagdeev1958.firehose_instability_iff_beta
+    - label: Isotropic plasma is strictly firehose-stable (ω² = k_par² v_A² > 0)
+      decl: SovietLean.VedenovSagdeev1958.firehose_stable_isotropic
+    - label: Low-beta immunity to firehose instability (β_par ≤ 2)
+      decl: SovietLean.VedenovSagdeev1958.no_firehose_of_betaPar_le_two
+    - label: Exact firehose growth rate γ² = -ω²
+      decl: SovietLean.VedenovSagdeev1958.firehose_growthRate_sq
+    - label: Firehose growth rate in beta form
+      decl: SovietLean.VedenovSagdeev1958.firehose_growthRate_eq_beta
+    - label: Exponential kinetic-energy moment ratio ∫₀^∞ u² e⁻ᵘ du = 2 (∫₀^∞ u e⁻ᵘ du)²
+      decl: SovietLean.VedenovSagdeev1958.expMoment_ratio_two
+    - label: Bi-Maxwellian perpendicular velocity moment ratio ⟨v_perp⁴⟩ / ⟨v_perp²⟩² = 2
+      decl: SovietLean.VedenovSagdeev1958.biMaxwell_fourth_to_second_moment_ratio
+    - label: Kinetic mirror pressure response Λ = 1 + β_perp (1 - T_perp / T_par) from velocity integral
+      decl: SovietLean.VedenovSagdeev1958.kinetic_mirror_pressure_response
+    - label: Vedenov–Sagdeev kinetic mirror criterion (beta form, β_perp (β_perp / β_par - 1) > 1)
+      decl: SovietLean.VedenovSagdeev1958.mirror_instability_iff_beta
+    - label: Vedenov–Sagdeev kinetic mirror criterion (pressure form, P_perp²/P_par - P_perp > B₀²/(8π))
+      decl: SovietLean.VedenovSagdeev1958.mirror_instability_iff_pressure
+    - label: Vedenov–Sagdeev kinetic mirror criterion (bi-Maxwellian temperature form)
+      decl: SovietLean.VedenovSagdeev1958.mirror_instability_iff_temp
+    - label: Necessity of T_perp > T_par for mirror instability
+      decl: SovietLean.VedenovSagdeev1958.mirror_requires_perp_gt_par
+    - label: Monotonicity of mirror parameter Λ in temperature ratio T_perp / T_par
+      decl: SovietLean.VedenovSagdeev1958.mirrorLambda_strictAnti_in_ratio
+    - label: Monotonicity of mirror parameter Λ in perpendicular beta β_perp
+      decl: SovietLean.VedenovSagdeev1958.mirrorLambda_strictAnti_in_betaPerp
+    - label: Oblique mirror-mode propagation angle threshold
+      decl: SovietLean.VedenovSagdeev1958.mirror_oblique_instability_iff
+    - label: First-principles derivation of the CGL double-adiabatic mirror parameter (factor of 1/6)
+      decl: SovietLean.VedenovSagdeev1958.cgl_mirror_from_double_adiabatic
+    - label: CGL double-adiabatic mirror threshold (pressure form)
+      decl: SovietLean.VedenovSagdeev1958.cgl_mirror_instability_iff_pressure
+    - label: Exact kinetic vs. CGL discrepancy Λ_CGL - Λ_kin = (5/6) β_perp (β_perp / β_par) > 0
+      decl: SovietLean.VedenovSagdeev1958.cgl_minus_kinetic_mirrorLambda
+    - label: Exact characterization of the CGL-stable yet kinetically mirror-unstable parameter band
+      decl: SovietLean.VedenovSagdeev1958.cgl_stable_yet_kinetic_unstable_iff
+    - label: Unconditional CGL stability vs. kinetic mirror instability for 1 < T_perp / T_par ≤ 6
+      decl: SovietLean.VedenovSagdeev1958.cgl_stable_for_ratio_le_six_kinetic_unstable
+    - label: Disjointness of firehose and mirror regions across the isotropic diagonal β_perp = β_par
+      decl: SovietLean.VedenovSagdeev1958.firehose_mirror_disjoint
+    - label: Isotropic plasma (β_perp = β_par > 0) is low-frequency stable
+      decl: SovietLean.VedenovSagdeev1958.isotropic_low_freq_stable
+    - label: Exact low-frequency stability wedge 1 - 2/β_par ≤ T_perp/T_par ≤ 1 + 1/β_perp
+      decl: SovietLean.VedenovSagdeev1958.low_freq_stability_wedge_iff
+    - label: Sharp quadratic upper bound T_perp/T_par ≤ (1 + √(1 + 4/β_par)) / 2
+      decl: SovietLean.VedenovSagdeev1958.low_freq_stable_sharp_upper_bound
+    - label: Explicit β_par-only stability envelope |T_perp/T_par - 1| ≤ 2/β_par
+      decl: SovietLean.VedenovSagdeev1958.low_freq_stable_anisotropy_envelope
+    - label: High-β isotropization (T_perp/T_par → 1 as β_par → ∞)
+      decl: SovietLean.VedenovSagdeev1958.high_beta_isotropization
+contributors: [Michal Shavit]
