@@ -1,0 +1,76 @@
+id: 1973-sagdeev-shapiro-magnetic-landau-damping
+subject: physics
+title_original: "Влияние поперечного магнитного поля на затухание Ландау"
+title_en: "Influence of a transverse magnetic field on Landau damping"
+authors: [R. Z. Sagdeev, V. D. Shapiro]
+year: 1973
+language: ru
+source: "Pis'ma v ZhETF 17 (1973), no. 7, 389–394."
+summary: >
+  Foundational 1973 JETP Letters paper showing how even a weak transverse magnetic field
+  accelerates wave-trapped particles along the wavefront (the surfatron mechanism) and
+  inevitably detraps them in the non-relativistic regime, restoring Landau damping against
+  nonlinear saturation; together with the static strong-field trapping threshold Ω ≥ ω_B
+  and the relativistic surfatron criterion E₀ ≥ γ_φ B₀ for unlimited acceleration.
+existing_translations:
+  - "R. Z. Sagdeev and V. D. Shapiro, \"Influence of transverse magnetic field on Landau damping,\" JETP Letters 17 (1973), no. 7, 279–282."
+copyright:
+  status: in-copyright
+  note: >
+    Published in 1973 by R. Z. Sagdeev (b. 1932) and V. D. Shapiro (1936–2014): still in
+    copyright in Russia (life + 70 years) and in the United States. No translation is hosted
+    here; the entry carries mathematical notes and a Lean 4 formalization only.
+translation:
+  status: none
+  translators: []
+  reviewed_by: []
+lean:
+  module: SovietLean.Physics.SagdeevShapiro1973Surfatron
+  results:
+    - label: Exact conservation of canonical y-momentum (v_y + Ω x = const)
+      decl: SovietLean.SagdeevShapiro1973.canonical_y_momentum_conserved
+    - label: Exact reduced biased-pendulum ODE for the wave-frame phase ξ = k x - ω t
+      decl: SovietLean.SagdeevShapiro1973.wave_phase_ode
+    - label: Instantaneous kinetic energy balance (magnetic field does zero work)
+      decl: SovietLean.SagdeevShapiro1973.kinetic_energy_rate
+    - label: Wave-frame mechanical energy rate (dH_wf/dt = -m Ω v_φ v_y)
+      decl: SovietLean.SagdeevShapiro1973.wave_frame_energy_rate
+    - label: Exact wave-frame Jacobi invariant K(t) = H_wf(t) + m Ω v_φ y
+      decl: SovietLean.SagdeevShapiro1973.wave_frame_jacobi_invariant
+    - label: Transverse velocity growth identity in wave-frame phase coordinates
+      decl: SovietLean.SagdeevShapiro1973.trapped_transverse_velocity_growth
+    - label: E × B trapping ceiling velocity identities (c E₀ / B₀ = q E₀ / (m Ω) = ω_B² / (k Ω))
+      decl: SovietLean.SagdeevShapiro1973.exb_vel_identities
+    - label: Force-balance trapping criterion (∃ ξ, stationary phase ⇔ |v_y| ≤ c E₀ / B₀)
+      decl: SovietLean.SagdeevShapiro1973.force_balance_iff
+    - label: Bounded phase implies |v_y(t)| exceeds c E₀ / B₀ in finite time
+      decl: SovietLean.SagdeevShapiro1973.trapped_exceeds_exb_velocity
+    - label: Unconditional non-relativistic magnetic detrapping theorem (no permanent trapping)
+      decl: SovietLean.SagdeevShapiro1973.no_permanent_nonrelativistic_trapping
+    - label: Detrapping time, transverse kinetic energy gain (∝ B₀⁻²), and multi-bounce criterion
+      decl: SovietLean.SagdeevShapiro1973.detrap_time_and_energy_gain
+    - label: First and second derivatives of the static effective potential U_eff(ξ)
+      decl: SovietLean.SagdeevShapiro1973.effectivePotential_secondDeriv
+    - label: Strict convexity of the static effective potential for Ω > ω_B
+      decl: SovietLean.SagdeevShapiro1973.effectivePotential_strictConvex_of_gt
+    - label: Strong-field suppression of wave trapping for Ω ≥ ω_B (unique critical point ξ = 0)
+      decl: SovietLean.SagdeevShapiro1973.strong_field_unique_critical_point
+    - label: Weak-field trapping wells for 0 < Ω < ω_B (unique symmetric pair ±ξ_* ∈ (0, π))
+      decl: SovietLean.SagdeevShapiro1973.weak_field_trapping_wells_exist
+    - label: Exact relativistic dispersion identity along the phase-locked surfatron trajectory
+      decl: SovietLean.SagdeevShapiro1973.surfGamma_dispersion
+    - label: Exact relativistic surfatron force identity (dp_x/dt - q (v_y/c) B₀ = -γ_φ² q (v_y/c) B₀)
+      decl: SovietLean.SagdeevShapiro1973.surfPx_lorentz_residual
+    - label: Relativistic transverse velocity ceiling |v_y(t)| < c / γ_φ
+      decl: SovietLean.SagdeevShapiro1973.surfVy_strict_bound
+    - label: Universal relativistic surfatron force ceiling |F_req(t)| < γ_φ q B₀
+      decl: SovietLean.SagdeevShapiro1973.surfatron_required_force_bound
+    - label: Relativistic surfatron threshold (E₀ ≥ γ_φ B₀ ⇒ wave force suffices for all t)
+      decl: SovietLean.SagdeevShapiro1973.surfatron_unlimited_trapping_sufficient
+    - label: Asymptotic convergence of the equilibrium surfatron phase to arcsin(γ_φ B₀ / E₀)
+      decl: SovietLean.SagdeevShapiro1973.surfatron_asymptotic_phase
+    - label: Unbounded linear relativistic energy growth E(t) / t → γ_φ q v_φ B₀
+      decl: SovietLean.SagdeevShapiro1973.surfEnergy_asymptotic_rate
+    - label: Breakdown of relativistic phase-locking below threshold (E₀ < γ_φ B₀)
+      decl: SovietLean.SagdeevShapiro1973.surfatron_detrapping_below_threshold
+contributors: [Michal Shavit]
