@@ -1,0 +1,83 @@
+id: 1958-sagdeev-nonlinear-plasma-waves
+subject: physics
+title_original: "О нелинейных движениях разреженной плазмы в магнитном поле"
+title_en: "Non-linear motions of a rarefied plasma in a magnetic field"
+authors: [R. Z. Sagdeev]
+year: 1958
+language: ru
+source: "Fizika plazmy i problema upravlyaemykh termoyadernykh reaktsii, Vol. 4, pp. 384–390 (Izd-vo AN SSSR, Moscow, 1958)."
+summary: >
+  Sagdeev's foundational 1958 paper on finite-amplitude stationary magnetosonic waves
+  propagating perpendicular to a magnetic field in a cold collisionless quasineutral plasma:
+  introducing the mechanical pseudopotential (Sagdeev potential) first integral, establishing
+  the exact solitary wave peak H_max = (2 M_A - 1) H_0, the exact closed-form soliton profile
+  in Lagrangian and Eulerian coordinates, the critical Alfvén–Mach number M_A = 2 for ion
+  stagnation and wave breaking (H_max = 3 H_0), and the small-amplitude KdV sech² limit.
+existing_translations:
+  - "R. Z. Sagdeev, \"Non-linear motions of a rarefied plasma in a magnetic field,\" in Plasma Physics and the Problem of Controlled Thermonuclear Reactions, Vol. 4, ed. M. A. Leontovich, pp. 454–460 (Pergamon Press, 1960)."
+copyright:
+  status: in-copyright
+  note: >
+    Author (born 1932) and 1958 publication remain in copyright in Russia (life + 70 years)
+    and in the US (restored under URAA, 95 years from publication). No translation is hosted
+    here; the entry carries notes and Lean only.
+translation:
+  status: none
+  translators: []
+  reviewed_by: []
+lean:
+  module: SovietLean.Physics.Sagdeev1958NonlinearWaves
+  results:
+    - label: Momentum conservation reduces w = 1 - (h² - 1) / (2 M_A²)
+      decl: SovietLean.Sagdeev1958.momentum_conservation_iff
+    - label: Continuity identity ν(h) w(h) = 1
+      decl: SovietLean.Sagdeev1958.continuity_eq
+    - label: Ion energy conservation gives normalized electrostatic potential φ̃ = 1 - w²
+      decl: SovietLean.Sagdeev1958.electrostaticPotential_from_ion_energy
+    - label: Positivity w(h) > 0 ⇔ h² < 1 + 2 M_A² (h < h_break)
+      decl: SovietLean.Sagdeev1958.fluidVelocity_pos_iff
+    - label: Stagnation w = 0 and φ̃ = 1 at the breaking field h_break = √(1 + 2 M_A²)
+      decl: SovietLean.Sagdeev1958.fluidVelocity_at_breakingField
+    - label: Factored Sagdeev potential Φ_{M_A}(h) = ((h - 1)²/2)((h + 1)²/(4 M_A²) - 1)
+      decl: SovietLean.Sagdeev1958.sagdeevPotential_factored
+    - label: Exact derivative Φ'_{M_A}(h) = 1 - h w(h)
+      decl: SovietLean.Sagdeev1958.hasDerivAt_sagdeevPotential
+    - label: Equilibrium instability Φ''_{M_A}(1) = -(M_A² - 1)/M_A² < 0 ⇔ M_A > 1
+      decl: SovietLean.Sagdeev1958.sagdeevPotential_second_deriv_at_one_neg_iff
+    - label: Exact Sagdeev energy first integral (1/2)(w(h) h')² + Φ_{M_A}(h) = 0
+      decl: SovietLean.Sagdeev1958.sagdeev_first_integral
+    - label: Potential well negativity Φ_{M_A}(h) < 0 ⇔ 1 < h < 2 M_A - 1
+      decl: SovietLean.Sagdeev1958.sagdeevPotential_neg_iff_of_gt_one
+    - label: Sub-Alfvénic non-existence of compressive solitary waves (M_A ≤ 1 ⇒ h ≤ 1)
+      decl: SovietLean.Sagdeev1958.no_compressive_soliton_of_subAlfvenic
+    - label: Exact soliton amplitude bound h ≤ 2 M_A - 1
+      decl: SovietLean.Sagdeev1958.soliton_amplitude_bound
+    - label: Exact crest velocity w(h_max) = (2 - M_A)/M_A and potential φ̃(h_max) = 4(M_A - 1)/M_A²
+      decl: SovietLean.Sagdeev1958.crest_values_at_maxField
+    - label: Critical Alfvén–Mach number criterion w(2 M_A - 1) > 0 ⇔ M_A < 2
+      decl: SovietLean.Sagdeev1958.fluidVelocity_at_maxField_pos_iff
+    - label: Exact critical state at M_A = 2 (h_max = h_break = 3, w = 0, φ̃ = 1)
+      decl: SovietLean.Sagdeev1958.critical_mach_two_breaking
+    - label: Supercritical wave breaking (M_A ≥ 2) and strict pre-turning breaking (M_A > 2)
+      decl: SovietLean.Sagdeev1958.supercritical_wave_breaking
+    - label: Strictly supercritical breaking h_break < 2 M_A - 1 and Φ_{M_A}(h_break) < 0 for M_A > 2
+      decl: SovietLean.Sagdeev1958.strictly_supercritical_wave_breaking
+    - label: Exact arbitrary-amplitude Lagrangian soliton satisfies energy first integral
+      decl: SovietLean.Sagdeev1958.exactSolitonField_energy_eq
+    - label: Exact arbitrary-amplitude Lagrangian soliton satisfies d²h/dτ² = h w(h) - 1
+      decl: SovietLean.Sagdeev1958.exactSolitonField_second_ode
+    - label: Exact coordinate map ξ(τ) satisfies dξ/dτ = w(h(τ))
+      decl: SovietLean.Sagdeev1958.exactSolitonCoord_hasDerivAt
+    - label: Crest Jacobian ξ'(0) = (2 - M_A)/M_A vanishes at M_A = 2 and reverses for M_A > 2
+      decl: SovietLean.Sagdeev1958.exactSolitonCoord_deriv_at_zero
+    - label: Global existence of the smooth Eulerian Sagdeev soliton for every 1 < M_A < 2
+      decl: SovietLean.Sagdeev1958.exists_eulerian_soliton
+    - label: Exact quartic expansion Φ_{M_A}(1 + δ) = Φ_KdV(δ) + δ⁴/(8 M_A²)
+      decl: SovietLean.Sagdeev1958.sagdeevPotential_shift_one
+    - label: Explicit small-amplitude KdV sech² soliton satisfies energy equation
+      decl: SovietLean.Sagdeev1958.kdvSoliton_energy_eq
+    - label: Explicit small-amplitude KdV sech² soliton satisfies second-order ODE
+      decl: SovietLean.Sagdeev1958.kdvSoliton_second_ode
+    - label: Small-amplitude peak ratio and width–amplitude scaling
+      decl: SovietLean.Sagdeev1958.small_amplitude_width_scaling
+contributors: [Michal Shavit]
