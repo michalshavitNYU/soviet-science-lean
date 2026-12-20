@@ -1,0 +1,89 @@
+id: 1961-vedenov-velikhov-sagdeev-quasilinear
+subject: turbulence
+title_original: "Нелинейные колебания разреженной плазмы; Устойчивость плазмы; Квазилинейная теория колебаний плазмы"
+title_en: "Quasilinear theory of plasma oscillations"
+authors: [A. A. Vedenov, E. P. Velikhov, R. Z. Sagdeev]
+year: 1961
+language: ru
+source: "Nuclear Fusion 1 (1961), no. 2, 82–100; Uspekhi Fizicheskikh Nauk 73 (1961), no. 4, 701–766; Nuclear Fusion 1962 Suppl., Pt. 2, 465–475."
+summary: >
+  The foundational 1961–1962 papers establishing the quasilinear theory of weakly turbulent
+  collisionless plasmas: the coupled velocity-space diffusion and Landau wave-kinetic
+  equations for 1D electrostatic Langmuir oscillations, the exact pointwise quasilinear
+  invariant, simultaneous conservation of particle number, total momentum, and total energy,
+  L² enstrophy decay and Boltzmann H-theorem monotonicity, exact velocity-space plateau
+  relaxation, and the 2/3–1/3 energy partition of cold-beam relaxation.
+existing_translations:
+  - "A. A. Vedenov, E. P. Velikhov, R. Z. Sagdeev, Nonlinear oscillations of rarified plasma, Nuclear Fusion 1 (1961), no. 2, 82–100 (doi:10.1088/0029-5515/1/2/003)."
+  - "A. A. Vedenov, E. P. Velikhov, R. Z. Sagdeev, Stability of plasma, Sov. Phys. Uspekhi 4 (1961), no. 2, 332–369."
+  - "A. A. Vedenov, E. P. Velikhov, R. Z. Sagdeev, Quasi-linear theory of plasma oscillations, Nuclear Fusion 1962 Suppl., Pt. 2, 465–475 (IAEA Salzburg Conference, 1961)."
+copyright:
+  status: in-copyright
+  note: >
+    Published 1961–1962; A. A. Vedenov died in 2008, E. P. Velikhov died in 2024, and
+    R. Z. Sagdeev (b. 1932) is living. Still in copyright in Russia (life + 70 years) and
+    in the US. No translation is hosted here; the entry carries notes and Lean only.
+translation:
+  status: none
+  translators: []
+  reviewed_by: []
+lean:
+  module: SovietLean.Turbulence.VedenovVelikhovSagdeev1961Quasilinear
+  results:
+    - label: CGS Langmuir-wave quasilinear coupling constants (D, 2γ, and m v D f' = 2 γ W)
+      decl: SovietLean.VedenovVelikhovSagdeev1961.cgs_coupling_identities
+    - label: Pointwise energy-flux coupling identity m v J = 2 γ W
+      decl: SovietLean.VedenovVelikhovSagdeev1961.quasilinear_flux_energy_identity
+    - label: Particle flux equals wave-momentum production rate J = ∂_t W / (m v)
+      decl: SovietLean.VedenovVelikhovSagdeev1961.quasilinear_flux_eq_wave_rate
+    - label: Pointwise quasilinear invariant ∂_t (f - ∂_v (W / (m v))) = 0
+      decl: SovietLean.VedenovVelikhovSagdeev1961.quasilinear_pointwise_invariant
+    - label: Time constancy of the pointwise quasilinear invariant
+      decl: SovietLean.VedenovVelikhovSagdeev1961.quasilinear_invariant_const_in_time
+    - label: Exact conservation of resonant particle number ∫ f dv
+      decl: SovietLean.VedenovVelikhovSagdeev1961.particle_number_conservation
+    - label: Exact conservation of total momentum ∫ m v f dv + ∫ (W / v) dv
+      decl: SovietLean.VedenovVelikhovSagdeev1961.total_momentum_conservation
+    - label: Exact conservation of total energy ∫ (1/2) m v² f dv + ∫ W dv
+      decl: SovietLean.VedenovVelikhovSagdeev1961.total_energy_conservation
+    - label: Quasilinear L² enstrophy dissipation identity d/dt ∫ (1/2) f² dv = -∫ D (∂_v f)² dv
+      decl: SovietLean.VedenovVelikhovSagdeev1961.enstrophy_dissipation_identity
+    - label: L² enstrophy Lyapunov monotonicity (dQ/dt ≤ 0 for W ≥ 0)
+      decl: SovietLean.VedenovVelikhovSagdeev1961.enstrophy_nonincreasing
+    - label: Enstrophy stationarity iff plateau on the wave-excited region (W (∂_v f)² = 0)
+      decl: SovietLean.VedenovVelikhovSagdeev1961.enstrophy_stationary_iff_plateau
+    - label: Boltzmann H-theorem entropy production identity dS/dt = ∫ (D / f) (∂_v f)² dv
+      decl: SovietLean.VedenovVelikhovSagdeev1961.boltzmann_entropy_production_identity
+    - label: Boltzmann entropy monotonicity (dS/dt ≥ 0 for f > 0, W ≥ 0)
+      decl: SovietLean.VedenovVelikhovSagdeev1961.boltzmann_entropy_nondecreasing
+    - label: Every velocity-space plateau is an exact stationary state (∂_t f = 0, ∂_t W = 0)
+      decl: SovietLean.VedenovVelikhovSagdeev1961.plateau_is_stationary
+    - label: Plateau construction conserves particle number ∫ f_∞ dv = ∫ f₀ dv
+      decl: SovietLean.VedenovVelikhovSagdeev1961.plateau_particle_number_conservation
+    - label: Boundary vanishing of the plateau wave spectrum W_∞(v₁) = W_∞(v₂) = 0
+      decl: SovietLean.VedenovVelikhovSagdeev1961.plateau_wave_energy_boundary
+    - label: Plateau state satisfies the exact invariant f_∞ - d/dv (W_∞ / (m v)) = f₀
+      decl: SovietLean.VedenovVelikhovSagdeev1961.plateau_invariant_identity
+    - label: Exact total momentum conservation of the plateau state
+      decl: SovietLean.VedenovVelikhovSagdeev1961.plateau_momentum_conservation
+    - label: Exact total momentum conservation of the plateau state in W_∞ / v form (v₁ > 0)
+      decl: SovietLean.VedenovVelikhovSagdeev1961.plateau_momentum_conservation_pos
+    - label: Exact total energy conservation of the plateau state
+      decl: SovietLean.VedenovVelikhovSagdeev1961.plateau_energy_conservation
+    - label: Positivity of generated wave energy W_∞(v) > 0 for strictly increasing bump-on-tail f₀
+      decl: SovietLean.VedenovVelikhovSagdeev1961.plateau_wave_energy_pos_of_strictMono
+    - label: Power-law beam particle number and plateau height f_∞ = n_b / v_b
+      decl: SovietLean.VedenovVelikhovSagdeev1961.powerBeam_plateau_height
+    - label: Exact plateau wave spectrum W_∞(v) = m n_b (v² / v_b) (1 - (v / v_b)^n)
+      decl: SovietLean.VedenovVelikhovSagdeev1961.powerBeam_plateau_wave_energy
+    - label: Cold-beam quadratic spectrum limit W_∞(v) → m n_b v² / v_b (ε_k ∝ k⁻⁴)
+      decl: SovietLean.VedenovVelikhovSagdeev1961.powerBeam_wave_spectrum_limit
+    - label: Exact finite-n wave and particle energy fractions 2n/(3(n+1)) and (n+3)/(3(n+1))
+      decl: SovietLean.VedenovVelikhovSagdeev1961.powerBeam_energy_fractions
+    - label: Linear ramp distribution (n = 1) yields exact 1/3 wave and 2/3 particle energy
+      decl: SovietLean.VedenovVelikhovSagdeev1961.linearRamp_energy_partition
+    - label: Cold-beam limit (n → ∞) yields exact 2/3 wave and 1/3 particle energy partition
+      decl: SovietLean.VedenovVelikhovSagdeev1961.coldBeam_two_thirds_energy_limit
+    - label: Shape-independent narrow-beam energy partition bounds converging to 2/3 wave energy
+      decl: SovietLean.VedenovVelikhovSagdeev1961.narrowBeam_energy_partition_bounds
+contributors: [Michal Shavit]
