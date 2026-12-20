@@ -1,0 +1,71 @@
+id: 1964-sagdeev-collisionless-shocks
+subject: physics
+title_original: "Коллективные процессы и ударные волны в разреженной плазме"
+title_en: "Cooperative phenomena and shock waves in collisionless plasmas"
+authors: [R. Z. Sagdeev]
+year: 1964
+language: ru
+source: "Voprosy teorii plazmy, vol. 4, ed. M. A. Leontovich (Atomizdat, Moscow, 1964), pp. 20–80."
+summary: >
+  Sagdeev's foundational monograph-length review on nonlinear waves and collisionless shock
+  waves in rarefied plasmas, introducing the Sagdeev pseudopotential method for steady
+  ion-acoustic solitons, establishing the exact Mach-number existence window 1 < M < M_*
+  with critical ion-reflection threshold M_* ≈ 1.5852 solving e^(M_*²/2) = 1 + M_*²,
+  deriving the small-amplitude KdV sech² reduction, and explaining oscillatory collisionless
+  shock structure through weak dissipation in the pseudopotential well.
+existing_translations:
+  - "R. Z. Sagdeev, \"Cooperative phenomena and shock waves in collisionless plasmas,\" in Reviews of Plasma Physics, Vol. 4, ed. M. A. Leontovich, pp. 23–91 (Consultants Bureau, New York, 1966)."
+copyright:
+  status: in-copyright
+  note: >
+    Author born in 1932 and published in 1964: still in copyright in Russia (life + 70 years)
+    and in the US (restored under URAA, 95 years from publication). No translation is hosted
+    here; the entry carries notes and Lean only.
+translation:
+  status: none
+  translators: []
+  reviewed_by: []
+lean:
+  module: SovietLean.Physics.Sagdeev1964Shocks
+  results:
+    - label: Cold-ion continuity, energy conservation, and density n_i(φ) = (1 - 2φ/M²)^(-1/2)
+      decl: SovietLean.Sagdeev1964.ion_continuity_and_energy
+    - label: First derivative of the Sagdeev pseudopotential V_M'(φ) = n_i(φ) - n_e(φ)
+      decl: SovietLean.Sagdeev1964.hasDerivAt_sagdeevPotential
+    - label: Exact Sagdeev energy first integral ½(φ')² + V_M(φ) = 0 from Poisson's equation
+      decl: SovietLean.Sagdeev1964.sagdeev_energy_first_integral
+    - label: Second derivative V_M''(0) = -(M² - 1)/M² and local supersonic necessity (M > 1)
+      decl: SovietLean.Sagdeev1964.supersonic_necessity_local
+    - label: Subsonic and sonic exclusion (0 < M ≤ 1 ⇒ V_M(φ) > 0 on (0, M²/2])
+      decl: SovietLean.Sagdeev1964.no_subsonic_compressive_soliton
+    - label: Rarefactive exclusion (M ≥ 1 ⇒ V_M(φ) < 0 for all φ < 0)
+      decl: SovietLean.Sagdeev1964.no_rarefactive_soliton
+    - label: Supersonic potential-well geometry (unique minimum φ₀ with n_i(φ₀) = n_e(φ₀) > 1)
+      decl: SovietLean.Sagdeev1964.supersonic_well_structure
+    - label: Existence and uniqueness of the critical Mach number M_* > 1 solving e^(M_*²/2) = 1 + M_*²
+      decl: SovietLean.Sagdeev1964.existsUnique_criticalMach
+    - label: Certified numerical bounds 1.585 < M_* < 1.586
+      decl: SovietLean.Sagdeev1964.criticalMach_bounds
+    - label: Exact Sagdeev ion-acoustic soliton existence window (1 < M < M_*)
+      decl: SovietLean.Sagdeev1964.ion_acoustic_soliton_window_iff
+    - label: Unique smooth soliton turning point φ_max ∈ (0, M²/2) with positive crest velocity
+      decl: SovietLean.Sagdeev1964.soliton_turning_point_unique
+    - label: Supercritical wave breaking (M > M_* ⇒ V_M(φ) < 0 on (0, M²/2])
+      decl: SovietLean.Sagdeev1964.supercritical_no_soliton
+    - label: Exact ion-reflection threshold at M = M_* (V_{M_*}(M_*²/2) = 0, v_i = 0)
+      decl: SovietLean.Sagdeev1964.critical_mach_reflection_threshold
+    - label: Third derivative V_M'''(0) = (3 - M⁴)/M⁴ (recovering cubic coefficient 1/3 at M = 1)
+      decl: SovietLean.Sagdeev1964.sagdeevPotential_thirdDeriv_zero
+    - label: Small-amplitude KdV sech² soliton satisfies the cubic energy first integral
+      decl: SovietLean.Sagdeev1964.kdvSoliton_energy_integral
+    - label: Small-amplitude KdV sech² soliton satisfies φ'' = 2δ φ - φ²
+      decl: SovietLean.Sagdeev1964.kdvSoliton_ode
+    - label: Peak amplitude φ_max = 3δ = 3(M - 1) and positivity bounds of the KdV soliton
+      decl: SovietLean.Sagdeev1964.kdvSoliton_peak_and_bounds
+    - label: Dissipative energy decay rate E'(ξ) = -ν (φ'(ξ))² along φ'' + ν φ' = -V_M'(φ)
+      decl: SovietLean.Sagdeev1964.dissipative_energy_hasDerivAt
+    - label: Monotonic energy dissipation along damped ion-acoustic profiles
+      decl: SovietLean.Sagdeev1964.dissipative_energy_antitone
+    - label: Collisionless shock trapping inside the compressive potential well (0, φ_max)
+      decl: SovietLean.Sagdeev1964.dissipative_shock_trapping
+contributors: [Michal Shavit]

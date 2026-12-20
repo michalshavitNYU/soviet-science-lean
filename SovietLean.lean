@@ -49,3 +49,4 @@ public import SovietLean.Physics.Sagdeev1958NonlinearWaves
 public import SovietLean.Physics.SagdeevShafranov1960Anisotropic
 public import SovietLean.Turbulence.VedenovVelikhovSagdeev1961Quasilinear
 public import SovietLean.Turbulence.OraevskiiSagdeev1962Decay
+public import SovietLean.Physics.Sagdeev1964Shocks
