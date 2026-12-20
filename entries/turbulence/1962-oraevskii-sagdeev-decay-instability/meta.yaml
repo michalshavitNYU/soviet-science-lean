@@ -1,0 +1,101 @@
+id: 1962-oraevskii-sagdeev-decay-instability
+subject: turbulence
+title_original: "Об устойчивости установившихся продольных колебаний плазмы"
+title_en: "Stability of steady-state longitudinal plasma oscillations (three-wave decay instability)"
+authors: [V. N. Oraevskii, R. Z. Sagdeev]
+year: 1962
+language: ru
+source: "Zhurnal Tekhnicheskoi Fiziki 32 (1962), no. 11, 1291–1296."
+summary: >
+  Foundational theory of the three-wave parametric decay instability in dispersive plasmas:
+  the resonance-matching criterion separating decay and non-decay dispersion spectra (proving
+  stability of dispersive ion-acoustic waves against self-decay in 1D and 3D, and deriving
+  the exact threshold and resonant daughter wavenumbers for Langmuir decay into a Langmuir
+  and an ion-acoustic wave); the linearized coupled-mode growth rate γ = √(|V a₀|² - (Δ/2)²)
+  versus unconditional stability of up-conversion; and the full nonlinear resonant three-wave
+  system with Manley–Rowe invariants, energy and Hamiltonian conservation, and the exact
+  sech/tanh pump-depletion soliton.
+existing_translations:
+  - "V. N. Oraevskii and R. Z. Sagdeev, 'Stability of steady-state longitudinal plasma oscillations,' Soviet Physics – Technical Physics 7 (1963), no. 11, 955–958."
+copyright:
+  status: in-copyright
+  note: >
+    Published in 1962 (V. N. Oraevskii died in 2006; R. Z. Sagdeev, born 1932, is living):
+    still in copyright in Russia (life + 70 years) and in the US (95 years from publication
+    under URAA). No translation is hosted here; the entry carries notes and Lean only.
+translation:
+  status: none
+  translators: []
+  reviewed_by: []
+lean:
+  module: SovietLean.Turbulence.OraevskiiSagdeev1962Decay
+  results:
+    - label: Non-decay criterion — strictly decreasing phase velocity ⇒ strict subadditivity
+      decl: SovietLean.OraevskiiSagdeev1962.strict_subadditive_of_strictAnti_phaseVelocity
+    - label: Non-decay criterion — collinear single-branch decay impossible for decreasing ω(k)/k
+      decl: SovietLean.OraevskiiSagdeev1962.nondecay_collinear_of_strictAnti_phaseVelocity
+    - label: Non-decay criterion — strictly concave dispersion (ω(0) ≥ 0) ⇒ collinear non-decay
+      decl: SovietLean.OraevskiiSagdeev1962.nondecay_collinear_of_strictConcave
+    - label: Non-decay criterion — multi-dimensional isotropic non-decay (even non-collinear)
+      decl: SovietLean.OraevskiiSagdeev1962.nondecay_isotropic_of_monotone_strictAnti_phaseVelocity
+    - label: Ion-acoustic waves — phase velocity ω_s(k)/k strictly decreasing on (0, ∞)
+      decl: SovietLean.OraevskiiSagdeev1962.ionAcousticDisp_phaseVelocity_strictAnti
+    - label: Ion-acoustic waves — strict subadditivity ω_s(k₁ + k₂) < ω_s(k₁) + ω_s(k₂)
+      decl: SovietLean.OraevskiiSagdeev1962.ionAcoustic_strictly_subadditive
+    - label: Ion-acoustic stability — 1D collinear self-decay strictly impossible
+      decl: SovietLean.OraevskiiSagdeev1962.ionAcoustic_nondecay_1D
+    - label: Ion-acoustic stability — 3D / general isotropic self-decay strictly impossible
+      decl: SovietLean.OraevskiiSagdeev1962.ionAcoustic_nondecay_isotropic
+    - label: Bohm–Gross Langmuir decay — group velocity threshold v_g(k) > c_s ⇔ k > k_*
+      decl: SovietLean.OraevskiiSagdeev1962.langmuirBG_groupVelocity_gt_iff
+    - label: Bohm–Gross Langmuir decay — exact resonant wavenumbers k₂ = 2(k₀ - k_*), k₁ = 2k_* - k₀
+      decl: SovietLean.OraevskiiSagdeev1962.langmuirBG_decay_solution
+    - label: Bohm–Gross Langmuir decay — uniqueness and exact characterization
+      decl: SovietLean.OraevskiiSagdeev1962.langmuirBG_decay_unique_iff
+    - label: Bohm–Gross Langmuir decay — existence iff k₀ > k_* = c_s ω_pe / (3 v_Te²)
+      decl: SovietLean.OraevskiiSagdeev1962.langmuirBG_decay_exists_iff
+    - label: Bohm–Gross Langmuir decay — co-propagating (k_* < k₀ < 2k_*) vs. backscattered (k₀ > 2k_*)
+      decl: SovietLean.OraevskiiSagdeev1962.langmuirBG_decay_direction
+    - label: Exact square-root Langmuir dispersion — group velocity threshold iff c_s² < 3v_Te² ∧ k₀ > k_*^ex
+      decl: SovietLean.OraevskiiSagdeev1962.langmuirExact_groupVel_gt_iff
+    - label: Exact square-root Langmuir dispersion — resonant decay existence via IVT (linear ion-acoustic)
+      decl: SovietLean.OraevskiiSagdeev1962.langmuirExact_decay_exists_ivt
+    - label: Exact square-root Langmuir dispersion — complete existence iff criterion (IVT + MVT)
+      decl: SovietLean.OraevskiiSagdeev1962.langmuirExact_decay_exists_iff
+    - label: Exact square-root Langmuir + dispersive ion-acoustic — resonant decay existence via IVT
+      decl: SovietLean.OraevskiiSagdeev1962.langmuirExact_dispersiveIonAcoustic_decay_exists_ivt
+    - label: Linearized decay — rotating-frame autonomous coupled-mode ODEs
+      decl: SovietLean.OraevskiiSagdeev1962.decay_rotating_frame_ode
+    - label: Linearized decay — exact characteristic equation λ² = |V a₀|² - (Δ/2)²
+      decl: SovietLean.OraevskiiSagdeev1962.decay_characteristic_eq
+    - label: Linearized decay — instability criterion (positive growth rate iff |Δ| < 2|V a₀|)
+      decl: SovietLean.OraevskiiSagdeev1962.decay_instability_criterion
+    - label: Linearized decay — growth rate bounded by |V a₀|, maximized at exact resonance Δ = 0
+      decl: SovietLean.OraevskiiSagdeev1962.decayGrowthRate_le_and_resonance
+    - label: Linearized decay — explicit growing eigenmode solves exact coupled ODEs
+      decl: SovietLean.OraevskiiSagdeev1962.decayEigenmode_solves_ode
+    - label: Linearized decay — exponential amplitude growth |a_j(t)| ∝ e^{γt} → +∞
+      decl: SovietLean.OraevskiiSagdeev1962.decayEigenmode_exponential_growth
+    - label: Linearized decay — conserved rotating-frame quadratic form Q(t)
+      decl: SovietLean.OraevskiiSagdeev1962.decay_linear_quadForm_conserved
+    - label: Linearized decay — marginal stability and global uniform bound when |Δ| > 2|V a₀|
+      decl: SovietLean.OraevskiiSagdeev1962.decay_linear_bounded_off_resonance
+    - label: Up-conversion coupling — exact conservation of |a₁|² + |a₂|² (unconditional Lyapunov stability)
+      decl: SovietLean.OraevskiiSagdeev1962.upconversion_action_conserved
+    - label: Up-conversion coupling — characteristic equation λ² = -(|V a₀|² + (Δ/2)²)
+      decl: SovietLean.OraevskiiSagdeev1962.upconversion_characteristic_eq
+    - label: Up-conversion coupling — purely imaginary spectrum (Re λ = 0)
+      decl: SovietLean.OraevskiiSagdeev1962.upconversion_eigenvalue_purely_imaginary
+    - label: Nonlinear 3-wave system — exact Manley–Rowe conservation laws (N₀+N₁, N₀+N₂, N₁-N₂)
+      decl: SovietLean.OraevskiiSagdeev1962.manley_rowe_conservation
+    - label: Nonlinear 3-wave system — exact wave-energy conservation under ω₀ = ω₁ + ω₂
+      decl: SovietLean.OraevskiiSagdeev1962.threeWave_energy_conserved
+    - label: Nonlinear 3-wave system — exact Hamiltonian conservation H = 2 Re(V ā₀ a₁ a₂)
+      decl: SovietLean.OraevskiiSagdeev1962.threeWave_hamiltonian_conserved
+    - label: Nonlinear 3-wave system — exact sech/tanh pump-depletion soliton solves full ODEs
+      decl: SovietLean.OraevskiiSagdeev1962.threeWaveSoliton_solves_ode
+    - label: Nonlinear 3-wave system — complete pump depletion at t = 0 and saturation N₁(t) ≤ A²
+      decl: SovietLean.OraevskiiSagdeev1962.threeWaveSoliton_depletion_and_saturation
+    - label: Nonlinear 3-wave system — asymptotic transfer N₀(±∞) = A², N₁(±∞) = 0
+      decl: SovietLean.OraevskiiSagdeev1962.threeWaveSoliton_asymptotics
+contributors: [Michal Shavit]
