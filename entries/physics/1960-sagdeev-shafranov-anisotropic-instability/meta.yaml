@@ -1,0 +1,87 @@
+id: 1960-sagdeev-shafranov-anisotropic-instability
+subject: physics
+title_original: "О неустойчивости плазмы с анизотропным распределением скоростей в магнитном поле"
+title_en: "On the instability of a plasma with an anisotropic distribution of velocities in a magnetic field"
+authors: [R. Z. Sagdeev, V. D. Shafranov]
+year: 1960
+language: ru
+source: "Zhurnal Eksperimental'noi i Teoreticheskoi Fiziki (ZhETF) 39 (1960), no. 1 (7), 181–184."
+summary: >
+  Discovery of the kinetic cyclotron-resonance microinstability for parallel-propagating
+  circularly polarized electromagnetic waves in a magnetized bi-Maxwellian plasma: even an
+  arbitrarily weak temperature anisotropy T_⊥ > T_∥ destabilizes an open frequency band
+  0 < ω < Ω(1 - T_∥/T_⊥) via resonant tail particles, whereas T_⊥ ≤ T_∥ yields universal
+  cyclotron damping.
+existing_translations:
+  - "R. Z. Sagdeev and V. D. Shafranov, Soviet Physics JETP 12 (1961), no. 1, 130–132."
+copyright:
+  status: in-copyright
+  note: >
+    V. D. Shafranov died in 2014 and R. Z. Sagdeev was born in 1932; published in 1960,
+    the paper remains in copyright in Russia (life + 70 years) and in the US (restored
+    under URAA, 95 years from publication). No translation is hosted here; the entry
+    carries notes and Lean only.
+translation:
+  status: none
+  translators: []
+  reviewed_by: []
+lean:
+  module: SovietLean.Physics.SagdeevShafranov1960Anisotropic
+  results:
+    - label: Cyclotron resonance identity (ω - k v_res = Ω)
+      decl: SovietLean.SagdeevShafranov1960.resonantVelocity_spec
+    - label: Counter-propagating resonant particles (v_res < 0 for 0 < ω < Ω, k > 0)
+      decl: SovietLean.SagdeevShafranov1960.resonantVelocity_neg
+    - label: Resonant velocity vanishes at cyclotron cutoff (|v_res| → 0 as ω → Ω⁻)
+      decl: SovietLean.SagdeevShafranov1960.resonantVelocity_abs_tendsto_zero
+    - label: Unique positive parallel cold-plasma wavenumber k(ω) on (0, Ω)
+      decl: SovietLean.SagdeevShafranov1960.coldDispersion_existsUnique_pos
+    - label: Exact dispersion derivative ∂_ω D = -(2ω + ω_p² Ω / (Ω - ω)²) and positive wave energy
+      decl: SovietLean.SagdeevShafranov1960.coldDispersion_hasDerivAt
+    - label: Positive wave energy factor W(ω) = -∂_ω D > 0 on (0, Ω)
+      decl: SovietLean.SagdeevShafranov1960.waveEnergyFactor_pos
+    - label: Strict monotonicity of cold wavenumber k(ω) on (0, Ω)
+      decl: SovietLean.SagdeevShafranov1960.coldWavenumber_strictMonoOn
+    - label: Group velocity identity dk/dω = 1 / v_g(ω)
+      decl: SovietLean.SagdeevShafranov1960.coldWavenumber_hasDerivAt
+    - label: Long-wavelength limit k(ω) → 0 as ω → 0⁺
+      decl: SovietLean.SagdeevShafranov1960.coldWavenumber_tendsto_zero
+    - label: Cyclotron resonance cutoff k(ω) → +∞ as ω → Ω⁻
+      decl: SovietLean.SagdeevShafranov1960.coldWavenumber_tendsto_atTop
+    - label: Subluminal phase velocity (0 < v_φ < c) on (0, Ω)
+      decl: SovietLean.SagdeevShafranov1960.coldPhaseVelocity_lt_c
+    - label: Subluminal group velocity (0 < v_g < c) on (0, Ω)
+      decl: SovietLean.SagdeevShafranov1960.coldGroupVelocity_lt_c
+    - label: Equivalence of Sagdeev–Shafranov anisotropy sign forms
+      decl: SovietLean.SagdeevShafranov1960.anisotropyFactor_eq_margin
+    - label: First-principles bi-Maxwellian pitch-angle operator at cyclotron resonance
+      decl: SovietLean.SagdeevShafranov1960.biMaxwellian_pitchAngleOperator_at_resonance
+    - label: Wave-frame energy conservation and lab-frame energy increase along pitch-angle tangent
+      decl: SovietLean.SagdeevShafranov1960.waveFrameEnergy_tangent_identities
+    - label: Landau perturbation identity γ = -Im D / ∂_ω D_cold
+      decl: SovietLean.SagdeevShafranov1960.growthRate_eq_landau_perturbation
+    - label: Exact Sagdeev–Shafranov instability criterion (γ > 0 ⇔ ω/Ω < 1 - T_∥/T_⊥)
+      decl: SovietLean.SagdeevShafranov1960.sagdeev_shafranov_instability_iff
+    - label: Instability criterion in anisotropy parameter A = T_⊥/T_∥ - 1 (γ > 0 ⇔ ω/Ω < A/(A+1))
+      decl: SovietLean.SagdeevShafranov1960.sagdeev_shafranov_instability_iff_anisotropy
+    - label: Exact cyclotron damping criterion (γ < 0 ⇔ ω/Ω > 1 - T_∥/T_⊥)
+      decl: SovietLean.SagdeevShafranov1960.sagdeev_shafranov_damping_iff
+    - label: Exact marginal stability frequency (γ = 0 ⇔ ω = Ω(1 - T_∥/T_⊥))
+      decl: SovietLean.SagdeevShafranov1960.sagdeev_shafranov_marginal_iff
+    - label: Absence of anisotropy threshold (every T_⊥ > T_∥ > 0 has a nonempty unstable band)
+      decl: SovietLean.SagdeevShafranov1960.no_anisotropy_threshold
+    - label: Universal cyclotron damping for T_⊥ ≤ T_∥ (including isotropic plasma)
+      decl: SovietLean.SagdeevShafranov1960.universal_damping_of_Tperp_le_Tpar
+    - label: Exact cold-branch resonant energy exponent ζ(ω)
+      decl: SovietLean.SagdeevShafranov1960.coldResonanceExponent_eq
+    - label: Strict antitonicity of resonant energy exponent ζ(ω) on (0, Ω)
+      decl: SovietLean.SagdeevShafranov1960.coldResonanceExponent_strictAntiOn
+    - label: Relation between full cold exponent and dense-plasma whistler exponent
+      decl: SovietLean.SagdeevShafranov1960.coldResonanceExponent_eq_whistler_mul
+    - label: Threshold whistler exponent ζ_whistler(ω_max) = 1 / (β_∥ A (A + 1)²)
+      decl: SovietLean.SagdeevShafranov1960.whistlerResonanceExponent_at_marginal
+    - label: Uniform exponential tail bound on the unstable band
+      decl: SovietLean.SagdeevShafranov1960.whistler_tail_exponential_bound_on_unstable_band
+    - label: Super-polynomial (flat) vanishing of the tail growth factor as A → 0⁺
+      decl: SovietLean.SagdeevShafranov1960.whistler_marginal_exp_flat_as_anisotropy_zero
+contributors: [Michal Shavit]
