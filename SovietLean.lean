@@ -44,3 +44,4 @@ public import SovietLean.Physics.Umov1874EnergyMotion
 public import SovietLean.NumberTheory.Markov1879QuadraticForms
 public import SovietLean.NumberTheory.Chebyshev1852Primes
 public import SovietLean.Geometry.Lobachevsky1837Hyperbolic
+public import SovietLean.Physics.Sagdeev1958NonlinearWaves
