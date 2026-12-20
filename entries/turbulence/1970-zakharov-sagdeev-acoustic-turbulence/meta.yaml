@@ -1,0 +1,88 @@
+id: 1970-zakharov-sagdeev-acoustic-turbulence
+subject: turbulence
+title_original: "О спектре акустической турбулентности"
+title_en: "Spectrum of acoustic turbulence"
+authors: [V. E. Zakharov, R. Z. Sagdeev]
+year: 1970
+language: ru
+source: "Doklady Akademii Nauk SSSR 192 (1970), no. 2, 297–300."
+summary: >
+  Derives the exact stationary Kolmogorov–Zakharov cascade spectrum E(k) ∝ k^(-3/2)
+  (wave-action spectrum n(k) ∝ k^(-9/2)) for three-dimensional weak isotropic acoustic
+  turbulence by applying Zakharov's conformal transformations to the 3-wave kinetic
+  equation, together with the Rayleigh–Jeans equilibrium E(k) ∝ k^2, exact locality
+  window ν ∈ (4, 5), positive forward energy flux, energy conservation, and dimensional
+  analysis E(k) = C (ρ P c)^(1/2) k^(-3/2).
+existing_translations:
+  - "V. E. Zakharov and R. Z. Sagdeev, \"Spectrum of acoustic turbulence,\" Soviet Physics – Doklady 15 (1970), no. 5, 439–441."
+copyright:
+  status: in-copyright
+  note: >
+    Published in 1970 (V. E. Zakharov died in 2023; R. Z. Sagdeev was born in 1932):
+    still in copyright in Russia (life + 70 years from the last surviving co-author) and
+    in the US (restored under URAA, 95 years from publication). No translation is hosted
+    here; the entry carries mathematical notes and Lean formalization only.
+translation:
+  status: none
+  translators: []
+  reviewed_by: []
+lean:
+  module: SovietLean.Turbulence.ZakharovSagdeev1970Acoustic
+  results:
+    - label: Homogeneity of the 3-wave acoustic matrix element (degree 3)
+      decl: SovietLean.ZakharovSagdeev1970.matrixElemSq_homogeneous
+    - label: Homogeneity of the 3D isotropic collision kernel (degree 4)
+      decl: SovietLean.ZakharovSagdeev1970.collisionKernel_homogeneous
+    - label: Homogeneity of the 3-wave bracket on power-law spectra (degree -2ν)
+      decl: SovietLean.ZakharovSagdeev1970.collisionBracket_powerSpectrum_homogeneous
+    - label: Rayleigh–Jeans equilibrium — exact zero of the 3D acoustic collision integral (n ∝ k⁻¹)
+      decl: SovietLean.ZakharovSagdeev1970.rayleighJeans_collisionIntegral_zero
+    - label: Rayleigh–Jeans energy equipartition spectrum (E(k) = 4π c A k²)
+      decl: SovietLean.ZakharovSagdeev1970.rayleighJeans_energySpectrum
+    - label: Zakharov conformal maps φ₁(q) = k²/q and φ₂(q) = k²/(k-q) are bijections (0, k) → (k, ∞)
+      decl: SovietLean.ZakharovSagdeev1970.zakharovMap1_bijOn
+    - label: Second Zakharov conformal map φ₂(q) = k²/(k-q) is a bijection (0, k) → (k, ∞)
+      decl: SovietLean.ZakharovSagdeev1970.zakharovMap2_bijOn
+    - label: Pointwise Zakharov transformation identity under φ₁(q) = k²/q
+      decl: SovietLean.ZakharovSagdeev1970.zakharovMap1_merging_eq
+    - label: Pointwise Zakharov transformation identity under φ₂(q) = k²/(k-q)
+      decl: SovietLean.ZakharovSagdeev1970.zakharovMap2_merging_eq
+    - label: Exact matched-cutoff Zakharov integral transformation for every ν ∈ ℝ
+      decl: SovietLean.ZakharovSagdeev1970.cutoff_zakharov_transformation
+    - label: Uniqueness of the Zakharov–Sagdeev exponent (Zakharov factor vanishes iff ν = 9/2)
+      decl: SovietLean.ZakharovSagdeev1970.zakharovFactor_eq_zero_iff
+    - label: Uniqueness of the Rayleigh–Jeans zero of the 3-wave bracket (Δ = 0 iff ν = 1)
+      decl: SovietLean.ZakharovSagdeev1970.powerBracket_eq_zero_iff
+    - label: Exact Zakharov–Sagdeev stationary spectrum at ν = 9/2
+      decl: SovietLean.ZakharovSagdeev1970.zakharovSagdeev_stationary
+    - label: Zakharov–Sagdeev acoustic energy spectrum E(k) = 4π c C k^(-3/2)
+      decl: SovietLean.ZakharovSagdeev1970.zakharovSagdeev_energySpectrum
+    - label: Complete classification of power-law stationary spectra (ν = 1 or ν = 9/2 only)
+      decl: SovietLean.ZakharovSagdeev1970.powerLaw_stationary_classification
+    - label: Exact locality window — Zakharov-folded integrand is integrable on (0, k) iff ν ∈ (4, 5)
+      decl: SovietLean.ZakharovSagdeev1970.zakharov_locality_window_iff
+    - label: Convergence of matched-cutoff collision integral to the Zakharov-folded integral on (4, 5)
+      decl: SovietLean.ZakharovSagdeev1970.cutoffCollisionIntegral_tendsto
+    - label: Sign of the Zakharov-folded collision integral below ν = 9/2 (St_Zak < 0 on (4, 9/2))
+      decl: SovietLean.ZakharovSagdeev1970.zakharovCollisionIntegral_neg_of_lt
+    - label: Sign of the Zakharov-folded collision integral above ν = 9/2 (St_Zak > 0 on (9/2, 5))
+      decl: SovietLean.ZakharovSagdeev1970.zakharovCollisionIntegral_pos_of_gt
+    - label: Forward (direct) energy cascade — strictly positive energy flux P_k(ν) > 0 on (4, 9/2)
+      decl: SovietLean.ZakharovSagdeev1970.powerEnergyFlux_pos
+    - label: Strict positivity of the exact stationary Zakharov–Sagdeev energy flux constant P_ZS > 0
+      decl: SovietLean.ZakharovSagdeev1970.zakharovFluxConst_pos
+    - label: Exact stationary energy flux limit P_k(ν) → P_ZS as ν → (9/2)⁻ (independent of k)
+      decl: SovietLean.ZakharovSagdeev1970.powerEnergyFlux_tendsto_zakharovFluxConst
+    - label: Exact balance of decay and merging acoustic energy transfer rates
+      decl: SovietLean.ZakharovSagdeev1970.acoustic_energy_decay_eq_merging
+    - label: Exact conservation of total acoustic wave energy (∫ 4π c k³ St[n](k) dk = 0)
+      decl: SovietLean.ZakharovSagdeev1970.acoustic_energy_conservation
+    - label: Buckingham-Π similarity form for 3D acoustic turbulence
+      decl: SovietLean.ZakharovSagdeev1970.acoustic_dimensional_similarity_form
+    - label: Zakharov–Sagdeev dimensional law per unit volume (E = C (ρ P c)^(1/2) k^(-3/2))
+      decl: SovietLean.ZakharovSagdeev1970.zakharov_sagdeev_dimensional_law
+    - label: Zakharov–Sagdeev dimensional law per unit mass (E_m = C (ε_m c)^(1/2) k^(-3/2))
+      decl: SovietLean.ZakharovSagdeev1970.zakharov_sagdeev_dimensional_law_per_mass
+    - label: Direct contrast with Kolmogorov K41 (c-independence forces E_m = C_K ε_m^(2/3) k^(-5/3))
+      decl: SovietLean.ZakharovSagdeev1970.kolmogorov_vs_zakharov_sagdeev_dimensional
+contributors: [Michal Shavit]
