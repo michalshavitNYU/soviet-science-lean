@@ -51,3 +51,4 @@ public import SovietLean.Turbulence.VedenovVelikhovSagdeev1961Quasilinear
 public import SovietLean.Turbulence.OraevskiiSagdeev1962Decay
 public import SovietLean.Physics.Sagdeev1964Shocks
 public import SovietLean.Physics.GaleevSagdeev1967Neoclassical
+public import SovietLean.Turbulence.ZakharovSagdeev1970Acoustic
