@@ -3,8 +3,17 @@ module
 public import Mathlib.Analysis.LocallyConvex.Separation
 public import Mathlib.Analysis.Normed.Module.Convex
 public import Mathlib.Data.Finset.Lattice.Fold
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+public import Mathlib.MeasureTheory.Measure.Prokhorov
+public import Mathlib.MeasureTheory.Measure.Support
+public import Mathlib.Topology.ContinuousMap.Bounded.Basic
+public import Mathlib.Topology.ContinuousMap.Compact
+public import Mathlib.Topology.MetricSpace.Equicontinuity
 public import Mathlib.Topology.MetricSpace.Pseudo.Pi
 public import Mathlib.Topology.Sequences
+public import Mathlib.Topology.UniformSpace.Ascoli
 
 /-!
 # Kantorovich (1942), *On the translocation of masses* («О перемещении масс»)
@@ -23,46 +32,54 @@ the Kantorovich–Rubinstein metric and duality theorem (1957–1958).
 
 ## What is formalized
 
-This file formalizes the complete **finite discrete** optimal transport theory and
-Kantorovich–Rubinstein duality, with all proofs self-contained (using Mathlib's geometric
-Hahn–Banach separation theorem `geometric_hahn_banach_point_closed` and compactness):
+This file formalizes both the complete **finite discrete** optimal transport theory (Sections 1–6)
+and its full extension to **Borel probability measures on general compact metric spaces**
+(Section 7), the exact setting of Kantorovich's 1942 *Doklady* note:
 
-1. **Couplings and existence of optimal plans** (`exists_transportPlan`, `exists_optimalPlan`):
-   for nonnegative balanced distributions `μ : X → ℝ`, `ν : Y → ℝ` (`∑ μ = ∑ ν`) on finite
-   types `X, Y`, the product coupling (or `0` when total mass is `0`) is a valid transport
-   plan, and every cost matrix `c : X → Y → ℝ` admits a minimal-cost optimal plan by
-   compactness of the transport polytope.
-2. **Weak Kantorovich duality** (`weak_duality`): for any transport plan `π` and any dual
-   potentials `u : X → ℝ`, `v : Y → ℝ` with `u x + v y ≤ c x y`,
-   `∑ x, u x * μ x + ∑ y, v y * ν y ≤ ∑ x, ∑ y, c x y * π x y`.
-3. **Complementary slackness and strong Kantorovich duality** (`complementary_slackness_suff`,
-   `strong_duality`, `optimalPlan_iff_exists_potentials`): using Hahn–Banach hyperplane
-   separation on the closed convex cone of `(rowSum π, colSum π, cost c π + t)` together with
-   compactness of double `c`-transforms, we prove zero duality gap and exact attainment of
-   dual potentials `(u, v)`. Consequently, a transport plan `π` is optimal iff there exist
-   dual-feasible potentials `(u, v)` with `u x + v y = c x y` whenever `π x y > 0`.
-4. **Metric-space case — Kantorovich (1942) Theorem and Kantorovich–Rubinstein duality**
-   (`kantorovich_rubinstein_weak`, `kantorovich_1942_potential_criterion`,
-   `kantorovich_rubinstein_duality`, `wassersteinDist_isGreatest_lipschitz`): when `X = Y` is
-   a finite (pseudo-)metric space and `c = dist`, passing to the `c`-transform
-   `ũ x = inf_y (dist x y - v y)` produces a 1-Lipschitz potential `|ũ x - ũ y| ≤ dist x y`
-   achieving `∑ x, ũ x * (μ x - ν x) = ∑ x, ∑ y, dist x y * π x y` and
-   `ũ x - ũ y = dist x y` on the support of `π`.
-5. **Wasserstein-1 metric axioms** (`wassersteinDist_nonneg`, `wassersteinDist_self`,
-   `wassersteinDist_eq_zero_iff`, `wassersteinDist_symm`, `wassersteinDist_triangle`): the
-   minimal transport cost `W₁(μ, ν)` is a metric on nonnegative distributions of fixed total
-   mass, with the triangle inequality proved in a few lines directly from the
-   Kantorovich–Rubinstein dual representation.
+1. **Finite discrete couplings and existence of optimal plans** (`exists_transportPlan`,
+   `exists_optimalPlan`): for nonnegative balanced distributions `μ : X → ℝ`, `ν : Y → ℝ` on
+   finite types `X, Y`, the product coupling is a valid transport plan, and every cost matrix
+   `c : X → Y → ℝ` admits a minimal-cost optimal plan by compactness of the transport polytope.
+2. **Weak and strong Kantorovich duality (finite general cost)** (`weak_duality`,
+   `complementary_slackness_suff`, `strong_duality`, `optimalPlan_iff_exists_potentials`): using
+   Mathlib's geometric Hahn–Banach separation theorem (`geometric_hahn_banach_point_closed`) on
+   the closed convex epigraph cone together with compactness of double `c`-transforms, we prove
+   zero duality gap and exact attainment of dual potentials `(u, v)`.
+3. **Finite metric-space case — Kantorovich (1942) Theorem, Kantorovich–Rubinstein duality, and
+   `W₁` metric axioms** (`kantorovich_rubinstein_weak`, `kantorovich_1942_potential_criterion`,
+   `kantorovich_rubinstein_duality`, `wassersteinDist_isGreatest_lipschitz`,
+   `wassersteinDist_nonneg`, `wassersteinDist_self`, `wassersteinDist_eq_zero_iff`,
+   `wassersteinDist_symm`, `wassersteinDist_triangle`).
+4. **General compact metric spaces — Borel couplings, weak-* compactness, and existence of optimal
+   plans** (`IsBorelCoupling`, `prod_isBorelCoupling`, `borelTransportCost`, `borelWasserstein`,
+   `krDual`, `borel_kantorovich_rubinstein_weak`, `krDual_le_borelWasserstein`,
+   `isCompact_borelCouplings`, `exists_optimal_borelCoupling`): for Borel probability measures
+   `μ, ν` on any compact metric space `X`, the set of Borel couplings is compact in the weak
+   topology on `ProbabilityMeasure (X × X)` (via Prokhorov compactness), yielding an optimal
+   Borel coupling.
+5. **General compact metric spaces — Strong Kantorovich–Rubinstein duality & Kantorovich's 1942
+   potential/support criterion** (`borel_kantorovich_rubinstein_duality`,
+   `borelWasserstein_isGreatest_lipschitz`, `borel_kantorovich_1942_potential_criterion`,
+   `borel_kantorovich_1942_support_criterion`): via finite `ε`-net measurable quantization, the
+   finite-space duality theorem, McShane–Whitney 1-Lipschitz extension, weak-* cluster points in
+   `ProbabilityMeasure (X × X)`, and Arzelà–Ascoli compactness (`ArzelaAscoli`), we prove
+   `borelWasserstein μ ν = krDual μ ν` with exact attainment by a 1-Lipschitz potential `u*`, and
+   characterize optimal Borel couplings `π` by `u x - u y = dist x y` holding `π`-a.e. and
+   equivalently everywhere on `π.support`.
+6. **General compact metric spaces — Borel Wasserstein-1 metric axioms**
+   (`borelWasserstein_nonneg`, `borelWasserstein_self`, `borelWasserstein_symm`,
+   `borelWasserstein_triangle`, `borelWasserstein_eq_zero_iff`).
 
 ## How the formal statements match the source
 
-Kantorovich (1942) states his main theorem for Borel measures on a general compact metric
-space `R` and also discusses the finite discrete case (applications to freight transport).
-Here we restrict to finite spaces `[Fintype X] [Fintype Y]`, where measures are represented
-by nonnegative weight functions `μ : X → ℝ`, `ν : Y → ℝ` and couplings by `π : X → Y → ℝ`.
-Replacing `u` by `-u` switches between Kantorovich's sign convention `U(y) - U(x) = r(x, y)`
-(with objective `∑ U(y) ν(y) - ∑ U(x) μ(x)`) and the equivalent convention
-`u(x) - u(y) = dist x y` (with objective `∑ u(x) (μ(x) - ν(x))`) used below.
+Kantorovich (1942) states his main theorem for Borel measures on a general compact metric space
+`R` and also discusses the finite discrete case (applications to freight transport). Both settings
+are formalized here: Sections 1–6 treat finite spaces `[Fintype X] [Fintype Y]`, while Section 7
+treats general compact metric spaces `[MetricSpace X] [CompactSpace X] [MeasurableSpace X]
+[BorelSpace X]` with Borel probability measures `μ, ν : Measure X`. Replacing `u` by `-u` switches
+between Kantorovich's sign convention `U(y) - U(x) = r(x, y)` (objective
+`∫ U dν - ∫ U dμ`) and the equivalent convention `u(x) - u(y) = dist x y` (objective
+`∫ u dμ - ∫ u dν`) used below.
 -/
 
 @[expose] public section
@@ -1060,5 +1077,923 @@ theorem wassersteinDist_eq_zero_iff {Z : Type*} [Fintype Z] [MetricSpace Z]
     exact wassersteinDist_self hμ
 
 end MetricSpace
+
+/-! ### 7. General compact metric spaces: Borel probability measures and Kantorovich–Rubinstein
+duality -/
+
+section BorelCompactMetric
+
+open MeasureTheory
+
+/-! #### 7.1 Definitions and product coupling -/
+
+/-- A Borel coupling (transport plan) between Borel probability measures `μ` and `ν` on `X` is a
+Borel probability measure `π` on `X × X` whose first and second marginals equal `μ` and `ν`. -/
+def IsBorelCoupling {X : Type*} [MeasurableSpace X]
+    (μ ν : Measure X) (π : Measure (X × X)) : Prop :=
+  IsProbabilityMeasure π ∧ π.map Prod.fst = μ ∧ π.map Prod.snd = ν
+
+/-- The total transport cost `∫ p, dist p.1 p.2 ∂π` of a Borel measure `π` on `X × X`. -/
+noncomputable def borelTransportCost {X : Type*} [PseudoMetricSpace X] [MeasurableSpace X]
+    (π : Measure (X × X)) : ℝ :=
+  ∫ p : X × X, dist p.1 p.2 ∂π
+
+/-- A Borel coupling `π` between `μ` and `ν` is optimal if it minimizes `borelTransportCost` over
+all Borel couplings of `μ` and `ν`. -/
+def IsOptimalBorelCoupling {X : Type*} [PseudoMetricSpace X] [MeasurableSpace X]
+    (μ ν : Measure X) (π : Measure (X × X)) : Prop :=
+  IsBorelCoupling μ ν π ∧
+    ∀ π', IsBorelCoupling μ ν π' → borelTransportCost π ≤ borelTransportCost π'
+
+/-- The Wasserstein-1 distance between Borel probability measures `μ, ν` on `X`, defined as the
+infimum of `borelTransportCost π` over all Borel couplings `π` of `μ` and `ν`. -/
+noncomputable def borelWasserstein {X : Type*} [PseudoMetricSpace X] [MeasurableSpace X]
+    (μ ν : Measure X) : ℝ :=
+  sInf {t : ℝ | ∃ π : Measure (X × X), IsBorelCoupling μ ν π ∧ borelTransportCost π = t}
+
+/-- The Kantorovich–Rubinstein dual supremum over 1-Lipschitz functions `f : X → ℝ`:
+`sup { ∫ f dμ - ∫ f dν | LipschitzWith 1 f }`. -/
+noncomputable def krDual {X : Type*} [PseudoMetricSpace X] [MeasurableSpace X]
+    (μ ν : Measure X) : ℝ :=
+  sSup {t : ℝ | ∃ f : X → ℝ, LipschitzWith 1 f ∧
+    (∫ x, f x ∂μ) - (∫ x, f x ∂ν) = t}
+
+/-- The set of Borel couplings between `μ` and `ν` viewed as a subset of
+`ProbabilityMeasure (X × X)`. -/
+def borelCouplings {X : Type*} [TopologicalSpace X] [MeasurableSpace X]
+    (μ ν : Measure X) : Set (ProbabilityMeasure (X × X)) :=
+  {π | (π : Measure (X × X)).map Prod.fst = μ ∧ (π : Measure (X × X)).map Prod.snd = ν}
+
+/-- The product measure `μ.prod ν` is always a valid Borel coupling of two probability measures
+`μ` and `ν`. -/
+theorem prod_isBorelCoupling {X : Type*} [MeasurableSpace X]
+    (μ ν : Measure X) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] :
+    IsBorelCoupling μ ν (μ.prod ν) := by
+  refine ⟨inferInstance, ?_, ?_⟩
+  · rw [Measure.map_fst_prod, measure_univ, one_smul]
+  · rw [Measure.map_snd_prod, measure_univ, one_smul]
+
+/-! #### 7.2 Weak duality, weak-* compactness of couplings, and existence of optimal plans -/
+
+section CompactMetric
+
+variable {X : Type*} [MetricSpace X] [CompactSpace X] [MeasurableSpace X] [BorelSpace X]
+
+omit [MetricSpace X] [CompactSpace X] [BorelSpace X] in
+private lemma nonempty_of_isProbabilityMeasure (μ : Measure X) [IsProbabilityMeasure μ] :
+    Nonempty X := by
+  by_contra h
+  have : IsEmpty X := not_nonempty_iff.mp h
+  have h1 : μ Set.univ = 1 := measure_univ
+  rw [Set.eq_empty_of_isEmpty (Set.univ : Set X), measure_empty] at h1
+  exact zero_ne_one h1
+
+private lemma lipschitzWith_one_iff_isOneLipschitz {Z : Type*} [PseudoMetricSpace Z]
+    (f : Z → ℝ) : LipschitzWith 1 f ↔ IsOneLipschitz f := by
+  rw [lipschitzWith_iff_dist_le_mul]
+  simp [IsOneLipschitz, Real.dist_eq]
+
+private lemma integrable_of_continuous {Y : Type*} [TopologicalSpace Y] [CompactSpace Y]
+    [MeasurableSpace Y] [OpensMeasurableSpace Y] {μ : Measure Y} [IsFiniteMeasure μ]
+    {g : Y → ℝ} (hg : Continuous g) : Integrable g μ :=
+  hg.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace g)
+
+private lemma integral_sub_marginals {μ ν : Measure X} {π : Measure (X × X)}
+    (hπ : IsBorelCoupling μ ν π) {f : X → ℝ} (hf : Continuous f) :
+    (∫ x, f x ∂μ) - (∫ x, f x ∂ν) = ∫ p : X × X, (f p.1 - f p.2) ∂π := by
+  have : IsProbabilityMeasure π := hπ.1
+  have h1 : ∫ x, f x ∂μ = ∫ p : X × X, f p.1 ∂π := by
+    rw [← hπ.2.1]
+    exact integral_map measurable_fst.aemeasurable hf.aestronglyMeasurable
+  have h2 : ∫ x, f x ∂ν = ∫ p : X × X, f p.2 ∂π := by
+    rw [← hπ.2.2]
+    exact integral_map measurable_snd.aemeasurable hf.aestronglyMeasurable
+  rw [h1, h2]
+  exact (integral_sub (integrable_of_continuous (hf.comp continuous_fst))
+    (integrable_of_continuous (hf.comp continuous_snd))).symm
+
+/-- **Weak Kantorovich–Rubinstein duality on a compact metric space.** For any Borel coupling `π`
+of `μ` and `ν` and any 1-Lipschitz function `f : X → ℝ`,
+`∫ f dμ - ∫ f dν ≤ ∫ dist(x, y) dπ(x, y)`. -/
+theorem borel_kantorovich_rubinstein_weak {μ ν : Measure X}
+    {π : Measure (X × X)} {f : X → ℝ}
+    (hπ : IsBorelCoupling μ ν π) (hf : LipschitzWith 1 f) :
+    (∫ x, f x ∂μ) - (∫ x, f x ∂ν) ≤ borelTransportCost π := by
+  have : IsProbabilityMeasure π := hπ.1
+  rw [integral_sub_marginals hπ hf.continuous]
+  unfold borelTransportCost
+  refine integral_mono
+    (integrable_of_continuous ((hf.continuous.comp continuous_fst).sub
+      (hf.continuous.comp continuous_snd)))
+    (integrable_of_continuous continuous_dist) fun p => ?_
+  have hlip := (lipschitzWith_one_iff_isOneLipschitz f).mp hf p.1 p.2
+  exact (le_abs_self _).trans hlip
+
+/-- The Kantorovich–Rubinstein dual supremum is always bounded above by the Wasserstein-1
+distance: `krDual μ ν ≤ borelWasserstein μ ν`. -/
+theorem krDual_le_borelWasserstein (μ ν : Measure X)
+    [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] :
+    krDual μ ν ≤ borelWasserstein μ ν := by
+  unfold krDual borelWasserstein
+  have h0lip : LipschitzWith 1 (0 : X → ℝ) :=
+    (lipschitzWith_one_iff_isOneLipschitz (0 : X → ℝ)).mpr fun _ _ => by simp
+  have hdual_ne : {t : ℝ | ∃ f : X → ℝ, LipschitzWith 1 f ∧
+      (∫ x, f x ∂μ) - (∫ x, f x ∂ν) = t}.Nonempty :=
+    ⟨0, 0, h0lip, by simp⟩
+  have hprimal_ne : {t : ℝ | ∃ π : Measure (X × X),
+      IsBorelCoupling μ ν π ∧ borelTransportCost π = t}.Nonempty :=
+    ⟨borelTransportCost (μ.prod ν), μ.prod ν, prod_isBorelCoupling μ ν, rfl⟩
+  refine csSup_le hdual_ne ?_
+  rintro t ⟨f, hf, rfl⟩
+  refine le_csInf hprimal_ne ?_
+  rintro s ⟨π, hπ, rfl⟩
+  exact borel_kantorovich_rubinstein_weak hπ hf
+
+/-- **Weak-* compactness of the set of Borel couplings.** On a compact metric space `X`, the set
+of probability couplings with prescribed marginals `μ` and `ν` is compact in the weak topology on
+`ProbabilityMeasure (X × X)`. -/
+theorem isCompact_borelCouplings (μ ν : Measure X)
+    [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] :
+    IsCompact (borelCouplings μ ν) := by
+  let μp : ProbabilityMeasure X := ⟨μ, inferInstance⟩
+  let νp : ProbabilityMeasure X := ⟨ν, inferInstance⟩
+  have hset : borelCouplings μ ν =
+      (fun π : ProbabilityMeasure (X × X) => π.map Prod.fst) ⁻¹' {μp} ∩
+        (fun π : ProbabilityMeasure (X × X) => π.map Prod.snd) ⁻¹' {νp} := by
+    ext π
+    simp only [borelCouplings, Set.mem_ofPred_eq, Set.mem_inter_iff, Set.mem_preimage,
+      Set.mem_singleton_iff]
+    constructor
+    · rintro ⟨h1, h2⟩
+      exact ⟨Subtype.ext (by simpa [ProbabilityMeasure.toMeasure_map, μp] using h1),
+        Subtype.ext (by simpa [ProbabilityMeasure.toMeasure_map, νp] using h2)⟩
+    · rintro ⟨h1, h2⟩
+      exact ⟨by simpa [ProbabilityMeasure.toMeasure_map, μp] using congrArg Subtype.val h1,
+        by simpa [ProbabilityMeasure.toMeasure_map, νp] using congrArg Subtype.val h2⟩
+  rw [hset]
+  have hclosed : IsClosed
+      ((fun π : ProbabilityMeasure (X × X) => π.map Prod.fst) ⁻¹' {μp} ∩
+        (fun π : ProbabilityMeasure (X × X) => π.map Prod.snd) ⁻¹' {νp}) :=
+    (isClosed_singleton.preimage (ProbabilityMeasure.continuous_map continuous_fst)).inter
+      (isClosed_singleton.preimage (ProbabilityMeasure.continuous_map continuous_snd))
+  exact hclosed.isCompact
+
+private noncomputable def distBCF (X : Type*) [MetricSpace X] [CompactSpace X] :
+    BoundedContinuousFunction (X × X) ℝ :=
+  BoundedContinuousFunction.mkOfCompact ⟨fun p => dist p.1 p.2, continuous_dist⟩
+
+private lemma continuous_borelTransportCost :
+    Continuous (fun π : ProbabilityMeasure (X × X) =>
+      borelTransportCost (π : Measure (X × X))) := by
+  simpa [borelTransportCost, distBCF] using
+    (ProbabilityMeasure.continuous_integral_boundedContinuousFunction (distBCF X))
+
+/-- **Existence of an optimal Borel coupling.** Any two Borel probability measures `μ, ν` on a
+compact metric space admit a Borel coupling minimizing the transport cost
+`∫ dist(x, y) dπ(x, y)`. -/
+theorem exists_optimal_borelCoupling (μ ν : Measure X)
+    [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] :
+    ∃ π : Measure (X × X), IsOptimalBorelCoupling μ ν π := by
+  have hcomp : IsCompact (borelCouplings μ ν) := isCompact_borelCouplings μ ν
+  have hne : (borelCouplings μ ν).Nonempty := by
+    have hprod := prod_isBorelCoupling μ ν
+    exact ⟨⟨μ.prod ν, hprod.1⟩, hprod.2.1, hprod.2.2⟩
+  obtain ⟨πStar, hπStar_mem, hπStar_min⟩ :=
+    hcomp.exists_isMinOn hne continuous_borelTransportCost.continuousOn
+  refine ⟨(πStar : Measure (X × X)), ⟨πStar.prop, hπStar_mem.1, hπStar_mem.2⟩,
+    fun π' hπ' => ?_⟩
+  exact hπStar_min (⟨hπ'.2.1, hπ'.2.2⟩ :
+    (⟨π', hπ'.1⟩ : ProbabilityMeasure (X × X)) ∈ borelCouplings μ ν)
+
+omit [CompactSpace X] [BorelSpace X] in
+lemma borelWasserstein_eq_of_isOptimalBorelCoupling {μ ν : Measure X} {π : Measure (X × X)}
+    (hopt : IsOptimalBorelCoupling μ ν π) :
+    borelWasserstein μ ν = borelTransportCost π := by
+  unfold borelWasserstein
+  apply IsLeast.csInf_eq
+  refine ⟨⟨π, hopt.1, rfl⟩, ?_⟩
+  rintro t ⟨π', hπ', rfl⟩
+  exact hopt.2 π' hπ'
+
+/-! #### 7.3 Finite `ε`-net quantization and McShane–Whitney extension -/
+
+/-- Given `ε > 0` on a compact metric space `X`, there exist a finite nonempty subset
+`s : Finset X` and a measurable quantization map `q : X → ↥s` moving every point by `< ε`. -/
+private lemma exists_measurable_eps_quantizer [Nonempty X] {ε : ℝ} (hε : 0 < ε) :
+    ∃ (s : Finset X) (q : X → ↥s), Measurable q ∧ ∀ x : X, dist x (q x : X) < ε := by
+  classical
+  have hcov : (Set.univ : Set X) ⊆ ⋃ x : X, Metric.ball x ε := fun x _ =>
+    Set.mem_iUnion.mpr ⟨x, Metric.mem_ball_self hε⟩
+  obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover (fun x : X => Metric.ball x ε)
+    (fun _ => Metric.isOpen_ball) hcov
+  have hxs : ∀ x : X, ∃ y ∈ s, dist x y < ε := by
+    intro x
+    have hx := hs (Set.mem_univ x)
+    simp only [Set.mem_iUnion, Metric.mem_ball] at hx
+    obtain ⟨y, hy, hxy⟩ := hx
+    exact ⟨y, hy, hxy⟩
+  let e : ↥s ≃ Fin s.card := s.equivFin
+  let pts : Fin s.card → X := fun i => (e.symm i : X)
+  have hcover_fin : ∀ x : X, (Finset.univ.filter fun i : Fin s.card =>
+      x ∈ Metric.ball (pts i) ε).Nonempty := by
+    intro x
+    obtain ⟨y, hy, hxy⟩ := hxs x
+    refine ⟨e ⟨y, hy⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩⟩
+    simpa [pts, Metric.mem_ball] using hxy
+  let qFin : X → Fin s.card := fun x =>
+    (Finset.univ.filter fun i : Fin s.card => x ∈ Metric.ball (pts i) ε).min' (hcover_fin x)
+  have hqFin_pre : ∀ i : Fin s.card,
+      qFin ⁻¹' {i} =
+        Metric.ball (pts i) ε \ ⋃ (j : Fin s.card) (_ : j < i), Metric.ball (pts j) ε := by
+    intro i
+    ext x
+    simp only [Set.mem_preimage, Set.mem_singleton_iff, Set.mem_sdiff, Set.mem_iUnion, not_exists]
+    let Sx : Finset (Fin s.card) :=
+      Finset.univ.filter fun k : Fin s.card => x ∈ Metric.ball (pts k) ε
+    constructor
+    · intro h
+      have hmem : qFin x ∈ Sx := Finset.min'_mem Sx (hcover_fin x)
+      rw [h] at hmem
+      have hmem' := (Finset.mem_filter.mp hmem).2
+      refine ⟨hmem', fun j hj hxj => ?_⟩
+      have hjmem : j ∈ Sx := Finset.mem_filter.mpr ⟨Finset.mem_univ j, hxj⟩
+      have hle : qFin x ≤ j := Finset.min'_le Sx j hjmem
+      rw [h] at hle
+      exact not_lt_of_ge hle hj
+    · rintro ⟨hxi, hno⟩
+      have hmem : i ∈ Sx := Finset.mem_filter.mpr ⟨Finset.mem_univ i, hxi⟩
+      have hle1 : qFin x ≤ i := Finset.min'_le Sx i hmem
+      have hle2 : i ≤ qFin x := by
+        by_contra hlt
+        push Not at hlt
+        have hqmem : qFin x ∈ Sx := Finset.min'_mem Sx (hcover_fin x)
+        exact hno (qFin x) hlt (Finset.mem_filter.mp hqmem).2
+      exact le_antisymm hle1 hle2
+  have hqFin_meas : Measurable qFin := by
+    refine measurable_to_countable' fun i => ?_
+    rw [hqFin_pre i]
+    exact Metric.isOpen_ball.measurableSet.diff
+      (MeasurableSet.iUnion fun j => MeasurableSet.iUnion fun _ =>
+        Metric.isOpen_ball.measurableSet)
+  let q : X → ↥s := fun x => e.symm (qFin x)
+  have hq_meas : Measurable q := (measurable_of_countable e.symm).comp hqFin_meas
+  refine ⟨s, q, hq_meas, fun x => ?_⟩
+  have hmem := Finset.min'_mem _ (hcover_fin x)
+  rw [Finset.mem_filter, Metric.mem_ball] at hmem
+  exact hmem.2
+
+omit [CompactSpace X] [MeasurableSpace X] [BorelSpace X] in
+/-- McShane–Whitney 1-Lipschitz extension of a 1-Lipschitz function from a finite nonempty
+subset `s : Finset X` to all of `X`. -/
+private lemma exists_mcshane_extension {s : Finset X} (hs : s.Nonempty)
+    {u : ↥s → ℝ} (hu : IsOneLipschitz u) :
+    ∃ U : X → ℝ, LipschitzWith 1 U ∧ ∀ a : ↥s, U (a : X) = u a := by
+  have : Nonempty ↥s := hs.to_subtype
+  let U : X → ℝ := fun x =>
+    Finset.univ.inf' Finset.univ_nonempty fun a : ↥s => u a + dist x (a : X)
+  have hU_lip : IsOneLipschitz U := by
+    rw [isOneLipschitz_iff_sub_le]
+    intro x y
+    obtain ⟨a, -, ha⟩ := Finset.exists_mem_eq_inf' Finset.univ_nonempty
+      (fun a : ↥s => u a + dist y (a : X))
+    have hle : U x ≤ u a + dist x (a : X) := Finset.inf'_le _ (Finset.mem_univ a)
+    have htri : dist x (a : X) ≤ dist x y + dist y (a : X) := dist_triangle x y (a : X)
+    have hUy : U y = u a + dist y (a : X) := ha
+    linarith
+  refine ⟨U, (lipschitzWith_one_iff_isOneLipschitz U).mpr hU_lip, fun a => ?_⟩
+  apply le_antisymm
+  · have hle : U (a : X) ≤ u a + dist (a : X) (a : X) := Finset.inf'_le _ (Finset.mem_univ a)
+    simpa using hle
+  · refine Finset.le_inf' _ _ fun b _ => ?_
+    have hba := (isOneLipschitz_iff_sub_le u).mp hu a b
+    have hdist : dist a b = dist (a : X) (b : X) := rfl
+    linarith
+
+omit [CompactSpace X] in
+/-- For a measurable quantizer `q : X → ↥s`, the integral of `g (q x)` against `μ` equals the
+weighted finite sum `∑ a : ↥s, (μ (q ⁻¹' {a})).toReal * g a`. -/
+private lemma integral_comp_quantizer {s : Finset X} {q : X → ↥s} (hq : Measurable q)
+    (μ : Measure X) [IsProbabilityMeasure μ] (g : X → ℝ) :
+    ∫ x, g (q x : X) ∂μ = ∑ a : ↥s, (μ (q ⁻¹' {a})).toReal * g (a : X) := by
+  have hsum : (fun x : X => g (q x : X)) =
+      fun x : X => ∑ a : ↥s, (q ⁻¹' {a}).indicator (fun _ => g (a : X)) x := by
+    funext x
+    symm
+    rw [Finset.sum_eq_single (q x)]
+    · simp [Set.indicator_of_mem]
+    · intro a _ ha
+      exact Set.indicator_of_notMem (by simp [Ne.symm ha]) _
+    · intro h; exact (h (Finset.mem_univ _)).elim
+  rw [hsum, integral_finsetSum]
+  · refine Finset.sum_congr rfl fun a _ => ?_
+    have hma : MeasurableSet (q ⁻¹' ({a} : Set ↥s)) := hq (measurableSet_singleton a)
+    rw [integral_indicator_const _ hma, smul_eq_mul, Measure.real]
+  · intro a _
+    exact (integrable_const _).indicator (hq (measurableSet_singleton a))
+
+/-- Single-step finite `ε`-net approximation: for every `ε > 0`, there exists a discrete atomic
+probability measure `P` on `X × X` whose marginals are `ε`-close in integral to `μ` and `ν` (for
+every continuous function, via the quantizer `q`) and whose transport cost is at most
+`krDual μ ν + 2 * ε`. -/
+private lemma exists_eps_approx_coupling (μ ν : Measure X)
+    [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] {ε : ℝ} (hε : 0 < ε) :
+    ∃ (P : ProbabilityMeasure (X × X)) (s : Finset X) (q : X → ↥s),
+      Measurable q ∧
+      (∀ x : X, dist x (q x : X) < ε) ∧
+      (∀ g : X → ℝ, Continuous g →
+        ∫ x, g x ∂((P : Measure (X × X)).map Prod.fst) = ∫ x, g (q x : X) ∂μ) ∧
+      (∀ g : X → ℝ, Continuous g →
+        ∫ x, g x ∂((P : Measure (X × X)).map Prod.snd) = ∫ x, g (q x : X) ∂ν) ∧
+      borelTransportCost (P : Measure (X × X)) ≤ krDual μ ν + 2 * ε := by
+  have : Nonempty X := nonempty_of_isProbabilityMeasure μ
+  obtain ⟨s, q, hq_meas, hq_dist⟩ := exists_measurable_eps_quantizer (X := X) hε
+  have hs_ne : s.Nonempty := by
+    obtain ⟨x⟩ := ‹Nonempty X›
+    exact ⟨(q x : X), (q x).2⟩
+  let wμ : ↥s → ℝ := fun a => (μ (q ⁻¹' {a})).toReal
+  let wν : ↥s → ℝ := fun a => (ν (q ⁻¹' {a})).toReal
+  have hwμ_nonneg : ∀ a : ↥s, 0 ≤ wμ a := fun _ => ENNReal.toReal_nonneg
+  have hwν_nonneg : ∀ a : ↥s, 0 ≤ wν a := fun _ => ENNReal.toReal_nonneg
+  have hsum_wμ : ∑ a : ↥s, wμ a = 1 := by
+    have h := integral_comp_quantizer hq_meas μ (fun _ => (1 : ℝ))
+    simp only [mul_one, integral_const, probReal_univ, one_smul] at h
+    exact h.symm
+  have hsum_wν : ∑ a : ↥s, wν a = 1 := by
+    have h := integral_comp_quantizer hq_meas ν (fun _ => (1 : ℝ))
+    simp only [mul_one, integral_const, probReal_univ, one_smul] at h
+    exact h.symm
+  have hbal : ∑ a : ↥s, wμ a = ∑ a : ↥s, wν a := hsum_wμ.trans hsum_wν.symm
+  obtain ⟨πf, uf, hoptf, huf_lip, heqf, -⟩ :=
+    kantorovich_rubinstein_duality hwμ_nonneg hwν_nonneg hbal
+  obtain ⟨U, hU_lip, hU_eq⟩ := exists_mcshane_extension hs_ne huf_lip
+  let Pm : Measure (X × X) :=
+    ∑ a : ↥s, ∑ b : ↥s, ENNReal.ofReal (πf a b) • Measure.dirac ((a : X), (b : X))
+  have hPm_prob : IsProbabilityMeasure Pm := by
+    constructor
+    simp only [Pm, Measure.finsetSum_apply, Measure.smul_apply, smul_eq_mul,
+      Measure.dirac_apply' _ MeasurableSet.univ, Set.indicator_univ, Pi.one_apply, mul_one]
+    have h1 : ∀ a : ↥s,
+        ∑ b : ↥s, ENNReal.ofReal (πf a b) = ENNReal.ofReal (∑ b : ↥s, πf a b) := fun a =>
+      (ENNReal.ofReal_sum_of_nonneg fun b _ => hoptf.1.1 a b).symm
+    simp_rw [h1, hoptf.1.2.1]
+    rw [← ENNReal.ofReal_sum_of_nonneg fun a _ => hwμ_nonneg a, hsum_wμ, ENNReal.ofReal_one]
+  let P : ProbabilityMeasure (X × X) := ⟨Pm, hPm_prob⟩
+  have hfst : Pm.map Prod.fst = ∑ a : ↥s, ENNReal.ofReal (wμ a) • Measure.dirac (a : X) := by
+    unfold Pm
+    rw [Measure.map_finset_sum measurable_fst.aemeasurable]
+    refine Finset.sum_congr rfl fun a _ => ?_
+    rw [Measure.map_finset_sum measurable_fst.aemeasurable]
+    have hterm : ∀ b : ↥s,
+        Measure.map Prod.fst (ENNReal.ofReal (πf a b) • Measure.dirac ((a : X), (b : X))) =
+          ENNReal.ofReal (πf a b) • Measure.dirac (a : X) := fun b => by
+      rw [Measure.map_smul _ measurable_fst.aemeasurable, Measure.map_dirac]
+    simp_rw [hterm, ← Finset.sum_smul,
+      ← ENNReal.ofReal_sum_of_nonneg fun b _ => hoptf.1.1 a b, hoptf.1.2.1 a]
+  have hsnd : Pm.map Prod.snd = ∑ b : ↥s, ENNReal.ofReal (wν b) • Measure.dirac (b : X) := by
+    unfold Pm
+    rw [Measure.map_finset_sum measurable_snd.aemeasurable]
+    simp_rw [Measure.map_finset_sum measurable_snd.aemeasurable]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun b _ => ?_
+    have hterm : ∀ a : ↥s,
+        Measure.map Prod.snd (ENNReal.ofReal (πf a b) • Measure.dirac ((a : X), (b : X))) =
+          ENNReal.ofReal (πf a b) • Measure.dirac (b : X) := fun a => by
+      rw [Measure.map_smul _ measurable_snd.aemeasurable, Measure.map_dirac]
+    simp_rw [hterm, ← Finset.sum_smul,
+      ← ENNReal.ofReal_sum_of_nonneg fun a _ => hoptf.1.1 a b, hoptf.1.2.2 b]
+  have hint_fst : ∀ g : X → ℝ, Continuous g →
+      ∫ x, g x ∂(Pm.map Prod.fst) = ∫ x, g (q x : X) ∂μ := by
+    intro g hg
+    rw [hfst, integral_finsetSum_measure (fun a _ => by
+      have : IsFiniteMeasure (ENNReal.ofReal (wμ a) • Measure.dirac (a : X)) :=
+        ⟨by simp [ENNReal.ofReal_lt_top]⟩
+      exact integrable_of_continuous hg)]
+    rw [integral_comp_quantizer hq_meas μ g]
+    refine Finset.sum_congr rfl fun a _ => ?_
+    rw [integral_smul_measure, integral_dirac, ENNReal.toReal_ofReal (hwμ_nonneg a), smul_eq_mul]
+  have hint_snd : ∀ g : X → ℝ, Continuous g →
+      ∫ x, g x ∂(Pm.map Prod.snd) = ∫ x, g (q x : X) ∂ν := by
+    intro g hg
+    rw [hsnd, integral_finsetSum_measure (fun b _ => by
+      have : IsFiniteMeasure (ENNReal.ofReal (wν b) • Measure.dirac (b : X)) :=
+        ⟨by simp [ENNReal.ofReal_lt_top]⟩
+      exact integrable_of_continuous hg)]
+    rw [integral_comp_quantizer hq_meas ν g]
+    refine Finset.sum_congr rfl fun b _ => ?_
+    rw [integral_smul_measure, integral_dirac, ENNReal.toReal_ofReal (hwν_nonneg b), smul_eq_mul]
+  have hcost_eq : borelTransportCost Pm = transportCost dist πf := by
+    unfold borelTransportCost Pm transportCost
+    rw [integral_finsetSum_measure (fun a _ => by
+      have : IsFiniteMeasure
+          (∑ b : ↥s, ENNReal.ofReal (πf a b) • Measure.dirac ((a : X), (b : X))) := by
+        constructor
+        simp only [Measure.finsetSum_apply, Measure.smul_apply, smul_eq_mul,
+          Measure.dirac_apply' _ MeasurableSet.univ, Set.indicator_univ, Pi.one_apply, mul_one]
+        exact ENNReal.sum_lt_top.mpr fun _ _ => ENNReal.ofReal_lt_top
+      exact integrable_of_continuous continuous_dist)]
+    refine Finset.sum_congr rfl fun a _ => ?_
+    rw [integral_finsetSum_measure (fun b _ => by
+      have : IsFiniteMeasure (ENNReal.ofReal (πf a b) • Measure.dirac ((a : X), (b : X))) :=
+        ⟨by simp [ENNReal.ofReal_lt_top]⟩
+      exact integrable_of_continuous continuous_dist)]
+    refine Finset.sum_congr rfl fun b _ => ?_
+    rw [integral_smul_measure, integral_dirac, ENNReal.toReal_ofReal (hoptf.1.1 a b), smul_eq_mul,
+      mul_comm]
+    rfl
+  have hU_approx_μ : ∫ x, U (q x : X) ∂μ - ∫ x, U x ∂μ ≤ ε := by
+    have hUq_int : Integrable (fun x => U (q x : X)) μ := by
+      have hsum : (fun x : X => U (q x : X)) =
+          fun x : X => ∑ a : ↥s, (q ⁻¹' {a}).indicator (fun _ => U (a : X)) x := by
+        funext x; symm
+        rw [Finset.sum_eq_single (q x)]
+        · simp [Set.indicator_of_mem]
+        · intro a _ ha; exact Set.indicator_of_notMem (by simp [Ne.symm ha]) _
+        · intro h; exact (h (Finset.mem_univ _)).elim
+      rw [hsum]
+      exact integrable_finsetSum _ fun a _ =>
+        (integrable_const _).indicator (hq_meas (measurableSet_singleton a))
+    rw [← integral_sub hUq_int (integrable_of_continuous hU_lip.continuous)]
+    calc
+      ∫ x, (U (q x : X) - U x) ∂μ ≤ ∫ _ : X, ε ∂μ := by
+        refine integral_mono (hUq_int.sub (integrable_of_continuous hU_lip.continuous))
+          (integrable_const ε) fun x => ?_
+        have hlip := (lipschitzWith_one_iff_isOneLipschitz U).mp hU_lip (q x : X) x
+        have h1 : U (q x : X) - U x ≤ dist (q x : X) x := (le_abs_self _).trans hlip
+        rw [dist_comm] at h1
+        exact h1.trans (hq_dist x).le
+      _ = ε := by simp
+  have hU_approx_ν : ∫ x, U x ∂ν - ∫ x, U (q x : X) ∂ν ≤ ε := by
+    have hUq_int : Integrable (fun x => U (q x : X)) ν := by
+      have hsum : (fun x : X => U (q x : X)) =
+          fun x : X => ∑ a : ↥s, (q ⁻¹' {a}).indicator (fun _ => U (a : X)) x := by
+        funext x; symm
+        rw [Finset.sum_eq_single (q x)]
+        · simp [Set.indicator_of_mem]
+        · intro a _ ha; exact Set.indicator_of_notMem (by simp [Ne.symm ha]) _
+        · intro h; exact (h (Finset.mem_univ _)).elim
+      rw [hsum]
+      exact integrable_finsetSum _ fun a _ =>
+        (integrable_const _).indicator (hq_meas (measurableSet_singleton a))
+    rw [← integral_sub (integrable_of_continuous hU_lip.continuous) hUq_int]
+    calc
+      ∫ x, (U x - U (q x : X)) ∂ν ≤ ∫ _ : X, ε ∂ν := by
+        refine integral_mono ((integrable_of_continuous hU_lip.continuous).sub hUq_int)
+          (integrable_const ε) fun x => ?_
+        have hlip := (lipschitzWith_one_iff_isOneLipschitz U).mp hU_lip x (q x : X)
+        exact ((le_abs_self _).trans hlip).trans (hq_dist x).le
+      _ = ε := by simp
+  have hU_dual_eq :
+      (∫ x, U (q x : X) ∂μ) - (∫ x, U (q x : X) ∂ν) = transportCost dist πf := by
+    rw [integral_comp_quantizer hq_meas μ U, integral_comp_quantizer hq_meas ν U, ← heqf,
+      ← Finset.sum_sub_distrib]
+    refine Finset.sum_congr rfl fun a _ => ?_
+    rw [hU_eq a]
+    ring
+  have hU_le_krDual : (∫ x, U x ∂μ) - (∫ x, U x ∂ν) ≤ krDual μ ν := by
+    unfold krDual
+    refine le_csSup ?_ ⟨U, hU_lip, rfl⟩
+    refine ⟨borelTransportCost (μ.prod ν), ?_⟩
+    rintro t ⟨f, hf, rfl⟩
+    exact borel_kantorovich_rubinstein_weak (prod_isBorelCoupling μ ν) hf
+  refine ⟨P, s, q, hq_meas, hq_dist, hint_fst, hint_snd, ?_⟩
+  change borelTransportCost Pm ≤ krDual μ ν + 2 * ε
+  linarith
+
+/-! #### 7.4 Arzelà–Ascoli compactness of normalized 1-Lipschitz potentials and strong duality -/
+
+omit [MeasurableSpace X] [BorelSpace X] in
+/-- The set of 1-Lipschitz continuous functions vanishing at a basepoint `x₀` is compact in
+`C(X, ℝ)` by Arzelà–Ascoli. -/
+private lemma isCompact_oneLipschitz_zero (x₀ : X) :
+    IsCompact {f : C(X, ℝ) | LipschitzWith 1 f ∧ f x₀ = 0} := by
+  let S : Set C(X, ℝ) := {f | LipschitzWith 1 f ∧ f x₀ = 0}
+  refine ArzelaAscoli.isCompact_of_equicontinuous S ?_ ?_
+  · let D : ℝ := Metric.diam (Set.univ : Set X)
+    have hD_sub : ContinuousMap.toFun '' S ⊆ Set.univ.pi fun _ : X => Set.Icc (-D) D := by
+      rintro _ ⟨f, ⟨hflip, hfx₀⟩, rfl⟩ x _
+      have h1 : |f x| ≤ dist x x₀ := by
+        simpa [hfx₀] using (lipschitzWith_one_iff_isOneLipschitz f).mp hflip x x₀
+      have h2 : dist x x₀ ≤ D :=
+        Metric.dist_le_diam_of_mem isCompact_univ.isBounded (Set.mem_univ x) (Set.mem_univ x₀)
+      exact abs_le.mp (h1.trans h2)
+    have hclosed : IsClosed (ContinuousMap.toFun '' S) := by
+      have heq : ContinuousMap.toFun '' S =
+          (⋂ x : X, ⋂ y : X, {g : X → ℝ | |g x - g y| ≤ dist x y}) ∩
+            {g : X → ℝ | g x₀ = 0} := by
+        ext g
+        simp only [Set.mem_image, S, Set.mem_ofPred_eq, Set.mem_inter_iff, Set.mem_iInter]
+        constructor
+        · rintro ⟨f, ⟨hflip, hfx₀⟩, rfl⟩
+          exact ⟨fun x y => (lipschitzWith_one_iff_isOneLipschitz f).mp hflip x y, hfx₀⟩
+        · rintro ⟨hlip, hgx₀⟩
+          have hlip' : LipschitzWith 1 g := (lipschitzWith_one_iff_isOneLipschitz g).mpr hlip
+          exact ⟨⟨g, hlip'.continuous⟩, ⟨hlip', hgx₀⟩, rfl⟩
+      rw [heq]
+      refine (isClosed_iInter fun x => isClosed_iInter fun y => ?_).inter ?_
+      · exact isClosed_le ((continuous_apply x).sub (continuous_apply y)).abs continuous_const
+      · exact isClosed_eq (continuous_apply x₀) continuous_const
+    exact (isCompact_univ_pi fun _ => isCompact_Icc).of_isClosed_subset hclosed hD_sub
+  · refine UniformEquicontinuous.equicontinuous ?_
+    rw [Metric.uniformEquicontinuous_iff]
+    intro ε hε
+    refine ⟨ε, hε, fun x y hxy ⟨f, hflip, _⟩ => ?_⟩
+    have h := (lipschitzWith_iff_dist_le_mul.mp hflip) x y
+    simp only [NNReal.coe_one, one_mul] at h
+    exact h.trans_lt hxy
+
+/-- **Strong Kantorovich–Rubinstein duality on a general compact metric space.** For any Borel
+probability measures `μ, ν` on a compact metric space `X`, `borelWasserstein μ ν = krDual μ ν`
+and the dual supremum is attained by a 1-Lipschitz potential `u : X → ℝ`. -/
+theorem borel_kantorovich_rubinstein_duality (μ ν : Measure X)
+    [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] :
+    borelWasserstein μ ν = krDual μ ν ∧
+      ∃ u : X → ℝ, LipschitzWith 1 u ∧
+        (∫ x, u x ∂μ) - (∫ x, u x ∂ν) = borelWasserstein μ ν := by
+  have : Nonempty X := nonempty_of_isProbabilityMeasure μ
+  let μp : ProbabilityMeasure X := ⟨μ, inferInstance⟩
+  let νp : ProbabilityMeasure X := ⟨ν, inferInstance⟩
+  -- Step 1: Build the `1 / (n + 1)`-quantized couplings and pass to a weak-* cluster point.
+  have hseq : ∀ n : ℕ, ∃ (P : ProbabilityMeasure (X × X)) (s : Finset X) (q : X → ↥s),
+      Measurable q ∧
+      (∀ x : X, dist x (q x : X) < 1 / ((n : ℝ) + 1)) ∧
+      (∀ g : X → ℝ, Continuous g →
+        ∫ x, g x ∂((P : Measure (X × X)).map Prod.fst) = ∫ x, g (q x : X) ∂μ) ∧
+      (∀ g : X → ℝ, Continuous g →
+        ∫ x, g x ∂((P : Measure (X × X)).map Prod.snd) = ∫ x, g (q x : X) ∂ν) ∧
+      borelTransportCost (P : Measure (X × X)) ≤ krDual μ ν + 2 / ((n : ℝ) + 1) := by
+    intro n
+    have hε : (0 : ℝ) < 1 / ((n : ℝ) + 1) := by positivity
+    obtain ⟨P, s, q, hqm, hqd, hfst, hsnd, hcost⟩ := exists_eps_approx_coupling μ ν hε
+    refine ⟨P, s, q, hqm, hqd, hfst, hsnd, ?_⟩
+    rw [mul_one_div] at hcost
+    exact hcost
+  choose P s q hqm hqd hfst hsnd hcost using hseq
+  -- Step 2: Show the marginals `(P n).map Prod.fst` and `(P n).map Prod.snd` converge weakly.
+  have htend_marginal : ∀ (ρp : ProbabilityMeasure X) (proj : X × X → X)
+      (f_int : ∀ (n : ℕ) (g : X → ℝ), Continuous g →
+        ∫ x, g x ∂((P n : Measure (X × X)).map proj) =
+          ∫ x, g (q n x : X) ∂(ρp : Measure X)),
+      Tendsto (fun n => (P n).map proj) atTop (𝓝 ρp) := by
+    intro ρp proj f_int
+    rw [ProbabilityMeasure.tendsto_iff_forall_integral_tendsto]
+    intro g
+    rw [Metric.tendsto_atTop]
+    intro δ hδ
+    have huc : UniformContinuous g := CompactSpace.uniformContinuous_of_continuous g.continuous
+    rw [Metric.uniformContinuous_iff] at huc
+    obtain ⟨η, hη, hηg⟩ := huc (δ / 2) (half_pos hδ)
+    obtain ⟨N, hN⟩ := exists_nat_one_div_lt hη
+    refine ⟨N, fun n hn => ?_⟩
+    have hεlt : 1 / ((n : ℝ) + 1) < η := by
+      calc
+        1 / ((n : ℝ) + 1) ≤ 1 / ((N : ℝ) + 1) :=
+          one_div_le_one_div_of_le (by positivity) (by exact_mod_cast Nat.add_le_add_right hn 1)
+        _ < η := hN
+    have hmap : ∫ x, g x ∂(((P n).map proj : ProbabilityMeasure X) : Measure X) =
+        ∫ x, g (q n x : X) ∂(ρp : Measure X) := by
+      rw [ProbabilityMeasure.toMeasure_map]
+      exact f_int n g g.continuous
+    rw [hmap, Real.dist_eq]
+    have hgq_int : Integrable (fun x => g (q n x : X)) (ρp : Measure X) := by
+      have hsum : (fun x : X => g (q n x : X)) =
+          fun x : X => ∑ a : ↥(s n), (q n ⁻¹' {a}).indicator (fun _ => g (a : X)) x := by
+        funext x; symm
+        rw [Finset.sum_eq_single (q n x)]
+        · simp [Set.indicator_of_mem]
+        · intro a _ ha; exact Set.indicator_of_notMem (by simp [Ne.symm ha]) _
+        · intro h; exact (h (Finset.mem_univ _)).elim
+      rw [hsum]
+      exact integrable_finsetSum _ fun a _ =>
+        (integrable_const _).indicator (hqm n (measurableSet_singleton a))
+    rw [← integral_sub hgq_int (integrable_of_continuous g.continuous)]
+    have hle : |∫ x, (g (q n x : X) - g x) ∂(ρp : Measure X)| ≤ δ / 2 := by
+      calc
+        |∫ x, (g (q n x : X) - g x) ∂(ρp : Measure X)|
+            ≤ ∫ x, |g (q n x : X) - g x| ∂(ρp : Measure X) := abs_integral_le_integral_abs
+        _ ≤ ∫ _ : X, (δ / 2) ∂(ρp : Measure X) := by
+            refine integral_mono
+              (hgq_int.sub (integrable_of_continuous g.continuous)).abs
+              (integrable_const _) fun x => ?_
+            have hd : dist (q n x : X) x < η := by
+              rw [dist_comm]; exact (hqd n x).trans hεlt
+            exact (hηg hd).le
+        _ = δ / 2 := by simp
+    linarith
+  have htend_fst : Tendsto (fun n => (P n).map Prod.fst) atTop (𝓝 μp) :=
+    htend_marginal μp Prod.fst hfst
+  have htend_snd : Tendsto (fun n => (P n).map Prod.snd) atTop (𝓝 νp) :=
+    htend_marginal νp Prod.snd hsnd
+  -- Step 3: Extract a weak-* cluster point `PStar` in compact `ProbabilityMeasure (X × X)`.
+  have hcp_ex : ∃ PStar ∈ (Set.univ : Set (ProbabilityMeasure (X × X))),
+      ClusterPt PStar (Filter.map P atTop) :=
+    isCompact_univ (f := Filter.map P atTop) (by simp)
+  obtain ⟨PStar, -, hcp⟩ := hcp_ex
+  let l : Filter (ProbabilityMeasure (X × X)) := 𝓝 PStar ⊓ Filter.map P atTop
+  have hl_ne : l.NeBot := hcp
+  have hPStar_fst : (PStar : Measure (X × X)).map Prod.fst = μ := by
+    have h1 : Tendsto (fun π : ProbabilityMeasure (X × X) => π.map Prod.fst) l
+        (𝓝 (PStar.map Prod.fst)) :=
+      (ProbabilityMeasure.continuous_map continuous_fst).continuousAt.tendsto.mono_left
+        inf_le_left
+    have h2 : Tendsto (fun π : ProbabilityMeasure (X × X) => π.map Prod.fst) l (𝓝 μp) :=
+      (show Tendsto (fun π : ProbabilityMeasure (X × X) => π.map Prod.fst)
+          (Filter.map P atTop) (𝓝 μp) by
+        rw [tendsto_map'_iff]; exact htend_fst).mono_left inf_le_right
+    have heq : PStar.map Prod.fst = μp := tendsto_nhds_unique h1 h2
+    simpa [ProbabilityMeasure.toMeasure_map, μp] using congrArg Subtype.val heq
+  have hPStar_snd : (PStar : Measure (X × X)).map Prod.snd = ν := by
+    have h1 : Tendsto (fun π : ProbabilityMeasure (X × X) => π.map Prod.snd) l
+        (𝓝 (PStar.map Prod.snd)) :=
+      (ProbabilityMeasure.continuous_map continuous_snd).continuousAt.tendsto.mono_left
+        inf_le_left
+    have h2 : Tendsto (fun π : ProbabilityMeasure (X × X) => π.map Prod.snd) l (𝓝 νp) :=
+      (show Tendsto (fun π : ProbabilityMeasure (X × X) => π.map Prod.snd)
+          (Filter.map P atTop) (𝓝 νp) by
+        rw [tendsto_map'_iff]; exact htend_snd).mono_left inf_le_right
+    have heq : PStar.map Prod.snd = νp := tendsto_nhds_unique h1 h2
+    simpa [ProbabilityMeasure.toMeasure_map, νp] using congrArg Subtype.val heq
+  have hPStar_coup : IsBorelCoupling μ ν (PStar : Measure (X × X)) :=
+    ⟨PStar.prop, hPStar_fst, hPStar_snd⟩
+  have hcost_le : borelTransportCost (PStar : Measure (X × X)) ≤ krDual μ ν := by
+    refine le_of_forall_pos_le_add fun δ hδ => ?_
+    have hlim : Tendsto (fun π : ProbabilityMeasure (X × X) =>
+        borelTransportCost (π : Measure (X × X))) l
+        (𝓝 (borelTransportCost (PStar : Measure (X × X)))) :=
+      continuous_borelTransportCost.continuousAt.tendsto.mono_left inf_le_left
+    have hev_nat : ∀ᶠ n : ℕ in atTop,
+        borelTransportCost (P n : Measure (X × X)) ≤ krDual μ ν + δ := by
+      obtain ⟨N, hN⟩ := exists_nat_one_div_lt (half_pos hδ)
+      refine Filter.eventually_atTop.mpr ⟨N, fun n hn => ?_⟩
+      have h1 : 1 / ((n : ℝ) + 1) ≤ 1 / ((N : ℝ) + 1) :=
+        one_div_le_one_div_of_le (by positivity) (by exact_mod_cast Nat.add_le_add_right hn 1)
+      have h2 : 2 / ((n : ℝ) + 1) ≤ δ := by
+        have : 2 / ((n : ℝ) + 1) = 2 * (1 / ((n : ℝ) + 1)) := by ring
+        linarith
+      exact (hcost n).trans (by linarith)
+    have hev : ∀ᶠ π : ProbabilityMeasure (X × X) in l,
+        borelTransportCost (π : Measure (X × X)) ≤ krDual μ ν + δ :=
+      Filter.mem_inf_of_right (Filter.eventually_map.mpr hev_nat)
+    exact le_of_tendsto hlim hev
+  have hW_le : borelWasserstein μ ν ≤ borelTransportCost (PStar : Measure (X × X)) := by
+    unfold borelWasserstein
+    refine csInf_le ⟨0, ?_⟩ ⟨(PStar : Measure (X × X)), hPStar_coup, rfl⟩
+    rintro t ⟨π, _, rfl⟩
+    exact integral_nonneg fun _ => dist_nonneg
+  have hduality : borelWasserstein μ ν = krDual μ ν :=
+    le_antisymm (hW_le.trans hcost_le) (krDual_le_borelWasserstein μ ν)
+  -- Step 4: Attainment of the dual supremum by a 1-Lipschitz potential via Arzelà–Ascoli.
+  obtain ⟨x₀⟩ := ‹Nonempty X›
+  let L : Set C(X, ℝ) := {f | LipschitzWith 1 f ∧ f x₀ = 0}
+  have hL_comp : IsCompact L := isCompact_oneLipschitz_zero x₀
+  have h0lip : LipschitzWith 1 ((0 : C(X, ℝ)) : X → ℝ) :=
+    (lipschitzWith_one_iff_isOneLipschitz _).mpr fun _ _ => by simp
+  have hL_ne : L.Nonempty := ⟨0, h0lip, rfl⟩
+  let J : C(X, ℝ) → ℝ := fun f => (∫ x, f x ∂μ) - (∫ x, f x ∂ν)
+  have hJ_cont : Continuous J := by
+    rw [Metric.continuous_iff]
+    intro f ε hε
+    refine ⟨ε / 3, by positivity, fun g hg => ?_⟩
+    rw [Real.dist_eq]
+    have hdiff : J g - J f = (∫ x, (g x - f x) ∂μ) - (∫ x, (g x - f x) ∂ν) := by
+      simp only [J]
+      rw [integral_sub (integrable_of_continuous g.continuous)
+          (integrable_of_continuous f.continuous),
+        integral_sub (integrable_of_continuous g.continuous)
+          (integrable_of_continuous f.continuous)]
+      ring
+    have hbd_μ : |∫ x, (g x - f x) ∂μ| ≤ dist g f := by
+      calc
+        |∫ x, (g x - f x) ∂μ| ≤ ∫ x, |g x - f x| ∂μ := abs_integral_le_integral_abs
+        _ ≤ ∫ _ : X, dist g f ∂μ := by
+          refine integral_mono
+            ((integrable_of_continuous g.continuous).sub
+              (integrable_of_continuous f.continuous)).abs
+            (integrable_const _) fun x => ?_
+          have h := ContinuousMap.dist_apply_le_dist (f := g) (g := f) x
+          rw [Real.dist_eq] at h
+          exact h
+        _ = dist g f := by simp
+    have hbd_ν : |∫ x, (g x - f x) ∂ν| ≤ dist g f := by
+      calc
+        |∫ x, (g x - f x) ∂ν| ≤ ∫ x, |g x - f x| ∂ν := abs_integral_le_integral_abs
+        _ ≤ ∫ _ : X, dist g f ∂ν := by
+          refine integral_mono
+            ((integrable_of_continuous g.continuous).sub
+              (integrable_of_continuous f.continuous)).abs
+            (integrable_const _) fun x => ?_
+          have h := ContinuousMap.dist_apply_le_dist (f := g) (g := f) x
+          rw [Real.dist_eq] at h
+          exact h
+        _ = dist g f := by simp
+    have htri : |J g - J f| ≤ |∫ x, (g x - f x) ∂μ| + |∫ x, (g x - f x) ∂ν| := by
+      rw [hdiff]; exact abs_sub _ _
+    linarith
+  obtain ⟨uStar, huStar_mem, huStar_max⟩ := hL_comp.exists_isMaxOn hL_ne hJ_cont.continuousOn
+  have huStar_eq : (∫ x, uStar x ∂μ) - (∫ x, uStar x ∂ν) = krDual μ ν := by
+    apply le_antisymm
+    · unfold krDual
+      refine le_csSup ?_ ⟨uStar, huStar_mem.1, rfl⟩
+      refine ⟨borelTransportCost (μ.prod ν), ?_⟩
+      rintro t ⟨f, hf, rfl⟩
+      exact borel_kantorovich_rubinstein_weak (prod_isBorelCoupling μ ν) hf
+    · unfold krDual
+      have h0lip' : LipschitzWith 1 (0 : X → ℝ) :=
+        (lipschitzWith_one_iff_isOneLipschitz (0 : X → ℝ)).mpr fun _ _ => by simp
+      refine csSup_le ⟨0, 0, h0lip', by simp⟩ ?_
+      rintro t ⟨f, hf, rfl⟩
+      let f0 : C(X, ℝ) := ⟨fun x => f x - f x₀, hf.continuous.sub continuous_const⟩
+      have hf0_mem : f0 ∈ L := by
+        refine ⟨?_, sub_self _⟩
+        rw [lipschitzWith_one_iff_isOneLipschitz]
+        intro x y
+        simpa [f0] using (lipschitzWith_one_iff_isOneLipschitz f).mp hf x y
+      have hJ_eq : J f0 = (∫ x, f x ∂μ) - (∫ x, f x ∂ν) := by
+        simp only [J, f0, ContinuousMap.coe_mk]
+        rw [integral_sub (integrable_of_continuous hf.continuous) (integrable_const _),
+          integral_sub (integrable_of_continuous hf.continuous) (integrable_const _)]
+        simp
+      rw [← hJ_eq]
+      exact huStar_max hf0_mem
+  exact ⟨hduality, uStar, huStar_mem.1, huStar_eq.trans hduality.symm⟩
+
+/-- **Dual maximum characterization of the Wasserstein-1 distance** on a compact metric space:
+`borelWasserstein μ ν` is the attained maximum of `∫ f dμ - ∫ f dν` over all 1-Lipschitz
+functions `f : X → ℝ`. -/
+theorem borelWasserstein_isGreatest_lipschitz (μ ν : Measure X)
+    [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] :
+    IsGreatest
+      {t : ℝ | ∃ f : X → ℝ, LipschitzWith 1 f ∧
+        (∫ x, f x ∂μ) - (∫ x, f x ∂ν) = t}
+      (borelWasserstein μ ν) := by
+  obtain ⟨_, u, hu, heq⟩ := borel_kantorovich_rubinstein_duality μ ν
+  refine ⟨⟨u, hu, heq⟩, ?_⟩
+  rintro t ⟨f, hf, rfl⟩
+  obtain ⟨π, hopt⟩ := exists_optimal_borelCoupling μ ν
+  rw [borelWasserstein_eq_of_isOptimalBorelCoupling hopt]
+  exact borel_kantorovich_rubinstein_weak hopt.1 hf
+
+/-! #### 7.5 Kantorovich (1942) potential & support criterion on compact metric spaces -/
+
+/-- **Kantorovich's 1942 Potential Criterion (general compact metric space, a.e. form).** A Borel
+coupling `π` between `μ` and `ν` is optimal for the distance cost if and only if there exists a
+1-Lipschitz potential `u : X → ℝ` with `u x - u y = dist x y` for `π`-almost every `(x, y)`. -/
+theorem borel_kantorovich_1942_potential_criterion {μ ν : Measure X}
+    [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
+    {π : Measure (X × X)} (hπ : IsBorelCoupling μ ν π) :
+    IsOptimalBorelCoupling μ ν π ↔
+      ∃ u : X → ℝ, LipschitzWith 1 u ∧ ∀ᵐ p ∂π, u p.1 - u p.2 = dist p.1 p.2 := by
+  have : IsProbabilityMeasure π := hπ.1
+  constructor
+  · intro hopt
+    obtain ⟨_, u, hu, heq⟩ := borel_kantorovich_rubinstein_duality μ ν
+    rw [borelWasserstein_eq_of_isOptimalBorelCoupling hopt] at heq
+    refine ⟨u, hu, ?_⟩
+    let g : X × X → ℝ := fun p => dist p.1 p.2 - (u p.1 - u p.2)
+    have hg_nonneg : 0 ≤ g := fun p => by
+      have hlip := (lipschitzWith_one_iff_isOneLipschitz u).mp hu p.1 p.2
+      have hle : u p.1 - u p.2 ≤ dist p.1 p.2 := (le_abs_self _).trans hlip
+      change 0 ≤ dist p.1 p.2 - (u p.1 - u p.2)
+      linarith
+    have hg_int : Integrable g π :=
+      integrable_of_continuous (continuous_dist.sub
+        ((hu.continuous.comp continuous_fst).sub (hu.continuous.comp continuous_snd)))
+    have hg_zero : ∫ p, g p ∂π = 0 := by
+      have hsub : ∫ p, g p ∂π =
+          borelTransportCost π - ∫ p : X × X, (u p.1 - u p.2) ∂π := by
+        unfold g borelTransportCost
+        exact integral_sub (integrable_of_continuous continuous_dist)
+          (integrable_of_continuous
+            ((hu.continuous.comp continuous_fst).sub (hu.continuous.comp continuous_snd)))
+      rw [hsub, ← integral_sub_marginals hπ hu.continuous, heq, sub_self]
+    have hae : g =ᵐ[π] 0 := (integral_eq_zero_iff_of_nonneg hg_nonneg hg_int).mp hg_zero
+    filter_upwards [hae] with p hp
+    change dist p.1 p.2 - (u p.1 - u p.2) = 0 at hp
+    linarith
+  · rintro ⟨u, hu, hae⟩
+    refine ⟨hπ, fun π' hπ' => ?_⟩
+    have heq : (∫ x, u x ∂μ) - (∫ x, u x ∂ν) = borelTransportCost π := by
+      rw [integral_sub_marginals hπ hu.continuous]
+      exact integral_congr_ae hae
+    rw [← heq]
+    exact borel_kantorovich_rubinstein_weak hπ' hu
+
+/-- **Kantorovich's 1942 Support Criterion (general compact metric space).** A Borel coupling `π`
+between `μ` and `ν` is optimal if and only if there exists a 1-Lipschitz potential `u : X → ℝ`
+such that `u p.1 - u p.2 = dist p.1 p.2` everywhere on the topological support `π.support`. -/
+theorem borel_kantorovich_1942_support_criterion {μ ν : Measure X}
+    [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
+    {π : Measure (X × X)} (hπ : IsBorelCoupling μ ν π) :
+    IsOptimalBorelCoupling μ ν π ↔
+      ∃ u : X → ℝ, LipschitzWith 1 u ∧
+        ∀ p ∈ π.support, u p.1 - u p.2 = dist p.1 p.2 := by
+  rw [borel_kantorovich_1942_potential_criterion hπ]
+  constructor
+  · rintro ⟨u, hu, hae⟩
+    refine ⟨u, hu, ?_⟩
+    have hclosed : IsClosed {p : X × X | u p.1 - u p.2 = dist p.1 p.2} :=
+      isClosed_eq ((hu.continuous.comp continuous_fst).sub (hu.continuous.comp continuous_snd))
+        continuous_dist
+    exact Measure.support_subset_of_isClosed hclosed hae
+  · rintro ⟨u, hu, hsupp⟩
+    refine ⟨u, hu, ?_⟩
+    filter_upwards [Measure.support_mem_ae (μ := π)] with p hp
+    exact hsupp p hp
+
+/-! #### 7.6 Metric axioms for the Borel Wasserstein-1 distance -/
+
+/-- **Nonnegativity of `borelWasserstein`:** `0 ≤ borelWasserstein μ ν`. -/
+theorem borelWasserstein_nonneg (μ ν : Measure X)
+    [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] :
+    0 ≤ borelWasserstein μ ν := by
+  obtain ⟨π, hopt⟩ := exists_optimal_borelCoupling μ ν
+  rw [borelWasserstein_eq_of_isOptimalBorelCoupling hopt]
+  exact integral_nonneg fun _ => dist_nonneg
+
+/-- **Self-distance vanishes:** `borelWasserstein μ μ = 0`. -/
+theorem borelWasserstein_self (μ : Measure X) [IsProbabilityMeasure μ] :
+    borelWasserstein μ μ = 0 := by
+  let diag : X → X × X := fun x => (x, x)
+  have hdiag_meas : Measurable diag := measurable_id.prodMk measurable_id
+  let π : Measure (X × X) := μ.map diag
+  have hπ_prob : IsProbabilityMeasure π :=
+    ⟨by rw [Measure.map_apply hdiag_meas MeasurableSet.univ]; simp⟩
+  have hπ_coup : IsBorelCoupling μ μ π := by
+    refine ⟨hπ_prob, ?_, ?_⟩
+    · rw [Measure.map_map measurable_fst hdiag_meas]; exact Measure.map_id
+    · rw [Measure.map_map measurable_snd hdiag_meas]; exact Measure.map_id
+  have hcost : borelTransportCost π = 0 := by
+    unfold borelTransportCost π
+    rw [integral_map hdiag_meas.aemeasurable continuous_dist.aestronglyMeasurable]
+    simp [diag]
+  apply le_antisymm
+  · rw [← hcost]
+    unfold borelWasserstein
+    refine csInf_le ⟨0, ?_⟩ ⟨π, hπ_coup, rfl⟩
+    rintro t ⟨π', _, rfl⟩
+    exact integral_nonneg fun _ => dist_nonneg
+  · exact borelWasserstein_nonneg μ μ
+
+/-- **Symmetry of `borelWasserstein`:** `borelWasserstein μ ν = borelWasserstein ν μ`. -/
+theorem borelWasserstein_symm (μ ν : Measure X)
+    [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] :
+    borelWasserstein μ ν = borelWasserstein ν μ := by
+  have hle : ∀ (a b : Measure X) [IsProbabilityMeasure a] [IsProbabilityMeasure b],
+      borelWasserstein a b ≤ borelWasserstein b a := by
+    intro a b _ _
+    obtain ⟨⟨u, hu, heq⟩, -⟩ := borelWasserstein_isGreatest_lipschitz a b
+    have hneg : LipschitzWith 1 (fun x => -u x) := by
+      rw [lipschitzWith_one_iff_isOneLipschitz]
+      intro x y
+      have h := (lipschitzWith_one_iff_isOneLipschitz u).mp hu y x
+      rw [dist_comm] at h
+      have heq_sub : -u x - -u y = u y - u x := by ring
+      rw [heq_sub]
+      exact h
+    have hval :
+        (∫ x, -u x ∂b) - (∫ x, -u x ∂a) = (∫ x, u x ∂a) - (∫ x, u x ∂b) := by
+      rw [integral_neg, integral_neg]; ring
+    rw [← heq, ← hval]
+    exact (borelWasserstein_isGreatest_lipschitz b a).2 ⟨fun x => -u x, hneg, rfl⟩
+  exact le_antisymm (hle μ ν) (hle ν μ)
+
+/-- **Triangle inequality for `borelWasserstein`:**
+`borelWasserstein μ ρ ≤ borelWasserstein μ ν + borelWasserstein ν ρ`. -/
+theorem borelWasserstein_triangle (μ ν ρ : Measure X)
+    [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] [IsProbabilityMeasure ρ] :
+    borelWasserstein μ ρ ≤ borelWasserstein μ ν + borelWasserstein ν ρ := by
+  obtain ⟨⟨u, hu, heq⟩, -⟩ := borelWasserstein_isGreatest_lipschitz μ ρ
+  have h1 := (borelWasserstein_isGreatest_lipschitz μ ν).2 ⟨u, hu, rfl⟩
+  have h2 := (borelWasserstein_isGreatest_lipschitz ν ρ).2 ⟨u, hu, rfl⟩
+  linarith
+
+/-- **Definiteness of `borelWasserstein`:** `borelWasserstein μ ν = 0 ↔ μ = ν`. -/
+theorem borelWasserstein_eq_zero_iff (μ ν : Measure X)
+    [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] :
+    borelWasserstein μ ν = 0 ↔ μ = ν := by
+  constructor
+  · intro hzero
+    obtain ⟨π, hopt⟩ := exists_optimal_borelCoupling μ ν
+    have : IsProbabilityMeasure π := hopt.1.1
+    have hcost0 : ∫ p : X × X, dist p.1 p.2 ∂π = 0 := by
+      rw [← borelTransportCost, ← borelWasserstein_eq_of_isOptimalBorelCoupling hopt]
+      exact hzero
+    have hae_dist : (fun p : X × X => dist p.1 p.2) =ᵐ[π] 0 :=
+      (integral_eq_zero_iff_of_nonneg (fun _ => dist_nonneg)
+        (integrable_of_continuous continuous_dist)).mp hcost0
+    have hae_eq : ∀ᵐ p : X × X ∂π, p.1 = p.2 := by
+      filter_upwards [hae_dist] with p hp
+      exact dist_eq_zero.mp hp
+    ext s hs
+    rw [← hopt.1.2.1, ← hopt.1.2.2, Measure.map_apply measurable_fst hs,
+      Measure.map_apply measurable_snd hs]
+    apply measure_congr
+    filter_upwards [hae_eq] with p hp
+    simp [hp]
+  · rintro rfl
+    exact borelWasserstein_self μ
+
+end CompactMetric
+
+end BorelCompactMetric
 
 end SovietLean.Kantorovich1942

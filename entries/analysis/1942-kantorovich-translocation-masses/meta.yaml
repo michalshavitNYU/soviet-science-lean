@@ -56,10 +56,34 @@ lean:
       decl: SovietLean.Kantorovich1942.wassersteinDist_eq_zero_iff
     - label: Wasserstein-1 distance — symmetry
       decl: SovietLean.Kantorovich1942.wassersteinDist_symm
-    - label: Wasserstein-1 distance — triangle inequality
+    - label: Wasserstein-1 distance — triangle inequality (finite)
       decl: SovietLean.Kantorovich1942.wassersteinDist_triangle
+    - label: Product coupling of Borel probability measures
+      decl: SovietLean.Kantorovich1942.prod_isBorelCoupling
+    - label: Weak Kantorovich–Rubinstein duality on compact metric spaces
+      decl: SovietLean.Kantorovich1942.borel_kantorovich_rubinstein_weak
+    - label: Dual supremum bounded by Borel Wasserstein-1 distance
+      decl: SovietLean.Kantorovich1942.krDual_le_borelWasserstein
+    - label: Weak-* compactness of Borel couplings on a compact metric space
+      decl: SovietLean.Kantorovich1942.isCompact_borelCouplings
+    - label: Existence of an optimal Borel coupling on a compact metric space
+      decl: SovietLean.Kantorovich1942.exists_optimal_borelCoupling
+    - label: Strong Kantorovich–Rubinstein duality on compact metric spaces (with 1-Lipschitz attainment)
+      decl: SovietLean.Kantorovich1942.borel_kantorovich_rubinstein_duality
+    - label: Dual maximum characterization of Borel Wasserstein-1 distance
+      decl: SovietLean.Kantorovich1942.borelWasserstein_isGreatest_lipschitz
+    - label: Kantorovich (1942) Main Theorem — 1-Lipschitz potential criterion on compact metric spaces (a.e. form)
+      decl: SovietLean.Kantorovich1942.borel_kantorovich_1942_potential_criterion
+    - label: Kantorovich (1942) Main Theorem — 1-Lipschitz potential criterion on the topological support
+      decl: SovietLean.Kantorovich1942.borel_kantorovich_1942_support_criterion
+    - label: Borel Wasserstein-1 distance — nonnegativity
+      decl: SovietLean.Kantorovich1942.borelWasserstein_nonneg
+    - label: Borel Wasserstein-1 distance — self-distance vanishes
+      decl: SovietLean.Kantorovich1942.borelWasserstein_self
+    - label: Borel Wasserstein-1 distance — symmetry
+      decl: SovietLean.Kantorovich1942.borelWasserstein_symm
+    - label: Borel Wasserstein-1 distance — triangle inequality
+      decl: SovietLean.Kantorovich1942.borelWasserstein_triangle
+    - label: Borel Wasserstein-1 distance — definiteness (W₁(μ, ν) = 0 ↔ μ = ν)
+      decl: SovietLean.Kantorovich1942.borelWasserstein_eq_zero_iff
 contributors: [Michal Shavit]
-help_wanted: >
-  Extend the formalization from finite discrete spaces to Borel probability measures on
-  general compact metric spaces (the full setting of Kantorovich's 1942 note), proving
-  weak-* compactness of couplings and Kantorovich–Rubinstein duality for Radon measures.

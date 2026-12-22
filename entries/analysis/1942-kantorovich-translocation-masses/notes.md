@@ -36,57 +36,91 @@ Tjalling Koopmans) for his contributions to the theory of optimum allocation of 
 
 ## What the Lean file proves
 
-`SovietLean/Analysis/Kantorovich1942.lean` formalizes the complete **finite discrete**
-theory: general finite-cost Kantorovich duality, complementary slackness, Kantorovich's
-1942 1-Lipschitz potential theorem on finite metric spaces, Kantorovich–Rubinstein duality,
-and the metric axioms for the Wasserstein-1 distance $W_1$.
+`SovietLean/Analysis/Kantorovich1942.lean` formalizes both the complete **finite discrete**
+theory (Sections 1–6) and the full **general compact metric space** theory for Borel probability
+measures (Section 7): weak-* compactness of couplings, existence of optimal Borel couplings,
+strong Kantorovich–Rubinstein duality with exact attainment by a 1-Lipschitz potential,
+Kantorovich's 1942 optimality criterion on the topological support of $\pi$, and all metric
+axioms for the Borel Wasserstein-1 distance $W_1$.
 
 | Paper | Lean | Status |
 |---|---|---|
-| Existence of admissible plans (product coupling) | `exists_transportPlan` | proved |
-| Existence of a minimal transport plan | `exists_optimalPlan` | proved |
-| Weak duality for general cost $c(x, y)$ | `weak_duality` | proved |
-| Sufficiency of potentials (complementary slackness) | `complementary_slackness_suff` | proved |
-| Strong Kantorovich duality (general cost $c(x, y)$) | `strong_duality` | proved |
-| Optimality criterion (general cost, iff) | `optimalPlan_iff_exists_potentials` | proved |
-| Weak Kantorovich–Rubinstein inequality | `kantorovich_rubinstein_weak` | proved |
-| Main theorem — 1-Lipschitz potential criterion on a finite metric space | `kantorovich_1942_potential_criterion` | proved |
-| Strong Kantorovich–Rubinstein duality | `kantorovich_rubinstein_duality` | proved |
-| Dual maximum characterization of $W_1(\mu, \nu)$ | `wassersteinDist_isGreatest_lipschitz` | proved |
-| Metric axioms for $W_1$ (nonnegativity, self-distance, definiteness, symmetry, triangle inequality) | `wassersteinDist_nonneg`, `wassersteinDist_self`, `wassersteinDist_eq_zero_iff`, `wassersteinDist_symm`, `wassersteinDist_triangle` | proved |
+| Existence of admissible plans (finite product coupling) | `exists_transportPlan` | proved |
+| Existence of a minimal transport plan (finite) | `exists_optimalPlan` | proved |
+| Weak duality for general cost $c(x, y)$ (finite) | `weak_duality` | proved |
+| Sufficiency of potentials / complementary slackness (finite) | `complementary_slackness_suff` | proved |
+| Strong Kantorovich duality for general cost $c(x, y)$ (finite) | `strong_duality` | proved |
+| Optimality criterion for general cost (finite, iff) | `optimalPlan_iff_exists_potentials` | proved |
+| Weak Kantorovich–Rubinstein inequality (finite) | `kantorovich_rubinstein_weak` | proved |
+| 1-Lipschitz potential criterion on a finite metric space | `kantorovich_1942_potential_criterion` | proved |
+| Strong Kantorovich–Rubinstein duality (finite) | `kantorovich_rubinstein_duality` | proved |
+| Dual maximum characterization of finite $W_1(\mu, \nu)$ | `wassersteinDist_isGreatest_lipschitz` | proved |
+| Metric axioms for finite $W_1$ | `wassersteinDist_nonneg`, `wassersteinDist_self`, `wassersteinDist_eq_zero_iff`, `wassersteinDist_symm`, `wassersteinDist_triangle` | proved |
+| Product coupling of Borel probability measures | `prod_isBorelCoupling` | proved |
+| Weak Kantorovich–Rubinstein inequality (compact metric space) | `borel_kantorovich_rubinstein_weak`, `krDual_le_borelWasserstein` | proved |
+| Weak-* compactness of Borel couplings | `isCompact_borelCouplings` | proved |
+| Existence of an optimal Borel coupling on a compact metric space | `exists_optimal_borelCoupling` | proved |
+| Strong Kantorovich–Rubinstein duality on a compact metric space (with 1-Lipschitz attainment) | `borel_kantorovich_rubinstein_duality`, `borelWasserstein_isGreatest_lipschitz` | proved |
+| **Main theorem — 1-Lipschitz potential criterion on a compact metric space** ($\pi$-a.e. and everywhere on $\operatorname{supp}\pi$) | `borel_kantorovich_1942_potential_criterion`, `borel_kantorovich_1942_support_criterion` | proved |
+| Metric axioms for Borel $W_1$ on probability measures | `borelWasserstein_nonneg`, `borelWasserstein_self`, `borelWasserstein_symm`, `borelWasserstein_triangle`, `borelWasserstein_eq_zero_iff` | proved |
 
 ## How the formal statements match the paper
 
-- **Finite discrete setting.** Kantorovich states his theorem for Borel measures on a
-  compact metric space $R$ and discusses finite networks as an application. The Lean file
-  works on finite spaces `[Fintype X] [Fintype Y]` (and `[PseudoMetricSpace X]` /
-  `[MetricSpace X]` for the distance-cost theorems). Distributions are functions
-  $\mu : X \to \mathbb{R}$, $\nu : Y \to \mathbb{R}$ with $\mu \ge 0$, $\nu \ge 0$, and
-  $\sum_x \mu(x) = \sum_y \nu(y)$; transport plans are matrices $\pi : X \to Y \to \mathbb{R}$
-  with $\pi \ge 0$ and row/column sums $\mu$ and $\nu$.
+- **Full compact metric space setting and finite discrete applications.** Kantorovich states his
+  main theorem for Borel measures of equal total mass on a general compact metric space $R$ and
+  also discusses finite networks as an application. Both are formalized here:
+  - Sections 1–6 treat finite spaces `[Fintype X] [Fintype Y]` (and `[PseudoMetricSpace X]` /
+    `[MetricSpace X]` for distance cost), representing distributions by nonnegative functions
+    $\mu : X \to \mathbb{R}$, $\nu : Y \to \mathbb{R}$ with $\sum_x \mu(x) = \sum_y \nu(y)$.
+  - Section 7 treats general compact metric spaces
+    `[MetricSpace X] [CompactSpace X] [MeasurableSpace X] [BorelSpace X]` with Borel probability
+    measures $\mu, \nu : \mathrm{Measure}\ X$ (`[IsProbabilityMeasure μ] [IsProbabilityMeasure ν]`).
+    Rescaling by total mass reduces arbitrary equal-mass finite Borel measures to probability
+    measures.
 - **Sign convention for the potential.** Kantorovich writes the support condition as
-  $U(y) - U(x) = r(x, y)$ (so the dual objective is $\sum_y U(y)\nu(y) - \sum_x U(x)\mu(x)$).
+  $U(y) - U(x) = r(x, y)$ (so the dual objective is $\int U\,d\nu - \int U\,d\mu$).
   In Lean we write $u(x) - u(y) = \mathrm{dist}(x, y)$ and
-  $\sum_x u(x)(\mu(x) - \nu(x))$; replacing $u$ by $-u$ converts identically between the
+  $\int u\,d\mu - \int u\,d\nu$; replacing $u$ by $-u$ converts identically between the
   two conventions since $|-u(x) - (-u(y))| = |u(x) - u(y)|$.
 - **Proof method and Mathlib credits.**
-  - Existence of an optimal plan (`exists_optimalPlan`) uses compactness of the transport
-    polytope inside the closed box $\prod_{x, y} [0, \mu(x)]$ (`isCompact_univ_pi`,
-    `isCompact_Icc`, `IsCompact.exists_isMinOn` from Mathlib).
-  - Strong duality (`strong_duality`) is proved directly via Mathlib's geometric Hahn–Banach
-    separation theorem `geometric_hahn_banach_point_closed`
-    (`Mathlib.Analysis.LocallyConvex.Separation`) applied to the closed convex epigraph cone
-    $K(c) = \{(\mathrm{rowSum}\,\pi, \mathrm{colSum}\,\pi, \mathrm{cost}_c(\pi) + t) \mid \pi \ge 0, t \ge 0\}$.
-    Closedness of $K(c)$ is proved directly from the fact that nonnegative matrices are
-    bounded by their row sums. Exact attainment of optimal potentials $(u^*, v^*)$ (zero
-    duality gap, not merely $\varepsilon$-optimality) is then obtained by regularizing an
-    $\varepsilon_n$-optimal sequence via the double $c$-transform, which maps all dual
-    potentials into a fixed compact box without decreasing the dual objective.
-  - Passing from general strong duality to the 1-Lipschitz potential theorem
-    (`kantorovich_1942_potential_criterion` and `kantorovich_rubinstein_duality`) uses the
-    single $\mathrm{dist}$-transform $\tilde{u}(x) = \inf_y (\mathrm{dist}(x, y) - v(y))$.
-  - The triangle inequality for $W_1$ (`wassersteinDist_triangle`) follows in a few lines
-    from the Kantorovich–Rubinstein dual representation `wassersteinDist_isGreatest_lipschitz`.
+  - *Finite discrete theory:* Existence of an optimal plan (`exists_optimalPlan`) uses
+    compactness of the transport polytope inside $\prod_{x, y} [0, \mu(x)]$. Strong duality
+    (`strong_duality`) applies Mathlib's geometric Hahn–Banach separation theorem
+    `geometric_hahn_banach_point_closed` (`Mathlib.Analysis.LocallyConvex.Separation`) to the
+    closed convex epigraph cone
+    $K(c) = \{(\mathrm{rowSum}\,\pi, \mathrm{colSum}\,\pi, \mathrm{cost}_c(\pi) + t) \mid \pi \ge 0, t \ge 0\}$,
+    followed by double $c$-transform regularization. Passing to the 1-Lipschitz potential theorem
+    uses the single $\mathrm{dist}$-transform $\tilde{u}(x) = \inf_y (\mathrm{dist}(x, y) - v(y))$.
+  - *General compact metric space theory:*
+    - Weak-* compactness of couplings (`isCompact_borelCouplings`) identifies
+      `borelCouplings μ ν` as a closed intersection of preimages under the continuous marginal
+      maps `ProbabilityMeasure.continuous_map` inside the compact space
+      `ProbabilityMeasure (X × X)` (Prokhorov compactness, `Mathlib.MeasureTheory.Measure.Prokhorov`).
+      Continuity of the transport cost via
+      `ProbabilityMeasure.continuous_integral_boundedContinuousFunction` yields
+      `exists_optimal_borelCoupling`.
+    - Strong duality (`borel_kantorovich_rubinstein_duality`) covers $X$ by finitely many
+      $\varepsilon_n$-balls ($\varepsilon_n = 1/(n+1)$), constructs a measurable disjoint Voronoi
+      quantizer $q_n : X \to s_n$, applies the finite-space duality theorem
+      `kantorovich_rubinstein_duality` on the finite subtype $s_n$, extends the discrete
+      1-Lipschitz potential to all of $X$ via the McShane–Whitney formula
+      $U_n(x) = \inf_{a \in s_n} (u_n(a) + \mathrm{dist}(x, a))$, and lifts the finite optimal
+      plan to an atomic probability measure $P_n$ on $X \times X$ whose marginals converge weakly
+      to $\mu$ and $\nu$ and whose cost is $\le \mathrm{krDual}(\mu, \nu) + 2\varepsilon_n$. Any
+      weak-* cluster point $P^*$ of $(P_n)$ in compact `ProbabilityMeasure (X × X)` is a genuine
+      Borel coupling with cost $\le \mathrm{krDual}(\mu, \nu)$, proving
+      $\mathrm{borelWasserstein}(\mu, \nu) = \mathrm{krDual}(\mu, \nu)$.
+    - Exact attainment of an optimal 1-Lipschitz potential $u^*$ follows from Arzelà–Ascoli
+      compactness (`ArzelaAscoli.isCompact_of_equicontinuous`) of
+      $\{f \in C(X, \mathbb{R}) \mid \mathrm{LipschitzWith}\ 1\ f \wedge f(x_0) = 0\}$.
+    - Kantorovich's 1942 support criterion (`borel_kantorovich_1942_potential_criterion`,
+      `borel_kantorovich_1942_support_criterion`) passes between $\pi$-almost everywhere equality
+      and everywhere equality on `π.support` via `Measure.support_subset_of_isClosed` and
+      `Measure.support_mem_ae` (since compact metric $X \times X$ is second-countable, hence
+      hereditarily Lindelöf).
+    - Definiteness (`borelWasserstein_eq_zero_iff`) extracts $\pi$-a.e. equality $p.1 = p.2$
+      from zero transport cost and concludes $\mu = \nu$ via `measure_congr`; symmetry and the
+      triangle inequality follow directly from `borelWasserstein_isGreatest_lipschitz`.
 
 ## To check
 

@@ -49,8 +49,18 @@ stationary distribution $\pi$, and uniform geometric convergence $P^{(n)}_{ij} \
 | Irreducible aperiodic $\implies$ primitive | `isPrimitive_of_irreducible_aperiodic` | proved |
 | Finite primitive ergodic theorem | `ergodic_theorem_primitive` | proved |
 | Finite irreducible aperiodic ergodic | `ergodic_theorem_finite_irreducible_aperiodic` | proved |
+| Erdős–Feller–Pollard discrete renewal theorem | `renewal_tendsto_inv_mean` | proved |
+| Mean return time lower bound ($\mu_j \ge 1$) | `meanReturnTime_ge_one_of_isRecurrent` | proved |
+| Diagonal aperiodic limit ($P^{(n)}_{jj} \to 1/\mu_j$) | `tendsto_step_self_of_recurrent_aperiodic` | proved |
+| Periodic diagonal limit ($P^{(md)}_{jj} \to d/\mu_j$) | `tendsto_step_periodic` | proved |
+| Solidarity of positive & null recurrence | `isPositiveRecurrent_iff_of_communicates` | proved |
+| Off-diagonal aperiodic limit ($P^{(n)}_{ij} \to 1/\mu_j$) | `tendsto_step_of_irreducible_aperiodic` | proved |
+| Cesàro ergodic theorem (all periods $d \ge 1$) | `tendsto_cesaro_of_irreducible_recurrent` | proved |
+| Stationary distribution iff positive recurrent | `exists_stationary_iff_positiveRecurrent` | proved |
+| Existence & uniqueness of $\pi_j = 1/\mu_j$ | `exists_unique_stationary_of_positiveRecurrent` | proved |
 
-All declarations above are inside `SovietLean.Kolmogorov1936.CountableChain`.
+All Markov chain declarations above are inside `SovietLean.Kolmogorov1936.CountableChain`
+(with `renewal_tendsto_inv_mean` in `SovietLean.Kolmogorov1936`).
 
 ## How the formal statements match the source
 
@@ -82,12 +92,18 @@ All declarations above are inside `SovietLean.Kolmogorov1936.CountableChain`.
   by Dobrushin/Markov contraction on the strictly positive power `P^m`, extending the `m = 1`
   contraction of `SovietLean.Markov1906`.
 
-## What is not formalized
-
-The infinite-state positive-recurrent ergodic theorem (mean return times
-$\mu_j = \sum_{n=1}^\infty n L^{(n)}_{jj}$ and the limit $P^{(n)}_{ij} \to 1 / \mu_j$ for
-irreducible aperiodic recurrent countable chains, or its Cesàro / periodic versions) is left open
-for future work.
+* **Infinite-state ergodic theory (positive recurrence, null recurrence, stationary distributions,
+  periodic and Cesàro limits).** For any recurrent state `j`, the mean return time is defined in
+  `ENNReal` as `P.meanReturnTime j = ∑' n, (n : ENNReal) * ENNReal.ofReal (P.firstHit j n j)`,
+  distinguishing positive recurrence (`P.meanReturnTime j ≠ ⊤`) from null recurrence
+  (`P.meanReturnTime j = ⊤`). A self-contained proof of the Erdős–Feller–Pollard (1949) discrete
+  renewal theorem (`renewal_tendsto_inv_mean`) yields the diagonal aperiodic limit
+  `P^{(n)}_{jj} → (μ_j)⁻¹`, its periodic decimation `P^{(md)}_{jj} → d (μ_j)⁻¹`, solidarity of
+  positive and null recurrence across communicating classes, the off-diagonal aperiodic limit
+  `P^{(n)}_{ij} → (μ_j)⁻¹`, the Cesàro ergodic theorem for arbitrary period `d ≥ 1`, and the
+  characterization that an irreducible countable chain admits a stationary probability distribution
+  `π` if and only if it is positive recurrent, in which case `π` is unique and given explicitly by
+  `π j = (P.meanReturnTime j)⁻¹.toReal > 0`.
 -/
 
 @[expose] public section
@@ -1391,6 +1407,1810 @@ theorem ergodic_theorem_finite_irreducible_aperiodic [Nonempty ι] (P : Countabl
   exact lt_of_le_of_lt (hbound n i j) hn
 
 end FiniteErgodic
+
+end CountableChain
+
+/-! ## Section 4: Erdős–Feller–Pollard discrete renewal theorem -/
+
+section RenewalTheorem
+
+/-- A renewal sequence `u` driven by a nonnegative sequence `f` with `f 0 = 0`, `u 0 = 1`, and
+`u (n + 1) = ∑_{k ≤ n} f (k + 1) * u (n - k)` has the exact same support gcd as `f`. -/
+theorem setGcd_renewal_eq {f u : ℕ → ℝ} (hf_nn : ∀ n, 0 ≤ f n) (hu0 : u 0 = 1)
+    (hu_rec : ∀ n, u (n + 1) = ∑ k ∈ Finset.range (n + 1), f (k + 1) * u (n - k)) :
+    setGcd {n : ℕ | 0 < n ∧ 0 < f n} = setGcd {n : ℕ | 0 < n ∧ 0 < u n} := by
+  have hu_nn : ∀ n, 0 ≤ u n := by
+    intro n
+    induction n using Nat.strong_induction_on with
+    | h n ih =>
+      cases n with
+      | zero => rw [hu0]; exact zero_le_one
+      | succ m =>
+        rw [hu_rec]
+        exact Finset.sum_nonneg fun k hk ↦
+          mul_nonneg (hf_nn (k + 1)) (ih (m - k) (by have := Finset.mem_range.mp hk; omega))
+  have hsub : {n : ℕ | 0 < n ∧ 0 < f n} ⊆ {n : ℕ | 0 < n ∧ 0 < u n} := by
+    intro n ⟨hn_pos, hfn⟩
+    refine ⟨hn_pos, ?_⟩
+    obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hn_pos)
+    rw [hu_rec]
+    have hmem : m ∈ Finset.range (m + 1) := Finset.mem_range.mpr (Nat.lt_succ_self m)
+    have hle := Finset.single_le_sum
+      (f := fun k ↦ f (k + 1) * u (m - k))
+      (fun k _ ↦ mul_nonneg (hf_nn (k + 1)) (hu_nn (m - k))) hmem
+    rw [Nat.sub_self, hu0, mul_one] at hle
+    exact lt_of_lt_of_le hfn hle
+  have hdvd1 : setGcd {n : ℕ | 0 < n ∧ 0 < u n} ∣ setGcd {n : ℕ | 0 < n ∧ 0 < f n} :=
+    dvd_setGcd fun n hn ↦ setGcd_dvd (hsub hn)
+  have hdvd2 : setGcd {n : ℕ | 0 < n ∧ 0 < f n} ∣ setGcd {n : ℕ | 0 < n ∧ 0 < u n} := by
+    set d := setGcd {n : ℕ | 0 < n ∧ 0 < f n}
+    have hzero : ∀ n, ¬ d ∣ n → u n = 0 := by
+      intro n
+      induction n using Nat.strong_induction_on with
+      | h n ih =>
+        intro hndvd
+        cases n with
+        | zero => exact (hndvd (dvd_zero d)).elim
+        | succ m =>
+          rw [hu_rec]
+          refine Finset.sum_eq_zero fun k hk ↦ ?_
+          have hkm : k ≤ m := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
+          rcases (hf_nn (k + 1)).eq_or_lt with hfk0 | hfk_pos
+          · rw [← hfk0, zero_mul]
+          · have hdk : d ∣ k + 1 := setGcd_dvd ⟨Nat.succ_pos k, hfk_pos⟩
+            have hndvd_sub : ¬ d ∣ m - k := by
+              intro hdsub
+              apply hndvd
+              have hadd : (k + 1) + (m - k) = m + 1 := by omega
+              rw [← hadd]
+              exact dvd_add hdk hdsub
+            rw [ih (m - k) (by omega) hndvd_sub, mul_zero]
+    refine dvd_setGcd fun n ⟨_, hun_pos⟩ ↦ ?_
+    by_contra hndvd
+    linarith [hzero n hndvd]
+  exact Nat.dvd_antisymm hdvd2 hdvd1
+
+/-- Helper: every bounded sequence `u : ℕ → [0, 1]` has an upper limit point `L = limsup u`
+attained along a diverging sequence of indices. -/
+private theorem exists_upper_limit_point {u : ℕ → ℝ} (hu : ∀ n, 0 ≤ u n ∧ u n ≤ 1) :
+    ∃ L : ℝ, 0 ≤ L ∧ L ≤ 1 ∧
+      (∀ ε > 0, ∀ᶠ n in atTop, u n ≤ L + ε) ∧
+      ∃ seq : ℕ → ℕ, Tendsto seq atTop atTop ∧ Tendsto (fun m ↦ u (seq m)) atTop (𝓝 L) := by
+  let S : Set ℝ := {M : ℝ | ∀ᶠ n in atTop, u n ≤ M}
+  have hS_ne : S.Nonempty := ⟨1, Eventually.of_forall fun n ↦ (hu n).2⟩
+  have hS_bdd : BddBelow S := by
+    refine ⟨0, fun M hM ↦ ?_⟩
+    obtain ⟨N, hN⟩ := eventually_atTop.mp hM
+    exact (hu N).1.trans (hN N le_rfl)
+  set L := sInf S
+  have hL0 : 0 ≤ L := le_csInf hS_ne fun M hM ↦ by
+    obtain ⟨N, hN⟩ := eventually_atTop.mp hM
+    exact (hu N).1.trans (hN N le_rfl)
+  have hL1 : L ≤ 1 := csInf_le hS_bdd (Eventually.of_forall fun n ↦ (hu n).2)
+  have hub : ∀ ε > 0, ∀ᶠ n in atTop, u n ≤ L + ε := by
+    intro ε hε
+    obtain ⟨M, hMS, hML⟩ := exists_lt_of_csInf_lt hS_ne (by linarith : L < L + ε)
+    exact hMS.mono fun n hn ↦ hn.trans hML.le
+  have hfreq : ∀ (ε : ℝ) (_ : 0 < ε) (N : ℕ), ∃ n ≥ N, L - ε < u n := by
+    intro ε hε N
+    by_contra h
+    push Not at h
+    have hmem : L - ε ∈ S := eventually_atTop.mpr ⟨N, h⟩
+    have hle : L ≤ L - ε := csInf_le hS_bdd hmem
+    linarith
+  have hstep : ∀ (m prev : ℕ), ∃ n > prev, L - 1 / ((m + 1 : ℕ) : ℝ) < u n := fun m prev ↦ by
+    obtain ⟨n, hn, hlt⟩ := hfreq (1 / ((m + 1 : ℕ) : ℝ)) (by positivity) (prev + 1)
+    exact ⟨n, by omega, hlt⟩
+  let seq : ℕ → ℕ := Nat.rec (Classical.choose (hstep 0 0)) fun m prev ↦
+    Classical.choose (hstep (m + 1) prev)
+  have hseq_gt : ∀ m, seq m < seq (m + 1) := fun m ↦
+    (Classical.choose_spec (hstep (m + 1) (seq m))).1
+  have hseq_lb : ∀ m, L - 1 / ((m + 1 : ℕ) : ℝ) < u (seq m) := fun m ↦ by
+    cases m with
+    | zero => exact (Classical.choose_spec (hstep 0 0)).2
+    | succ m => exact (Classical.choose_spec (hstep (m + 1) (seq m))).2
+  have hseq_ge : ∀ m, m ≤ seq m := by
+    intro m
+    induction m with
+    | zero => exact Nat.zero_le _
+    | succ m ih => have := hseq_gt m; omega
+  have hseq_top : Tendsto seq atTop atTop :=
+    tendsto_atTop_mono hseq_ge tendsto_id
+  have hseq_lim : Tendsto (fun m ↦ u (seq m)) atTop (𝓝 L) := by
+    rw [Metric.tendsto_nhds]
+    intro ε hε
+    have hub_seq : ∀ᶠ m in atTop, u (seq m) ≤ L + ε / 2 :=
+      hseq_top.eventually (hub (ε / 2) (half_pos hε))
+    obtain ⟨M₀, hM₀⟩ := exists_nat_one_div_lt hε
+    filter_upwards [hub_seq, eventually_ge_atTop M₀] with m hm_ub hm_ge
+    have h1 : 1 / ((m + 1 : ℕ) : ℝ) ≤ 1 / ((M₀ + 1 : ℕ) : ℝ) := by
+      gcongr
+    have hM₀' : 1 / ((M₀ + 1 : ℕ) : ℝ) < ε := by push_cast; exact hM₀
+    have h2 : L - ε < u (seq m) := by linarith [hseq_lb m]
+    rw [Real.dist_eq, abs_lt]
+    constructor <;> linarith
+  exact ⟨L, hL0, hL1, hub, seq, hseq_top, hseq_lim⟩
+
+/-- Helper: every bounded sequence `u : ℕ → [0, 1]` has a lower limit point `l = liminf u`
+attained along a diverging sequence of indices. -/
+private theorem exists_lower_limit_point {u : ℕ → ℝ} (hu : ∀ n, 0 ≤ u n ∧ u n ≤ 1) :
+    ∃ l : ℝ, 0 ≤ l ∧ l ≤ 1 ∧
+      (∀ ε > 0, ∀ᶠ n in atTop, l - ε ≤ u n) ∧
+      ∃ seq : ℕ → ℕ, Tendsto seq atTop atTop ∧ Tendsto (fun m ↦ u (seq m)) atTop (𝓝 l) := by
+  let v : ℕ → ℝ := fun n ↦ 1 - u n
+  have hv : ∀ n, 0 ≤ v n ∧ v n ≤ 1 := fun n ↦ ⟨by linarith [(hu n).2], by linarith [(hu n).1]⟩
+  obtain ⟨L, hL0, hL1, hub, seq, hseq_top, hseq_lim⟩ := exists_upper_limit_point hv
+  refine ⟨1 - L, by linarith, by linarith, fun ε hε ↦ ?_, seq, hseq_top, ?_⟩
+  · exact (hub ε hε).mono fun n hn ↦ by dsimp [v] at hn; linarith
+  · have hlim : Tendsto (fun m ↦ 1 - v (seq m)) atTop (𝓝 (1 - L)) :=
+      tendsto_const_nhds.sub hseq_lim
+    simpa [v] using hlim
+
+/-- Helper: if `seq → ∞` then `fun m ↦ seq m - a` also tends to `∞`. -/
+private theorem tendsto_sub_const_atTop {seq : ℕ → ℕ} (h : Tendsto seq atTop atTop) (a : ℕ) :
+    Tendsto (fun m ↦ seq m - a) atTop atTop := by
+  rw [tendsto_atTop_atTop] at h ⊢
+  intro b
+  obtain ⟨N, hN⟩ := h (b + a)
+  exact ⟨N, fun m hm ↦ by have := hN m hm; omega⟩
+
+/-- Helper: the Erdős–Feller–Pollard shift lemma for an upper bound `L` on a renewal sequence. -/
+private theorem renewal_shift_upper {f u : ℕ → ℝ} (hf0 : f 0 = 0) (hf_nn : ∀ n, 0 ≤ f n)
+    (hf_sum : HasSum f 1) (hu_bounds : ∀ n, 0 ≤ u n ∧ u n ≤ 1)
+    (hu_rec : ∀ n, u (n + 1) = ∑ k ∈ Finset.range (n + 1), f (k + 1) * u (n - k))
+    {L : ℝ} (hL0 : 0 ≤ L) (hL_ub : ∀ ε > 0, ∀ᶠ n in atTop, u n ≤ L + ε)
+    {k : ℕ} (hk_pos : 0 < k) (hfk : 0 < f k)
+    {seq : ℕ → ℕ} (hseq_top : Tendsto seq atTop atTop)
+    (hseq_lim : Tendsto (fun m ↦ u (seq m)) atTop (𝓝 L)) :
+    Tendsto (fun m ↦ u (seq m - k)) atTop (𝓝 L) := by
+  have hu_rec' : ∀ n, 1 ≤ n → u n = ∑ j ∈ Finset.range (n + 1), f j * u (n - j) := by
+    intro n hn
+    obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hn)
+    rw [Finset.sum_range_succ', hf0, zero_mul, add_zero, hu_rec]
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
+    rw [Nat.succ_sub_succ]
+  rw [Metric.tendsto_nhds]
+  intro ε hε
+  set η := min (ε / 2) (ε * f k / 4)
+  have hη_pos : 0 < η := lt_min (half_pos hε) (by positivity)
+  have hη_le1 : η ≤ ε / 2 := min_le_left _ _
+  have hη_le2 : η ≤ ε * f k / 4 := min_le_right _ _
+  have htail_lim : Tendsto (fun M ↦ 1 - ∑ j ∈ Finset.range (M + 1), f j) atTop (𝓝 0) := by
+    have h1 := hf_sum.tendsto_sum_nat.comp (tendsto_add_atTop_nat 1)
+    have h2 := (tendsto_const_nhds (x := (1 : ℝ))).sub h1
+    rwa [sub_self] at h2
+  obtain ⟨M₀, hM₀⟩ := eventually_atTop.mp ((Metric.tendsto_nhds.mp htail_lim) η hη_pos)
+  set M := max M₀ k
+  have hMk : k ≤ M := le_max_right _ _
+  have hrM_lt : 1 - ∑ j ∈ Finset.range (M + 1), f j < η := by
+    have h := hM₀ M (le_max_left _ _)
+    rw [Real.dist_eq, sub_zero] at h
+    exact (le_abs_self _).trans_lt h
+  have hrM_nn : 0 ≤ 1 - ∑ j ∈ Finset.range (M + 1), f j := by
+    have hle := hf_sum.summable.sum_le_tsum (Finset.range (M + 1)) (fun j _ ↦ hf_nn j)
+    rw [hf_sum.tsum_eq] at hle
+    linarith
+  obtain ⟨N₁, hN₁⟩ := eventually_atTop.mp (hL_ub η hη_pos)
+  have hseq_big : ∀ᶠ m in atTop, N₁ + M ≤ seq m :=
+    hseq_top.eventually (eventually_ge_atTop (N₁ + M))
+  have hseq_close : ∀ᶠ m in atTop, L - u (seq m) < η := by
+    filter_upwards [(Metric.tendsto_nhds.mp hseq_lim) η hη_pos] with m hm
+    rw [Real.dist_eq, abs_lt] at hm
+    linarith
+  filter_upwards [hseq_big, hseq_close] with m hm_big hm_close
+  set n := seq m
+  have hn_pos : 1 ≤ n := by omega
+  have hMn : M + 1 ≤ n + 1 := by omega
+  have hsplit : u n = (∑ j ∈ Finset.range (M + 1), f j * u (n - j)) +
+      ∑ j ∈ Finset.Ico (M + 1) (n + 1), f j * u (n - j) := by
+    rw [hu_rec' n hn_pos, Finset.sum_range_add_sum_Ico _ hMn]
+  have htail_le : ∑ j ∈ Finset.Ico (M + 1) (n + 1), f j * u (n - j) ≤
+      1 - ∑ j ∈ Finset.range (M + 1), f j := by
+    calc ∑ j ∈ Finset.Ico (M + 1) (n + 1), f j * u (n - j)
+        ≤ ∑ j ∈ Finset.Ico (M + 1) (n + 1), f j :=
+          Finset.sum_le_sum fun j _ ↦ mul_le_of_le_one_right (hf_nn j) (hu_bounds (n - j)).2
+      _ = (∑ j ∈ Finset.range (n + 1), f j) - ∑ j ∈ Finset.range (M + 1), f j := by
+          have := Finset.sum_range_add_sum_Ico f hMn; linarith
+      _ ≤ 1 - ∑ j ∈ Finset.range (M + 1), f j := by
+          have hle := hf_sum.summable.sum_le_tsum (Finset.range (n + 1)) (fun j _ ↦ hf_nn j)
+          rw [hf_sum.tsum_eq] at hle
+          linarith
+  have hk_mem : k ∈ Finset.range (M + 1) := Finset.mem_range.mpr (by omega)
+  have hhead : ∑ j ∈ Finset.range (M + 1), f j * u (n - j) =
+      f k * u (n - k) + ∑ j ∈ (Finset.range (M + 1)).erase k, f j * u (n - j) :=
+    (Finset.add_sum_erase (Finset.range (M + 1)) (fun j ↦ f j * u (n - j)) hk_mem).symm
+  have hrest_le : ∑ j ∈ (Finset.range (M + 1)).erase k, f j * u (n - j) ≤
+      (∑ j ∈ (Finset.range (M + 1)).erase k, f j) * (L + η) := by
+    rw [Finset.sum_mul]
+    refine Finset.sum_le_sum fun j hj ↦ ?_
+    have hjM : j ≤ M := Nat.lt_succ_iff.mp (Finset.mem_range.mp (Finset.mem_of_mem_erase hj))
+    exact mul_le_mul_of_nonneg_left (hN₁ (n - j) (by omega)) (hf_nn j)
+  have hsum_erase : ∑ j ∈ (Finset.range (M + 1)).erase k, f j =
+      (∑ j ∈ Finset.range (M + 1), f j) - f k := by
+    have := Finset.add_sum_erase (Finset.range (M + 1)) f hk_mem
+    linarith
+  have hsum_erase_le : ∑ j ∈ (Finset.range (M + 1)).erase k, f j ≤ 1 - f k := by
+    linarith
+  have hfk_mul : f k * (L - u (n - k)) < 3 * η := by
+    have h1 : (∑ j ∈ (Finset.range (M + 1)).erase k, f j) * (L + η) ≤ (1 - f k) * (L + η) :=
+      mul_le_mul_of_nonneg_right hsum_erase_le (by linarith)
+    nlinarith [hfk]
+  have hlb : L - u (n - k) < ε := by nlinarith [hfk]
+  have hub_nk : u (n - k) ≤ L + η := hN₁ (n - k) (by omega)
+  rw [Real.dist_eq, abs_lt]
+  constructor <;> linarith
+
+/-- Helper: the Erdős–Feller–Pollard shift lemma for a lower bound `l` on a renewal sequence. -/
+private theorem renewal_shift_lower {f u : ℕ → ℝ} (hf0 : f 0 = 0) (hf_nn : ∀ n, 0 ≤ f n)
+    (hf_sum : HasSum f 1) (hu_bounds : ∀ n, 0 ≤ u n ∧ u n ≤ 1)
+    (hu_rec : ∀ n, u (n + 1) = ∑ k ∈ Finset.range (n + 1), f (k + 1) * u (n - k))
+    {l : ℝ} (hl0 : 0 ≤ l) (hl1 : l ≤ 1) (hl_lb : ∀ ε > 0, ∀ᶠ n in atTop, l - ε ≤ u n)
+    {k : ℕ} (hk_pos : 0 < k) (hfk : 0 < f k)
+    {seq : ℕ → ℕ} (hseq_top : Tendsto seq atTop atTop)
+    (hseq_lim : Tendsto (fun m ↦ u (seq m)) atTop (𝓝 l)) :
+    Tendsto (fun m ↦ u (seq m - k)) atTop (𝓝 l) := by
+  have hu_rec' : ∀ n, 1 ≤ n → u n = ∑ j ∈ Finset.range (n + 1), f j * u (n - j) := by
+    intro n hn
+    obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hn)
+    rw [Finset.sum_range_succ', hf0, zero_mul, add_zero, hu_rec]
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
+    rw [Nat.succ_sub_succ]
+  rw [Metric.tendsto_nhds]
+  intro ε hε
+  set η := min (ε / 2) (ε * f k / 4)
+  have hη_pos : 0 < η := lt_min (half_pos hε) (by positivity)
+  have hη_le1 : η ≤ ε / 2 := min_le_left _ _
+  have hη_le2 : η ≤ ε * f k / 4 := min_le_right _ _
+  have htail_lim : Tendsto (fun M ↦ 1 - ∑ j ∈ Finset.range (M + 1), f j) atTop (𝓝 0) := by
+    have h1 := hf_sum.tendsto_sum_nat.comp (tendsto_add_atTop_nat 1)
+    have h2 := (tendsto_const_nhds (x := (1 : ℝ))).sub h1
+    rwa [sub_self] at h2
+  obtain ⟨M₀, hM₀⟩ := eventually_atTop.mp ((Metric.tendsto_nhds.mp htail_lim) η hη_pos)
+  set M := max M₀ k
+  have hMk : k ≤ M := le_max_right _ _
+  have hrM_lt : 1 - ∑ j ∈ Finset.range (M + 1), f j < η := by
+    have h := hM₀ M (le_max_left _ _)
+    rw [Real.dist_eq, sub_zero] at h
+    exact (le_abs_self _).trans_lt h
+  have hrM_nn : 0 ≤ 1 - ∑ j ∈ Finset.range (M + 1), f j := by
+    have hle := hf_sum.summable.sum_le_tsum (Finset.range (M + 1)) (fun j _ ↦ hf_nn j)
+    rw [hf_sum.tsum_eq] at hle
+    linarith
+  obtain ⟨N₁, hN₁⟩ := eventually_atTop.mp (hl_lb η hη_pos)
+  have hseq_big : ∀ᶠ m in atTop, N₁ + M ≤ seq m :=
+    hseq_top.eventually (eventually_ge_atTop (N₁ + M))
+  have hseq_close : ∀ᶠ m in atTop, u (seq m) - l < η := by
+    filter_upwards [(Metric.tendsto_nhds.mp hseq_lim) η hη_pos] with m hm
+    rw [Real.dist_eq, abs_lt] at hm
+    linarith
+  filter_upwards [hseq_big, hseq_close] with m hm_big hm_close
+  set n := seq m
+  have hn_pos : 1 ≤ n := by omega
+  have hMn : M + 1 ≤ n + 1 := by omega
+  have hge_head : ∑ j ∈ Finset.range (M + 1), f j * u (n - j) ≤ u n := by
+    rw [hu_rec' n hn_pos, ← Finset.sum_range_add_sum_Ico _ hMn]
+    have hnn : 0 ≤ ∑ j ∈ Finset.Ico (M + 1) (n + 1), f j * u (n - j) :=
+      Finset.sum_nonneg fun j _ ↦ mul_nonneg (hf_nn j) (hu_bounds (n - j)).1
+    linarith
+  have hk_mem : k ∈ Finset.range (M + 1) := Finset.mem_range.mpr (by omega)
+  have hhead : ∑ j ∈ Finset.range (M + 1), f j * u (n - j) =
+      f k * u (n - k) + ∑ j ∈ (Finset.range (M + 1)).erase k, f j * u (n - j) :=
+    (Finset.add_sum_erase (Finset.range (M + 1)) (fun j ↦ f j * u (n - j)) hk_mem).symm
+  have hrest_ge : (∑ j ∈ (Finset.range (M + 1)).erase k, f j) * (l - η) ≤
+      ∑ j ∈ (Finset.range (M + 1)).erase k, f j * u (n - j) := by
+    rw [Finset.sum_mul]
+    refine Finset.sum_le_sum fun j hj ↦ ?_
+    have hjM : j ≤ M := Nat.lt_succ_iff.mp (Finset.mem_range.mp (Finset.mem_of_mem_erase hj))
+    exact mul_le_mul_of_nonneg_left (hN₁ (n - j) (by omega)) (hf_nn j)
+  set A := ∑ j ∈ (Finset.range (M + 1)).erase k, f j
+  have hA_nn : 0 ≤ A := Finset.sum_nonneg fun j _ ↦ hf_nn j
+  have hA_eq : A = (∑ j ∈ Finset.range (M + 1), f j) - f k := by
+    have := Finset.add_sum_erase (Finset.range (M + 1)) f hk_mem
+    linarith
+  have hA_le : A ≤ 1 := by linarith
+  have hfk_mul : f k * (u (n - k) - l) < 3 * η := by
+    nlinarith [hA_nn, hA_le, hl0, hl1, hrM_nn, hrM_lt, hη_pos]
+  have hub : u (n - k) - l < ε := by nlinarith [hfk]
+  have hlb_nk : l - η ≤ u (n - k) := hN₁ (n - k) (by omega)
+  rw [Real.dist_eq, abs_lt]
+  constructor <;> linarith
+
+/-- Helper: upgrading single-step shifts on `{k > 0 | f k > 0}` (with `gcd = 1`) to a diverging
+sequence along which ALL backward shifts `u (p m - k)` converge to `c`. -/
+private theorem renewal_all_shifts {f u : ℕ → ℝ} {c : ℝ}
+    (hgcd : setGcd {n : ℕ | 0 < n ∧ 0 < f n} = 1)
+    (hshift : ∀ k, 0 < k → 0 < f k → ∀ seq : ℕ → ℕ,
+      Tendsto seq atTop atTop → Tendsto (fun m ↦ u (seq m)) atTop (𝓝 c) →
+      Tendsto (fun m ↦ u (seq m - k)) atTop (𝓝 c))
+    {seq : ℕ → ℕ} (hseq_top : Tendsto seq atTop atTop)
+    (hseq_lim : Tendsto (fun m ↦ u (seq m)) atTop (𝓝 c)) :
+    ∃ p : ℕ → ℕ, Tendsto p atTop atTop ∧ ∀ k : ℕ, Tendsto (fun m ↦ u (p m - k)) atTop (𝓝 c) := by
+  let S : Set ℕ := {k : ℕ | 0 < k ∧ ∀ s : ℕ → ℕ,
+    Tendsto s atTop atTop → Tendsto (fun m ↦ u (s m)) atTop (𝓝 c) →
+    Tendsto (fun m ↦ u (s m - k)) atTop (𝓝 c)}
+  have hadd : ∀ a ∈ S, ∀ b ∈ S, a + b ∈ S := by
+    intro a ⟨ha_pos, ha⟩ b ⟨_, hb⟩
+    refine ⟨Nat.add_pos_left ha_pos b, fun s hs_top hs_lim ↦ ?_⟩
+    have h1 := hb (fun m ↦ s m - a) (tendsto_sub_const_atTop hs_top a) (ha s hs_top hs_lim)
+    simpa [Nat.sub_sub] using h1
+  have hsub : {n : ℕ | 0 < n ∧ 0 < f n} ⊆ S :=
+    fun k ⟨hk_pos, hfk⟩ ↦ ⟨hk_pos, hshift k hk_pos hfk⟩
+  have hpos_f : ∃ n ∈ {n : ℕ | 0 < n ∧ 0 < f n}, 0 < n := by
+    by_contra h
+    have h0 : setGcd {n : ℕ | 0 < n ∧ 0 < f n} = 0 := by
+      unfold setGcd; split_ifs; rfl
+    omega
+  obtain ⟨n₀, hn₀, hn₀_pos⟩ := hpos_f
+  have hpos_S : ∃ n ∈ S, 0 < n := ⟨n₀, hsub hn₀, hn₀_pos⟩
+  have hgcd_S : setGcd S = 1 := by
+    have hdvd : setGcd S ∣ 1 := by
+      rw [← hgcd]
+      exact dvd_setGcd fun n hn ↦ setGcd_dvd (hsub hn)
+    exact Nat.dvd_one.mp hdvd
+  obtain ⟨N, hN⟩ := exists_forall_ge_mem_of_add_closed_gcd_one hadd hpos_S hgcd_S
+  refine ⟨fun m ↦ seq m - N, tendsto_sub_const_atTop hseq_top N, fun k ↦ ?_⟩
+  have hNk : N + k ∈ S := hN (N + k) (Nat.le_add_right N k)
+  simpa [Nat.sub_sub] using hNk.2 seq hseq_top hseq_lim
+
+/-- **Erdős–Feller–Pollard Discrete Renewal Theorem (1949).**
+For any aperiodic probability distribution `f : ℕ → ℝ` supported on `ℕ \ {0}` (`f 0 = 0`, `f ≥ 0`,
+`HasSum f 1`, `gcd {n > 0 | f n > 0} = 1`), the renewal sequence `u` defined by `u 0 = 1` and
+`u (n + 1) = ∑_{k=0}^n f (k + 1) * u (n - k)` converges to `1 / μ`, where
+`μ = ∑' n, n * f n ∈ [1, ∞]` (with the convention `⊤⁻¹.toReal = 0`). -/
+theorem renewal_tendsto_inv_mean {f u : ℕ → ℝ}
+    (hf0 : f 0 = 0)
+    (hf_nn : ∀ n, 0 ≤ f n)
+    (hf_sum : HasSum f 1)
+    (hgcd : setGcd {n : ℕ | 0 < n ∧ 0 < f n} = 1)
+    (hu0 : u 0 = 1)
+    (hu_rec : ∀ n, u (n + 1) = ∑ k ∈ Finset.range (n + 1), f (k + 1) * u (n - k)) :
+    Tendsto u atTop (𝓝 (∑' n : ℕ, (n : ENNReal) * ENNReal.ofReal (f n))⁻¹.toReal) := by
+  have hu_bounds : ∀ n, 0 ≤ u n ∧ u n ≤ 1 := by
+    intro n
+    induction n using Nat.strong_induction_on with
+    | h n ih =>
+      cases n with
+      | zero => rw [hu0]; exact ⟨zero_le_one, le_rfl⟩
+      | succ m =>
+        rw [hu_rec]
+        refine ⟨Finset.sum_nonneg fun k hk ↦
+          mul_nonneg (hf_nn (k + 1)) (ih (m - k) (by have := Finset.mem_range.mp hk; omega)).1, ?_⟩
+        calc ∑ k ∈ Finset.range (m + 1), f (k + 1) * u (m - k)
+            ≤ ∑ k ∈ Finset.range (m + 1), f (k + 1) :=
+              Finset.sum_le_sum fun k hk ↦
+                mul_le_of_le_one_right (hf_nn (k + 1))
+                  (ih (m - k) (by have := Finset.mem_range.mp hk; omega)).2
+          _ = ∑ k ∈ Finset.range (m + 2), f k := by
+              symm; rw [Finset.sum_range_succ', hf0, add_zero]
+          _ ≤ ∑' k, f k := hf_sum.summable.sum_le_tsum (Finset.range (m + 2)) (fun k _ ↦ hf_nn k)
+          _ = 1 := hf_sum.tsum_eq
+  let r : ℕ → ℝ := fun k ↦ 1 - ∑ m ∈ Finset.range (k + 1), f m
+  have hr0 : r 0 = 1 := by simp [r, hf0]
+  have hr_step : ∀ k, f (k + 1) + r (k + 1) = r k := by
+    intro k; simp only [r, Finset.sum_range_succ]; ring
+  have hr_nn : ∀ k, 0 ≤ r k := fun k ↦ by
+    have hle := hf_sum.summable.sum_le_tsum (Finset.range (k + 1)) (fun m _ ↦ hf_nn m)
+    rw [hf_sum.tsum_eq] at hle
+    dsimp [r]; linarith
+  have hr_eq_tsum : ∀ k, r k = ∑' j, f (j + (k + 1)) := by
+    intro k
+    have h := hf_sum.summable.sum_add_tsum_nat_add (k + 1)
+    rw [hf_sum.tsum_eq] at h
+    dsimp [r]; linarith
+  have hconv_r : ∀ n, ∑ k ∈ Finset.range (n + 1), r k * u (n - k) = 1 := by
+    intro n
+    induction n with
+    | zero => simp [hr0, hu0]
+    | succ n ih =>
+      rw [Finset.sum_range_succ', hr0, one_mul, Nat.sub_zero, hu_rec, ← Finset.sum_add_distrib]
+      have hrew : ∀ k ∈ Finset.range (n + 1),
+          r (k + 1) * u (n + 1 - (k + 1)) + f (k + 1) * u (n - k) = r k * u (n - k) := by
+        intro k _
+        rw [Nat.succ_sub_succ, ← add_mul, add_comm, hr_step k]
+      rw [Finset.sum_congr rfl hrew, ih]
+  set μ : ENNReal := ∑' n : ℕ, (n : ENNReal) * ENNReal.ofReal (f n)
+  have hts_r_eq_mu : ∑' k : ℕ, ENNReal.ofReal (r k) = μ := by
+    have hterm : ∀ k : ℕ, ENNReal.ofReal (r k) =
+        ∑' n : ℕ, if k < n then ENNReal.ofReal (f n) else 0 := by
+      intro k
+      rw [hr_eq_tsum k,
+        ENNReal.ofReal_tsum_of_nonneg (fun j ↦ hf_nn (j + (k + 1)))
+          ((summable_nat_add_iff (k + 1)).mpr hf_sum.summable)]
+      refine le_antisymm ?_ ?_
+      · refine ENNReal.tsum_le_of_sum_range_le fun M ↦ ?_
+        have hsub : (Finset.range M).image (fun j ↦ j + (k + 1)) ⊆
+            Finset.range (M + (k + 1)) := by
+          intro n hn
+          obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp hn
+          rw [Finset.mem_range] at hj ⊢; omega
+        have hinj : ∀ j₁ ∈ Finset.range M, ∀ j₂ ∈ Finset.range M,
+            j₁ + (k + 1) = j₂ + (k + 1) → j₁ = j₂ := fun _ _ _ _ h ↦ by omega
+        calc ∑ j ∈ Finset.range M, ENNReal.ofReal (f (j + (k + 1)))
+            = ∑ j ∈ Finset.range M,
+                (if k < j + (k + 1) then ENNReal.ofReal (f (j + (k + 1))) else 0) :=
+              Finset.sum_congr rfl fun j _ ↦ by simp [show k < j + (k + 1) by omega]
+          _ = ∑ n ∈ (Finset.range M).image (fun j ↦ j + (k + 1)),
+                (if k < n then ENNReal.ofReal (f n) else 0) :=
+              (Finset.sum_image (f := fun n ↦ if k < n then ENNReal.ofReal (f n) else 0) hinj).symm
+          _ ≤ ∑ n ∈ Finset.range (M + (k + 1)),
+                (if k < n then ENNReal.ofReal (f n) else 0) := Finset.sum_le_sum_of_subset hsub
+          _ ≤ ∑' n : ℕ, if k < n then ENNReal.ofReal (f n) else 0 :=
+              ENNReal.sum_le_tsum _
+      · refine ENNReal.tsum_le_of_sum_range_le fun N ↦ ?_
+        by_cases hN : N ≤ k + 1
+        · have h0 : ∑ n ∈ Finset.range N, (if k < n then ENNReal.ofReal (f n) else 0) = 0 :=
+            Finset.sum_eq_zero fun n hn ↦ by
+              have : ¬ k < n := by have := Finset.mem_range.mp hn; omega
+              simp [this]
+          rw [h0]; exact bot_le
+        · push Not at hN
+          have hsub : (Finset.range (N - (k + 1))).image (fun j ↦ j + (k + 1)) ⊆
+              Finset.range N := by
+            intro n hn
+            obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp hn
+            rw [Finset.mem_range] at hj ⊢; omega
+          have hinj : ∀ j₁ ∈ Finset.range (N - (k + 1)), ∀ j₂ ∈ Finset.range (N - (k + 1)),
+              j₁ + (k + 1) = j₂ + (k + 1) → j₁ = j₂ := fun _ _ _ _ h ↦ by omega
+          have heq : ∑ n ∈ Finset.range N, (if k < n then ENNReal.ofReal (f n) else 0) =
+              ∑ j ∈ Finset.range (N - (k + 1)), ENNReal.ofReal (f (j + (k + 1))) := by
+            calc ∑ n ∈ Finset.range N, (if k < n then ENNReal.ofReal (f n) else 0)
+                = ∑ n ∈ (Finset.range (N - (k + 1))).image (fun j ↦ j + (k + 1)),
+                    (if k < n then ENNReal.ofReal (f n) else 0) := by
+                  symm
+                  refine Finset.sum_subset hsub fun n hn hni ↦ ?_
+                  have : ¬ k < n := by
+                    intro hlt
+                    apply hni
+                    rw [Finset.mem_image]
+                    refine ⟨n - (k + 1), Finset.mem_range.mpr ?_, by omega⟩
+                    rw [Finset.mem_range] at hn; omega
+                  simp [this]
+              _ = ∑ j ∈ Finset.range (N - (k + 1)),
+                    (if k < j + (k + 1) then ENNReal.ofReal (f (j + (k + 1))) else 0) :=
+                  Finset.sum_image hinj
+              _ = ∑ j ∈ Finset.range (N - (k + 1)), ENNReal.ofReal (f (j + (k + 1))) :=
+                  Finset.sum_congr rfl fun j _ ↦ by simp [show k < j + (k + 1) by omega]
+          rw [heq]
+          exact ENNReal.sum_le_tsum _
+    simp_rw [hterm]
+    rw [ENNReal.tsum_comm]
+    refine tsum_congr fun n ↦ ?_
+    rw [tsum_eq_sum (s := Finset.range n) (fun k hk ↦ by
+      have : ¬ k < n := by simpa using hk
+      simp [this])]
+    have hcongr : ∑ k ∈ Finset.range n, (if k < n then ENNReal.ofReal (f n) else 0) =
+        ∑ _k ∈ Finset.range n, ENNReal.ofReal (f n) :=
+      Finset.sum_congr rfl fun k hk ↦ by simp [Finset.mem_range.mp hk]
+    rw [hcongr, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+  obtain ⟨L, hL0, hL1, hL_ub, seqL, hseqL_top, hseqL_lim⟩ := exists_upper_limit_point hu_bounds
+  obtain ⟨pL, hpL_top, hpL_lim⟩ := renewal_all_shifts hgcd
+    (fun k hk hfk _ hs_top hs_lim ↦
+      renewal_shift_upper hf0 hf_nn hf_sum hu_bounds hu_rec hL0 hL_ub hk hfk hs_top hs_lim)
+    hseqL_top hseqL_lim
+  have hL_bound : ∀ K : ℕ, L * (∑ k ∈ Finset.range K, r k) ≤ 1 := by
+    intro K
+    have ht : Tendsto (fun m ↦ ∑ k ∈ Finset.range K, r k * u (pL m - k)) atTop
+        (𝓝 (∑ k ∈ Finset.range K, r k * L)) :=
+      tendsto_finsetSum (Finset.range K) fun k _ ↦ (hpL_lim k).const_mul (r k)
+    have hev : ∀ᶠ m in atTop, ∑ k ∈ Finset.range K, r k * u (pL m - k) ≤ 1 := by
+      filter_upwards [hpL_top.eventually (eventually_ge_atTop K)] with m hm
+      calc ∑ k ∈ Finset.range K, r k * u (pL m - k)
+          ≤ ∑ k ∈ Finset.range (pL m + 1), r k * u (pL m - k) :=
+            Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono (by omega))
+              fun k _ _ ↦ mul_nonneg (hr_nn k) (hu_bounds _).1
+        _ = 1 := hconv_r (pL m)
+    have hle := le_of_tendsto ht hev
+    rw [← Finset.sum_mul, mul_comm] at hle
+    exact hle
+  by_cases hμ_top : μ = ⊤
+  · have hnsum : ¬ Summable r := by
+      intro hsr
+      have hne : ∑' k, ENNReal.ofReal (r k) ≠ ⊤ := by
+        rw [← ENNReal.ofReal_tsum_of_nonneg hr_nn hsr]
+        exact ENNReal.ofReal_ne_top
+      rw [hts_r_eq_mu, hμ_top] at hne
+      exact hne rfl
+    have hL_zero : L = 0 := by
+      by_contra hne
+      have hL_pos : 0 < L := lt_of_le_of_ne hL0 (Ne.symm hne)
+      apply hnsum
+      refine summable_of_sum_range_le hr_nn (c := 1 / L) fun K ↦ ?_
+      rw [le_div_iff₀ hL_pos, mul_comm]
+      exact hL_bound K
+    rw [hμ_top, ENNReal.inv_top, ENNReal.toReal_zero]
+    rw [Metric.tendsto_nhds]
+    intro ε hε
+    filter_upwards [hL_ub (ε / 2) (half_pos hε)] with n hn
+    rw [hL_zero, zero_add] at hn
+    rw [Real.dist_eq, sub_zero, abs_of_nonneg (hu_bounds n).1]
+    linarith
+  · have hsr : Summable r := by
+      have hne : ∑' k, ENNReal.ofReal (r k) ≠ ⊤ := by rwa [hts_r_eq_mu]
+      simp only [ENNReal.ofReal, ENNReal.tsum_coe_ne_top_iff_summable] at hne
+      simpa [Real.coe_toNNReal _ (hr_nn _)] using NNReal.summable_coe.mpr hne
+    have hts_r_eq : ∑' k, r k = μ.toReal := by
+      have h1 : ENNReal.ofReal (∑' k, r k) = μ := by
+        rw [ENNReal.ofReal_tsum_of_nonneg hr_nn hsr, hts_r_eq_mu]
+      rw [← h1, ENNReal.toReal_ofReal (tsum_nonneg hr_nn)]
+    have hμ_ge_one : 1 ≤ μ.toReal := by
+      rw [← hts_r_eq, ← hr0]
+      exact hsr.le_tsum 0 (fun k _ ↦ hr_nn k)
+    have hμ_pos : 0 < μ.toReal := lt_of_lt_of_le zero_lt_one hμ_ge_one
+    have hL_le : L * μ.toReal ≤ 1 := by
+      have ht : Tendsto (fun K ↦ L * ∑ k ∈ Finset.range K, r k) atTop (𝓝 (L * μ.toReal)) := by
+        rw [← hts_r_eq]
+        exact hsr.hasSum.tendsto_sum_nat.const_mul L
+      exact le_of_tendsto ht (Eventually.of_forall hL_bound)
+    obtain ⟨l, hl0, hl1, hl_lb, seql, hseql_top, hseql_lim⟩ := exists_lower_limit_point hu_bounds
+    obtain ⟨pl, hpl_top, hpl_lim⟩ := renewal_all_shifts hgcd
+      (fun k hk hfk _ hs_top hs_lim ↦
+        renewal_shift_lower hf0 hf_nn hf_sum hu_bounds hu_rec hl0 hl1 hl_lb hk hfk hs_top hs_lim)
+      hseql_top hseql_lim
+    have hl_bound : ∀ K : ℕ, 1 ≤ l * (∑ k ∈ Finset.range K, r k) +
+        (μ.toReal - ∑ k ∈ Finset.range K, r k) := by
+      intro K
+      have ht : Tendsto (fun m ↦ (∑ k ∈ Finset.range K, r k * u (pl m - k)) +
+          (μ.toReal - ∑ k ∈ Finset.range K, r k)) atTop
+          (𝓝 ((∑ k ∈ Finset.range K, r k * l) + (μ.toReal - ∑ k ∈ Finset.range K, r k))) :=
+        (tendsto_finsetSum (Finset.range K) fun k _ ↦ (hpl_lim k).const_mul (r k)).add
+          tendsto_const_nhds
+      have hev : ∀ᶠ m in atTop, 1 ≤ (∑ k ∈ Finset.range K, r k * u (pl m - k)) +
+          (μ.toReal - ∑ k ∈ Finset.range K, r k) := by
+        filter_upwards [hpl_top.eventually (eventually_ge_atTop K)] with m hm
+        have hsplit := Finset.sum_range_add_sum_Ico (fun k ↦ r k * u (pl m - k))
+          (show K ≤ pl m + 1 by omega)
+        rw [hconv_r (pl m)] at hsplit
+        have htail : ∑ k ∈ Finset.Ico K (pl m + 1), r k * u (pl m - k) ≤
+            μ.toReal - ∑ k ∈ Finset.range K, r k := by
+          calc ∑ k ∈ Finset.Ico K (pl m + 1), r k * u (pl m - k)
+              ≤ ∑ k ∈ Finset.Ico K (pl m + 1), r k :=
+                Finset.sum_le_sum fun k _ ↦ mul_le_of_le_one_right (hr_nn k) (hu_bounds _).2
+            _ = (∑ k ∈ Finset.range (pl m + 1), r k) - ∑ k ∈ Finset.range K, r k := by
+                have := Finset.sum_range_add_sum_Ico r (show K ≤ pl m + 1 by omega); linarith
+            _ ≤ μ.toReal - ∑ k ∈ Finset.range K, r k := by
+                rw [← hts_r_eq]
+                have := hsr.sum_le_tsum (Finset.range (pl m + 1)) (fun k _ ↦ hr_nn k)
+                linarith
+        linarith
+      have hge := ge_of_tendsto ht hev
+      rw [← Finset.sum_mul, mul_comm] at hge
+      exact hge
+    have hl_ge : 1 ≤ l * μ.toReal := by
+      have ht1 : Tendsto (fun K ↦ l * ∑ k ∈ Finset.range K, r k) atTop (𝓝 (l * μ.toReal)) := by
+        rw [← hts_r_eq]
+        exact hsr.hasSum.tendsto_sum_nat.const_mul l
+      have ht2 : Tendsto (fun K ↦ μ.toReal - ∑ k ∈ Finset.range K, r k) atTop (𝓝 0) := by
+        rw [← hts_r_eq]
+        have h := (tendsto_const_nhds (x := ∑' k, r k)).sub hsr.hasSum.tendsto_sum_nat
+        rwa [sub_self] at h
+      have ht := ht1.add ht2
+      rw [add_zero] at ht
+      exact ge_of_tendsto ht (Eventually.of_forall hl_bound)
+    have hinv_eq : μ⁻¹.toReal = 1 / μ.toReal := by
+      rw [ENNReal.toReal_inv, one_div]
+    have hL_le_inv : L ≤ μ⁻¹.toReal := by
+      rw [hinv_eq, le_div_iff₀ hμ_pos]; exact hL_le
+    have hinv_le_l : μ⁻¹.toReal ≤ l := by
+      rw [hinv_eq, div_le_iff₀ hμ_pos]; linarith
+    rw [Metric.tendsto_nhds]
+    intro ε hε
+    filter_upwards [hL_ub (ε / 2) (half_pos hε), hl_lb (ε / 2) (half_pos hε)] with n hn_ub hn_lb
+    rw [Real.dist_eq, abs_lt]
+    constructor <;> linarith
+
+end RenewalTheorem
+
+/-! ## Section 5: Mean return times, positive/null recurrence, and infinite-state ergodic theory -/
+
+namespace CountableChain
+
+variable {ι : Type*} [Countable ι]
+
+/-- The **mean return time** `μ_j = ∑' n, n * L^{(n)}_{jj} ∈ [0, ∞]` of state `j`. -/
+noncomputable def meanReturnTime (P : CountableChain ι) (j : ι) : ENNReal :=
+  ∑' n : ℕ, (n : ENNReal) * ENNReal.ofReal (P.firstHit j n j)
+
+/-- A state `j` is **positive recurrent** if it is recurrent and has finite mean return time
+`μ_j < ∞`. -/
+def IsPositiveRecurrent (P : CountableChain ι) (j : ι) : Prop :=
+  P.IsRecurrent j ∧ P.meanReturnTime j ≠ ⊤
+
+/-- A state `j` is **null recurrent** if it is recurrent and has infinite mean return time
+`μ_j = ∞`. -/
+def IsNullRecurrent (P : CountableChain ι) (j : ι) : Prop :=
+  P.IsRecurrent j ∧ P.meanReturnTime j = ⊤
+
+/-- Every recurrent state has mean return time at least `1`. -/
+theorem meanReturnTime_ge_one_of_isRecurrent (P : CountableChain ι) {j : ι}
+    (hrec : P.IsRecurrent j) : 1 ≤ P.meanReturnTime j := by
+  have hsum1 : ∑' n, P.firstHit j n j = 1 := (P.isRecurrent_iff_tsum_firstHit_eq_one j).mp hrec
+  have h1 : (1 : ENNReal) = ∑' n, ENNReal.ofReal (P.firstHit j n j) := by
+    rw [← ENNReal.ofReal_tsum_of_nonneg (fun n ↦ P.firstHit_nonneg j n j) (P.summable_firstHit j j),
+      hsum1, ENNReal.ofReal_one]
+  rw [h1, meanReturnTime]
+  refine ENNReal.tsum_le_tsum fun n ↦ ?_
+  cases n with
+  | zero => simp [firstHit]
+  | succ m =>
+    have hge : (1 : ENNReal) ≤ ((m + 1 : ℕ) : ENNReal) := by exact_mod_cast Nat.succ_pos m
+    calc ENNReal.ofReal (P.firstHit j (m + 1) j)
+        = 1 * ENNReal.ofReal (P.firstHit j (m + 1) j) := (one_mul _).symm
+      _ ≤ ((m + 1 : ℕ) : ENNReal) * ENNReal.ofReal (P.firstHit j (m + 1) j) := by gcongr
+
+/-- The reciprocal mean return time `(μ_j)⁻¹.toReal` is strictly positive for positive-recurrent
+states. -/
+theorem inv_meanReturnTime_pos_of_isPositiveRecurrent (P : CountableChain ι) {j : ι}
+    (hpos : P.IsPositiveRecurrent j) : 0 < (P.meanReturnTime j)⁻¹.toReal := by
+  have hge : 1 ≤ P.meanReturnTime j := P.meanReturnTime_ge_one_of_isRecurrent hpos.1
+  have hne0 : P.meanReturnTime j ≠ 0 := ne_of_gt (lt_of_lt_of_le zero_lt_one hge)
+  rw [ENNReal.toReal_inv]
+  exact inv_pos.mpr (ENNReal.toReal_pos hne0 hpos.2)
+
+/-- The reciprocal mean return time `(μ_j)⁻¹.toReal` vanishes for null-recurrent states. -/
+theorem inv_meanReturnTime_eq_zero_of_isNullRecurrent (P : CountableChain ι) {j : ι}
+    (hnull : P.IsNullRecurrent j) : (P.meanReturnTime j)⁻¹.toReal = 0 := by
+  rw [hnull.2, ENNReal.inv_top, ENNReal.toReal_zero]
+
+/-- Renewal recurrence for diagonal transition probabilities `P^{(n)}_{jj}`. -/
+private theorem step_self_renewal (P : CountableChain ι) (j : ι) (n : ℕ) :
+    P.step (n + 1) j j =
+      ∑ k ∈ Finset.range (n + 1), P.firstHit j (k + 1) j * P.step (n - k) j j := by
+  rw [P.step_succ_eq_sum_firstHit n j j, Finset.sum_range_succ']
+  simp only [firstHit, zero_mul, add_zero]
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
+  rw [Nat.succ_sub_succ]
+
+/-- The support gcd of first-return probabilities `L^{(n)}_{jj}` equals the period of `j`. -/
+theorem setGcd_firstHit_eq_period (P : CountableChain ι) (j : ι) :
+    setGcd {n : ℕ | 0 < n ∧ 0 < P.firstHit j n j} = P.period j := by
+  exact setGcd_renewal_eq (fun n ↦ P.firstHit_nonneg j n j) (by simp [step_zero])
+    (P.step_self_renewal j)
+
+/-- Every recurrent state has positive period `d_j ≥ 1`. -/
+theorem period_pos_of_isRecurrent (P : CountableChain ι) {j : ι} (hrec : P.IsRecurrent j) :
+    0 < P.period j := by
+  have hsum1 : ∑' n, P.firstHit j n j = 1 := (P.isRecurrent_iff_tsum_firstHit_eq_one j).mp hrec
+  have hex : ∃ n, 0 < n ∧ 0 < P.firstHit j n j := by
+    by_contra h
+    push Not at h
+    have hzero : ∀ n, P.firstHit j n j = 0 := fun n ↦ by
+      cases n with
+      | zero => rfl
+      | succ m => exact le_antisymm (h (m + 1) (Nat.succ_pos m)) (P.firstHit_nonneg j (m + 1) j)
+    simp [hzero] at hsum1
+  obtain ⟨n, hn_pos, hfn⟩ := hex
+  rw [← P.setGcd_firstHit_eq_period j]
+  exact setGcd_pos_of_exists_pos ⟨n, ⟨hn_pos, hfn⟩, hn_pos⟩
+
+theorem firstHit_eq_zero_of_not_dvd_period (P : CountableChain ι) (j : ι) {n : ℕ}
+    (h : ¬ P.period j ∣ n) : P.firstHit j n j = 0 := by
+  rcases (P.firstHit_nonneg j n j).eq_or_lt with h0 | hpos
+  · exact h0.symm
+  · exfalso
+    have hn_pos : 0 < n := by
+      cases n with
+      | zero => simp [firstHit] at hpos
+      | succ m => exact Nat.succ_pos m
+    apply h
+    rw [← P.setGcd_firstHit_eq_period j]
+    exact setGcd_dvd ⟨hn_pos, hpos⟩
+
+theorem step_self_eq_zero_of_not_dvd_period (P : CountableChain ι) (j : ι) {n : ℕ}
+    (h : ¬ P.period j ∣ n) : P.step n j j = 0 := by
+  rcases (P.step_nonneg n j j).eq_or_lt with h0 | hpos
+  · exact h0.symm
+  · exfalso
+    have hn_pos : 0 < n := by
+      cases n with
+      | zero => exact (h (dvd_zero _)).elim
+      | succ m => exact Nat.succ_pos m
+    exact h (setGcd_dvd (S := P.returnTimes j) ⟨hn_pos, hpos⟩)
+
+/-- **Diagonal Aperiodic Ergodic Limit (Kolmogorov 1936 / Erdős–Feller–Pollard 1949).**
+For any recurrent aperiodic state `j`, `P^{(n)}_{jj} → (μ_j)⁻¹` (and `0` if null recurrent). -/
+theorem tendsto_step_self_of_recurrent_aperiodic (P : CountableChain ι) {j : ι}
+    (hrec : P.IsRecurrent j) (haper : P.IsAperiodic j) :
+    Tendsto (fun n ↦ P.step n j j) atTop (𝓝 (P.meanReturnTime j)⁻¹.toReal) := by
+  have hsum : HasSum (fun n ↦ P.firstHit j n j) 1 := by
+    rw [← (P.isRecurrent_iff_tsum_firstHit_eq_one j).mp hrec]
+    exact (P.summable_firstHit j j).hasSum
+  have hgcd : setGcd {n : ℕ | 0 < n ∧ 0 < P.firstHit j n j} = 1 := by
+    rw [P.setGcd_firstHit_eq_period j]
+    exact haper
+  exact renewal_tendsto_inv_mean rfl (fun n ↦ P.firstHit_nonneg j n j) hsum hgcd
+    (by simp [step_zero]) (P.step_self_renewal j)
+
+/-- Helper: sum over `range (M * d)` of a function supported on multiples of `d > 0` equals the
+decimated sum over `range M`. -/
+private theorem sum_range_mul_of_support_dvd {M d : ℕ} (hd : 0 < d) {α : Type*}
+    [AddCommMonoid α] (g : ℕ → α) (hsupp : ∀ n, ¬ d ∣ n → g n = 0) :
+    ∑ n ∈ Finset.range (M * d), g n = ∑ m ∈ Finset.range M, g (m * d) := by
+  have hinj : ∀ m₁ ∈ Finset.range M, ∀ m₂ ∈ Finset.range M, m₁ * d = m₂ * d → m₁ = m₂ :=
+    fun _ _ _ _ h ↦ Nat.eq_of_mul_eq_mul_right hd h
+  have hsub : (Finset.range M).image (· * d) ⊆ Finset.range (M * d) := by
+    intro n hn
+    obtain ⟨m, hm, rfl⟩ := Finset.mem_image.mp hn
+    rw [Finset.mem_range] at hm ⊢
+    exact Nat.mul_lt_mul_of_pos_right hm hd
+  rw [← Finset.sum_image hinj]
+  symm
+  refine Finset.sum_subset hsub fun n hn hni ↦ ?_
+  refine hsupp n fun hdvd ↦ hni ?_
+  obtain ⟨m, rfl⟩ := hdvd
+  rw [Finset.mem_image]
+  refine ⟨m, Finset.mem_range.mpr ?_, mul_comm m d⟩
+  rw [Finset.mem_range] at hn
+  rw [mul_comm] at hn
+  exact Nat.lt_of_mul_lt_mul_right hn
+
+/-- **Periodic Diagonal Ergodic Theorem (Kolmogorov 1936).**
+For any recurrent state `j` with period `d = P.period j ≥ 1`,
+`P^{(m d)}_{jj} → d * (μ_j)⁻¹` as `m → ∞` (and `0` in the null-recurrent case). -/
+theorem tendsto_step_periodic (P : CountableChain ι) {j : ι} (hrec : P.IsRecurrent j) :
+    Tendsto (fun m ↦ P.step (m * P.period j) j j) atTop
+      (𝓝 ((P.period j : ℝ) * (P.meanReturnTime j)⁻¹.toReal)) := by
+  set d := P.period j
+  have hd : 0 < d := P.period_pos_of_isRecurrent hrec
+  let f' : ℕ → ℝ := fun m ↦ P.firstHit j (m * d) j
+  let u' : ℕ → ℝ := fun m ↦ P.step (m * d) j j
+  have hf'0 : f' 0 = 0 := by simp [f', firstHit]
+  have hf'_nn : ∀ m, 0 ≤ f' m := fun m ↦ P.firstHit_nonneg j (m * d) j
+  have hsum_f' : HasSum f' 1 := by
+    rw [hasSum_iff_tendsto_nat_of_nonneg hf'_nn]
+    have hrew : (fun M ↦ ∑ m ∈ Finset.range M, f' m) =
+        fun M ↦ ∑ n ∈ Finset.range (M * d), P.firstHit j n j := by
+      funext M
+      exact (sum_range_mul_of_support_dvd hd (fun n ↦ P.firstHit j n j)
+        (fun n hn ↦ P.firstHit_eq_zero_of_not_dvd_period j hn)).symm
+    rw [hrew]
+    have hmul_top : Tendsto (fun M ↦ M * d) atTop atTop := by
+      rw [tendsto_atTop_atTop]
+      intro b
+      exact ⟨b, fun m hm ↦ le_trans hm (Nat.le_mul_of_pos_right m hd)⟩
+    have hbase : Tendsto (fun N ↦ ∑ n ∈ Finset.range N, P.firstHit j n j) atTop (𝓝 1) := by
+      have h1 : HasSum (fun n ↦ P.firstHit j n j) 1 := by
+        rw [← (P.isRecurrent_iff_tsum_firstHit_eq_one j).mp hrec]
+        exact (P.summable_firstHit j j).hasSum
+      exact h1.tendsto_sum_nat
+    exact hbase.comp hmul_top
+  have hgcd' : setGcd {m : ℕ | 0 < m ∧ 0 < f' m} = 1 := by
+    have hex : ∃ m, 0 < m ∧ 0 < f' m := by
+      by_contra h
+      push Not at h
+      have hzero : ∀ m, f' m = 0 := fun m ↦ by
+        cases m with
+        | zero => exact hf'0
+        | succ k => exact le_antisymm (h (k + 1) (Nat.succ_pos k)) (hf'_nn (k + 1))
+      have h1 := hsum_f'.tsum_eq
+      simp [hzero] at h1
+    obtain ⟨m₀, hm₀_pos, hm₀⟩ := hex
+    set g := setGcd {m : ℕ | 0 < m ∧ 0 < f' m}
+    have hg_pos : 0 < g := setGcd_pos_of_exists_pos ⟨m₀, ⟨hm₀_pos, hm₀⟩, hm₀_pos⟩
+    have hdvd : g * d ∣ d := by
+      change g * d ∣ P.period j
+      rw [← P.setGcd_firstHit_eq_period j]
+      refine dvd_setGcd fun n ⟨hn_pos, hfn⟩ ↦ ?_
+      have hd_n : d ∣ n := by
+        by_contra hnd
+        linarith [P.firstHit_eq_zero_of_not_dvd_period j hnd]
+      obtain ⟨m, rfl⟩ := hd_n
+      have hm_pos : 0 < m := Nat.pos_of_mul_pos_left hn_pos
+      have hm_mem : m ∈ {m : ℕ | 0 < m ∧ 0 < f' m} := ⟨hm_pos, by dsimp [f']; rwa [mul_comm]⟩
+      have hgm : g ∣ m := setGcd_dvd hm_mem
+      rw [mul_comm d m]
+      exact mul_dvd_mul_right hgm d
+    have hle : g * d ≤ d := Nat.le_of_dvd hd hdvd
+    have hg_le : g ≤ 1 := by nlinarith
+    omega
+  have hu'0 : u' 0 = 1 := by simp [u', step_zero]
+  have hu'_rec : ∀ m, u' (m + 1) = ∑ k ∈ Finset.range (m + 1), f' (k + 1) * u' (m - k) := by
+    intro m
+    have hpos : 0 < (m + 1) * d := Nat.mul_pos (Nat.succ_pos m) hd
+    obtain ⟨t, ht⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hpos)
+    change (m + 1) * d = t + 1 at ht
+    dsimp [u', f']
+    rw [ht, P.step_succ_eq_sum_firstHit t j j, ← ht]
+    have hsplit : ∑ r ∈ Finset.range ((m + 1) * d + 1),
+        P.firstHit j r j * P.step ((m + 1) * d - r) j j =
+        ∑ r ∈ Finset.range ((m + 2) * d),
+        P.firstHit j r j * P.step ((m + 1) * d - r) j j := by
+      refine Finset.sum_subset (Finset.range_mono (by nlinarith)) fun r hr hr_not ↦ ?_
+      have hr_gt : (m + 1) * d < r := by
+        rw [Finset.mem_range] at hr hr_not; omega
+      have hndvd : ¬ d ∣ r := by
+        intro ⟨q, hq⟩
+        rw [Finset.mem_range] at hr
+        have : m + 1 < q := by nlinarith
+        have : q < m + 2 := by nlinarith
+        omega
+      rw [P.firstHit_eq_zero_of_not_dvd_period j hndvd, zero_mul]
+    rw [show t + 2 = (m + 1) * d + 1 by omega, hsplit]
+    rw [sum_range_mul_of_support_dvd hd
+      (fun r ↦ P.firstHit j r j * P.step ((m + 1) * d - r) j j)
+      (fun r hr ↦ by rw [P.firstHit_eq_zero_of_not_dvd_period j hr, zero_mul])]
+    rw [Finset.sum_range_succ']
+    simp only [zero_mul, firstHit, add_zero]
+    refine Finset.sum_congr rfl fun k hk ↦ ?_
+    have hkm : k ≤ m := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
+    congr 1
+    have hsub : (m + 1) * d - (k + 1) * d = (m - k) * d := by
+      rw [← Nat.sub_mul, Nat.succ_sub_succ]
+    rw [hsub]
+  have hlim := renewal_tendsto_inv_mean hf'0 hf'_nn hsum_f' hgcd' hu'0 hu'_rec
+  set μ' : ENNReal := ∑' m : ℕ, (m : ENNReal) * ENNReal.ofReal (f' m)
+  have hmul_mu : (d : ENNReal) * μ' = P.meanReturnTime j := by
+    rw [meanReturnTime, ← ENNReal.tsum_mul_left]
+    have hrew : (fun m : ℕ ↦ (d : ENNReal) * ((m : ENNReal) * ENNReal.ofReal (f' m))) =
+        fun m : ℕ ↦ ((m * d : ℕ) : ENNReal) * ENNReal.ofReal (P.firstHit j (m * d) j) := by
+      funext m
+      rw [Nat.cast_mul, mul_comm (m : ENNReal) (d : ENNReal), mul_assoc]
+    rw [hrew]
+    refine le_antisymm ?_ ?_
+    · refine ENNReal.tsum_le_of_sum_range_le fun M ↦ ?_
+      rw [← sum_range_mul_of_support_dvd hd
+        (fun n ↦ (n : ENNReal) * ENNReal.ofReal (P.firstHit j n j))
+        (fun n hn ↦ by rw [P.firstHit_eq_zero_of_not_dvd_period j hn, ENNReal.ofReal_zero,
+          mul_zero])]
+      exact ENNReal.sum_le_tsum (Finset.range (M * d))
+    · refine ENNReal.tsum_le_of_sum_range_le fun N ↦ ?_
+      calc ∑ n ∈ Finset.range N, (n : ENNReal) * ENNReal.ofReal (P.firstHit j n j)
+          ≤ ∑ n ∈ Finset.range (N * d), (n : ENNReal) * ENNReal.ofReal (P.firstHit j n j) :=
+            Finset.sum_le_sum_of_subset (Finset.range_mono (Nat.le_mul_of_pos_right N hd))
+        _ = ∑ m ∈ Finset.range N,
+              ((m * d : ℕ) : ENNReal) * ENNReal.ofReal (P.firstHit j (m * d) j) :=
+            sum_range_mul_of_support_dvd hd
+              (fun n ↦ (n : ENNReal) * ENNReal.ofReal (P.firstHit j n j))
+              (fun n hn ↦ by rw [P.firstHit_eq_zero_of_not_dvd_period j hn, ENNReal.ofReal_zero,
+                mul_zero])
+        _ ≤ ∑' m : ℕ, ((m * d : ℕ) : ENNReal) * ENNReal.ofReal (P.firstHit j (m * d) j) :=
+            ENNReal.sum_le_tsum (Finset.range N)
+  have hval : μ'⁻¹.toReal = (d : ℝ) * (P.meanReturnTime j)⁻¹.toReal := by
+    by_cases htop : P.meanReturnTime j = ⊤
+    · have hμ'_top : μ' = ⊤ := by
+        by_contra hne
+        have hlt : (d : ENNReal) * μ' ≠ ⊤ := ENNReal.mul_ne_top (ENNReal.natCast_ne_top d) hne
+        rw [hmul_mu, htop] at hlt
+        exact hlt rfl
+      rw [htop, hμ'_top, ENNReal.inv_top, ENNReal.toReal_zero, mul_zero]
+    · have hμ'_ne_top : μ' ≠ ⊤ := by
+        intro hμ'_top
+        rw [hμ'_top, ENNReal.mul_top (by exact_mod_cast Nat.ne_of_gt hd)] at hmul_mu
+        exact htop hmul_mu.symm
+      have hd_ne0 : (d : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt hd)
+      have htoReal : (d : ℝ) * μ'.toReal = (P.meanReturnTime j).toReal := by
+        rw [← hmul_mu, ENNReal.toReal_mul, ENNReal.toReal_natCast]
+      have hμ_ge : 1 ≤ P.meanReturnTime j := P.meanReturnTime_ge_one_of_isRecurrent hrec
+      have hμ_pos : 0 < (P.meanReturnTime j).toReal :=
+        ENNReal.toReal_pos (ne_of_gt (lt_of_lt_of_le zero_lt_one hμ_ge)) htop
+      have hd_rpos : (0 : ℝ) < (d : ℝ) := Nat.cast_pos.mpr hd
+      have hμ'_pos : 0 < μ'.toReal := by nlinarith
+      rw [ENNReal.toReal_inv, ENNReal.toReal_inv]
+      field_simp [hd_ne0, hμ_pos.ne', hμ'_pos.ne']
+      linarith
+  rwa [hval] at hlim
+
+/-- **Solidarity of positive recurrence.** Communicating states are either both positive recurrent
+or neither is positive recurrent. -/
+theorem isPositiveRecurrent_iff_of_communicates (P : CountableChain ι) {i j : ι}
+    (h : P.Communicates i j) : P.IsPositiveRecurrent i ↔ P.IsPositiveRecurrent j := by
+  have himp : ∀ a b, P.Communicates a b → P.IsPositiveRecurrent b → P.IsPositiveRecurrent a := by
+    intro a b hab hpos_b
+    have hrec_a : P.IsRecurrent a := (P.isRecurrent_iff_of_communicates hab).mpr hpos_b.1
+    refine ⟨hrec_a, ?_⟩
+    set d := P.period a
+    have hd_eq : P.period b = d := (P.period_eq_of_communicates hab).symm
+    have hd_pos : 0 < d := P.period_pos_of_isRecurrent hrec_a
+    obtain ⟨⟨r, hr⟩, ⟨s, hs⟩⟩ := hab
+    have hrs_pos : 0 < P.step (r + s) a a :=
+      lt_of_lt_of_le (mul_pos hr hs) (P.step_add_ge_mul r s a b a)
+    have hd_rs : d ∣ r + s := by
+      by_contra hnd
+      linarith [P.step_self_eq_zero_of_not_dvd_period a hnd]
+    obtain ⟨q, hq⟩ := hd_rs
+    have hle : ∀ m : ℕ, P.step r a b * P.step (m * d) b b * P.step s b a ≤
+        P.step ((m + q) * d) a a := by
+      intro m
+      have hidx : r + m * d + s = (m + q) * d := by nlinarith
+      rw [← hidx]
+      exact P.step_add_add_ge r (m * d) s a b
+    have ht_b : Tendsto (fun m ↦ P.step r a b * P.step (m * d) b b * P.step s b a) atTop
+        (𝓝 (P.step r a b * ((d : ℝ) * (P.meanReturnTime b)⁻¹.toReal) * P.step s b a)) := by
+      have hb := P.tendsto_step_periodic hpos_b.1
+      rw [hd_eq] at hb
+      exact (hb.const_mul (P.step r a b)).mul_const (P.step s b a)
+    have ht_a : Tendsto (fun m ↦ P.step ((m + q) * d) a a) atTop
+        (𝓝 ((d : ℝ) * (P.meanReturnTime a)⁻¹.toReal)) :=
+      (P.tendsto_step_periodic hrec_a).comp (tendsto_add_atTop_nat q)
+    have hlim_le := le_of_tendsto_of_tendsto ht_b ht_a (Eventually.of_forall hle)
+    have hinv_b_pos : 0 < (P.meanReturnTime b)⁻¹.toReal :=
+      P.inv_meanReturnTime_pos_of_isPositiveRecurrent hpos_b
+    have hd_rpos : (0 : ℝ) < (d : ℝ) := Nat.cast_pos.mpr hd_pos
+    have hinv_a_pos : 0 < (P.meanReturnTime a)⁻¹.toReal := by
+      have hprod : 0 < P.step r a b * ((d : ℝ) * (P.meanReturnTime b)⁻¹.toReal) * P.step s b a :=
+        by positivity
+      nlinarith
+    intro htop
+    rw [htop, ENNReal.inv_top, ENNReal.toReal_zero] at hinv_a_pos
+    exact lt_irrefl 0 hinv_a_pos
+  exact ⟨himp j i (P.communicates_symm h), himp i j h⟩
+
+/-- **Solidarity of null recurrence.** Communicating states are either both null recurrent or
+neither is null recurrent. -/
+theorem isNullRecurrent_iff_of_communicates (P : CountableChain ι) {i j : ι}
+    (h : P.Communicates i j) : P.IsNullRecurrent i ↔ P.IsNullRecurrent j := by
+  have hrec := P.isRecurrent_iff_of_communicates h
+  have hpos := P.isPositiveRecurrent_iff_of_communicates h
+  unfold IsPositiveRecurrent at hpos
+  unfold IsNullRecurrent
+  tauto
+
+/-! ### Off-diagonal hitting probabilities, aperiodic limit, and Cesàro ergodic theorem -/
+
+/-- Path-concatenation lower bound for taboo transition probabilities. -/
+private theorem taboo_add_ge_mul (P : CountableChain ι) (j : ι) (m n : ℕ) (a b c : ι) :
+    P.taboo j m a b * P.taboo j n b c ≤ P.taboo j (m + n) a c := by
+  classical
+  induction n generalizing c with
+  | zero =>
+    simp only [taboo, add_zero]
+    split_ifs with hbc
+    · subst hbc; simp
+    · simp [P.taboo_nonneg j m a c]
+  | succ n ih =>
+    simp only [taboo]
+    split_ifs with hcj
+    · simp
+    · have hs_left : Summable (fun l ↦ P.taboo j n b l * P.p l c) :=
+        Summable.of_nonneg_of_le
+          (fun l ↦ mul_nonneg (P.taboo_nonneg j n b l) (P.nonneg l c))
+          (fun l ↦ mul_le_of_le_one_right (P.taboo_nonneg j n b l) (P.p_le_one l c))
+          (P.summable_taboo j n b)
+      have hs_right : Summable (fun l ↦ P.taboo j (m + n) a l * P.p l c) :=
+        Summable.of_nonneg_of_le
+          (fun l ↦ mul_nonneg (P.taboo_nonneg j (m + n) a l) (P.nonneg l c))
+          (fun l ↦ mul_le_of_le_one_right (P.taboo_nonneg j (m + n) a l) (P.p_le_one l c))
+          (P.summable_taboo j (m + n) a)
+      rw [← tsum_mul_left]
+      have hs_mul : Summable (fun l ↦ P.taboo j m a b * (P.taboo j n b l * P.p l c)) :=
+        hs_left.mul_left _
+      refine hs_mul.tsum_le_tsum (fun l ↦ ?_) hs_right
+      rw [← mul_assoc]
+      exact mul_le_mul_of_nonneg_right (ih l) (P.nonneg l c)
+
+/-- If state `i` communicates with a recurrent state `j`, then the chain started at `i` hits `j`
+with probability `1`: `∑' m, L^{(m)}_{ij} = 1`. -/
+theorem tsum_firstHit_eq_one_of_communicates_recurrent (P : CountableChain ι) {i j : ι}
+    (h : P.Communicates i j) (hrec : P.IsRecurrent j) : ∑' m, P.firstHit j m i = 1 := by
+  classical
+  rcases eq_or_ne i j with rfl | hij
+  · exact (P.isRecurrent_iff_tsum_firstHit_eq_one i).mp hrec
+  · have hex : ∃ m : ℕ, 0 < P.step m j i := h.2
+    set m₀ := Nat.find hex with hm₀_def
+    have hm₀_pos_step : 0 < P.step m₀ j i := Nat.find_spec hex
+    have hm₀_min : ∀ k < m₀, P.step k j i = 0 := fun k hk ↦
+      le_antisymm (le_of_not_gt (Nat.find_min hex hk)) (P.step_nonneg k j i)
+    have htab_pos : 0 < P.taboo j m₀ j i := by
+      have hdecomp := P.step_eq_taboo_add_sum_firstHit j m₀ j i
+      have hsum0 : ∑ k ∈ Finset.range (m₀ + 1), P.firstHit j k j * P.step (m₀ - k) j i = 0 := by
+        refine Finset.sum_eq_zero fun k _ ↦ ?_
+        cases k with
+        | zero => simp [firstHit]
+        | succ k' =>
+          have hlt : m₀ - (k' + 1) < m₀ := by
+            have hm₀_pos : 0 < m₀ := by
+              by_contra h0
+              have hm0 : m₀ = 0 := by omega
+              rw [hm0, step_zero] at hm₀_pos_step
+              simp [hij.symm] at hm₀_pos_step
+            omega
+          rw [hm₀_min _ hlt, mul_zero]
+      linarith
+    have hineq : ∀ n : ℕ, P.taboo j m₀ j i * (1 - ∑ k ∈ Finset.range (n + 1), P.firstHit j k i) ≤
+        1 - ∑ k ∈ Finset.range (m₀ + n + 1), P.firstHit j k j := by
+      intro n
+      have hc1 := P.firstHit_conservation j n i
+      have hc2 := P.firstHit_conservation j (m₀ + n) j
+      have hts : P.taboo j m₀ j i * ∑' c, P.taboo j n i c ≤ ∑' c, P.taboo j (m₀ + n) j c := by
+        rw [← tsum_mul_left]
+        exact ((P.summable_taboo j n i).mul_left _).tsum_le_tsum
+          (fun c ↦ P.taboo_add_ge_mul j m₀ n j i c) (P.summable_taboo j (m₀ + n) j)
+      have h1 : ∑' c, P.taboo j n i c = 1 - ∑ k ∈ Finset.range (n + 1), P.firstHit j k i := by
+        linarith
+      have h2 : ∑' c, P.taboo j (m₀ + n) j c =
+          1 - ∑ k ∈ Finset.range (m₀ + n + 1), P.firstHit j k j := by
+        linarith
+      rw [h1, h2] at hts
+      exact hts
+    have ht1 : Tendsto (fun n ↦ P.taboo j m₀ j i *
+        (1 - ∑ k ∈ Finset.range (n + 1), P.firstHit j k i)) atTop
+        (𝓝 (P.taboo j m₀ j i * (1 - ∑' k, P.firstHit j k i))) := by
+      have hs := ((P.summable_firstHit j i).hasSum.tendsto_sum_nat).comp (tendsto_add_atTop_nat 1)
+      exact ((tendsto_const_nhds (x := (1 : ℝ))).sub hs).const_mul _
+    have ht2 : Tendsto (fun n ↦ 1 - ∑ k ∈ Finset.range (m₀ + n + 1), P.firstHit j k j) atTop
+        (𝓝 0) := by
+      have hjj : HasSum (fun k ↦ P.firstHit j k j) 1 := by
+        rw [← (P.isRecurrent_iff_tsum_firstHit_eq_one j).mp hrec]
+        exact (P.summable_firstHit j j).hasSum
+      have hs := hjj.tendsto_sum_nat.comp
+        ((tendsto_add_atTop_nat (m₀ + 1)).congr (f₂ := fun n ↦ m₀ + n + 1) fun n ↦ by omega)
+      have hsub := (tendsto_const_nhds (x := (1 : ℝ))).sub hs
+      rwa [sub_self] at hsub
+    have hlim := le_of_tendsto_of_tendsto ht1 ht2 (Eventually.of_forall hineq)
+    have hle1 : ∑' k, P.firstHit j k i ≤ 1 := P.tsum_firstHit_le_one j i
+    nlinarith
+
+/-- Helper: discrete dominated convergence for truncated weighted sums `∑_{m < N} a m * g m N`. -/
+private theorem tendsto_sum_range_mul_of_hasSum {a : ℕ → ℝ} {s L : ℝ}
+    (ha_nn : ∀ m, 0 ≤ a m) (ha_sum : HasSum a s)
+    {g : ℕ → ℕ → ℝ} (hg : ∀ m N, 0 ≤ g m N ∧ g m N ≤ 1)
+    (hg_lim : ∀ m, Tendsto (fun N ↦ g m N) atTop (𝓝 L)) :
+    Tendsto (fun N ↦ ∑ m ∈ Finset.range N, a m * g m N) atTop (𝓝 (s * L)) := by
+  have hs_nn : 0 ≤ s := by
+    rw [← ha_sum.tsum_eq]; exact tsum_nonneg ha_nn
+  have hL0 : 0 ≤ L := ge_of_tendsto (hg_lim 0) (Eventually.of_forall fun N ↦ (hg 0 N).1)
+  have hL1 : L ≤ 1 := le_of_tendsto (hg_lim 0) (Eventually.of_forall fun N ↦ (hg 0 N).2)
+  rw [Metric.tendsto_nhds]
+  intro ε hε
+  have htail_lim : Tendsto (fun K ↦ s - ∑ m ∈ Finset.range K, a m) atTop (𝓝 0) := by
+    have h := (tendsto_const_nhds (x := s)).sub ha_sum.tendsto_sum_nat
+    rwa [sub_self] at h
+  obtain ⟨K, hK⟩ := eventually_atTop.mp ((Metric.tendsto_nhds.mp htail_lim) (ε / 4) (by linarith))
+  have hK_tail : s - ∑ m ∈ Finset.range K, a m < ε / 4 := by
+    have h := hK K le_rfl
+    rw [Real.dist_eq, sub_zero] at h
+    exact (le_abs_self _).trans_lt h
+  have hK_le : ∑ m ∈ Finset.range K, a m ≤ s := by
+    rw [← ha_sum.tsum_eq]
+    exact ha_sum.summable.sum_le_tsum (Finset.range K) (fun m _ ↦ ha_nn m)
+  have hfin : ∀ᶠ N in atTop, ∀ m ∈ Finset.range K, |g m N - L| < ε / (2 * (s + 1)) := by
+    rw [Filter.eventually_all_finset]
+    intro m _
+    filter_upwards [(Metric.tendsto_nhds.mp (hg_lim m)) (ε / (2 * (s + 1))) (by positivity)] with
+      N hN
+    simpa [Real.dist_eq] using hN
+  filter_upwards [hfin, eventually_ge_atTop K] with N hN_fin hNK
+  rw [Real.dist_eq]
+  have hsplit := Finset.sum_range_add_sum_Ico (fun m ↦ a m * g m N) hNK
+  have hdecomp : (∑ m ∈ Finset.range N, a m * g m N) - s * L =
+      (∑ m ∈ Finset.range K, a m * (g m N - L)) +
+      (∑ m ∈ Finset.Ico K N, a m * g m N) -
+      (s - ∑ m ∈ Finset.range K, a m) * L := by
+    rw [← hsplit]
+    have h1 : ∑ m ∈ Finset.range K, a m * (g m N - L) =
+        (∑ m ∈ Finset.range K, a m * g m N) - (∑ m ∈ Finset.range K, a m) * L := by
+      simp_rw [mul_sub, Finset.sum_sub_distrib, Finset.sum_mul]
+    linarith
+  rw [hdecomp]
+  have hterm1 : |∑ m ∈ Finset.range K, a m * (g m N - L)| < ε / 2 := by
+    calc |∑ m ∈ Finset.range K, a m * (g m N - L)|
+        ≤ ∑ m ∈ Finset.range K, |a m * (g m N - L)| := Finset.abs_sum_le_sum_abs _ _
+      _ = ∑ m ∈ Finset.range K, a m * |g m N - L| :=
+          Finset.sum_congr rfl fun m _ ↦ by rw [abs_mul, abs_of_nonneg (ha_nn m)]
+      _ ≤ ∑ m ∈ Finset.range K, a m * (ε / (2 * (s + 1))) :=
+          Finset.sum_le_sum fun m hm ↦ mul_le_mul_of_nonneg_left (hN_fin m hm).le (ha_nn m)
+      _ = (∑ m ∈ Finset.range K, a m) * (ε / (2 * (s + 1))) := (Finset.sum_mul _ _ _).symm
+      _ ≤ s * (ε / (2 * (s + 1))) :=
+          mul_le_mul_of_nonneg_right hK_le (by positivity)
+      _ < ε / 2 := by
+          rw [mul_div_assoc', div_lt_div_iff₀ (by positivity) zero_lt_two]
+          nlinarith
+  have hterm2_nn : 0 ≤ ∑ m ∈ Finset.Ico K N, a m * g m N :=
+    Finset.sum_nonneg fun m _ ↦ mul_nonneg (ha_nn m) (hg m N).1
+  have hterm2 : |∑ m ∈ Finset.Ico K N, a m * g m N| < ε / 4 := by
+    rw [abs_of_nonneg hterm2_nn]
+    calc ∑ m ∈ Finset.Ico K N, a m * g m N
+        ≤ ∑ m ∈ Finset.Ico K N, a m :=
+          Finset.sum_le_sum fun m _ ↦ mul_le_of_le_one_right (ha_nn m) (hg m N).2
+      _ = (∑ m ∈ Finset.range N, a m) - ∑ m ∈ Finset.range K, a m := by
+          have := Finset.sum_range_add_sum_Ico a hNK; linarith
+      _ ≤ s - ∑ m ∈ Finset.range K, a m := by
+          have hle := ha_sum.summable.sum_le_tsum (Finset.range N) (fun m _ ↦ ha_nn m)
+          rw [ha_sum.tsum_eq] at hle; linarith
+      _ < ε / 4 := hK_tail
+  have hterm3 : |(s - ∑ m ∈ Finset.range K, a m) * L| < ε / 4 := by
+    rw [abs_of_nonneg (mul_nonneg (by linarith) hL0)]
+    nlinarith
+  have htri1 := abs_sub ((∑ m ∈ Finset.range K, a m * (g m N - L)) +
+      ∑ m ∈ Finset.Ico K N, a m * g m N) ((s - ∑ m ∈ Finset.range K, a m) * L)
+  have htri2 := abs_add_le (∑ m ∈ Finset.range K, a m * (g m N - L))
+      (∑ m ∈ Finset.Ico K N, a m * g m N)
+  linarith
+
+/-- **Off-Diagonal Aperiodic Ergodic Theorem (Kolmogorov 1936).**
+For an irreducible aperiodic recurrent countable Markov chain, `P^{(n)}_{ij} → (μ_j)⁻¹` as
+`n → ∞` for every pair of states `i, j` (in particular, `P^{(n)}_{ij} → 0` when null recurrent). -/
+theorem tendsto_step_of_irreducible_aperiodic (P : CountableChain ι)
+    (hirr : P.IsIrreducible) (hrec : ∃ i₀, P.IsRecurrent i₀)
+    (haper : ∃ i₀, P.IsAperiodic i₀) (i j : ι) :
+    Tendsto (fun n ↦ P.step n i j) atTop (𝓝 (P.meanReturnTime j)⁻¹.toReal) := by
+  obtain ⟨i₁, hi₁⟩ := hrec
+  obtain ⟨i₂, hi₂⟩ := haper
+  have hrec_j : P.IsRecurrent j := (P.isRecurrent_iff_of_communicates (hirr i₁ j)).mp hi₁
+  have haper_j : P.IsAperiodic j := by
+    unfold IsAperiodic at hi₂ ⊢
+    rw [← P.period_eq_of_communicates (hirr i₂ j)]
+    exact hi₂
+  have hhit1 : HasSum (fun m ↦ P.firstHit j m i) 1 := by
+    rw [← P.tsum_firstHit_eq_one_of_communicates_recurrent (hirr i j) hrec_j]
+    exact (P.summable_firstHit j i).hasSum
+  have hdiag := P.tendsto_step_self_of_recurrent_aperiodic hrec_j haper_j
+  have hlim_succ : Tendsto (fun N ↦ ∑ m ∈ Finset.range N,
+      P.firstHit j m i * P.step (N - 1 - m) j j) atTop
+      (𝓝 (1 * (P.meanReturnTime j)⁻¹.toReal)) := by
+    refine tendsto_sum_range_mul_of_hasSum (fun m ↦ P.firstHit_nonneg j m i) hhit1
+      (fun m N ↦ ⟨P.step_nonneg _ j j, P.step_le_one _ j j⟩) fun m ↦ ?_
+    exact hdiag.comp (tendsto_sub_const_atTop (tendsto_sub_const_atTop tendsto_id 1) m)
+  rw [one_mul] at hlim_succ
+  have hshift : Tendsto (fun n ↦ ∑ m ∈ Finset.range (n + 2),
+      P.firstHit j m i * P.step (n + 2 - 1 - m) j j) atTop
+      (𝓝 (P.meanReturnTime j)⁻¹.toReal) :=
+    hlim_succ.comp (tendsto_add_atTop_nat 2)
+  have hrew : (fun n ↦ ∑ m ∈ Finset.range (n + 2),
+      P.firstHit j m i * P.step (n + 2 - 1 - m) j j) = fun n ↦ P.step (n + 1) i j := by
+    funext n
+    rw [P.step_succ_eq_sum_firstHit n i j]
+    refine Finset.sum_congr rfl fun m _ ↦ ?_
+    simp
+  rw [hrew] at hshift
+  exact (tendsto_add_atTop_iff_nat 1).mp hshift
+
+/-- Helper: Cesàro mean of a convergent sequence converges to the same limit. -/
+private theorem tendsto_cesaro_of_tendsto {a : ℕ → ℝ} {L : ℝ}
+    (ha : Tendsto a atTop (𝓝 L)) :
+    Tendsto (fun N : ℕ ↦ (1 / (N : ℝ)) * ∑ n ∈ Finset.range N, a n) atTop (𝓝 L) := by
+  rw [Metric.tendsto_nhds]
+  intro ε hε
+  obtain ⟨K, hK⟩ := eventually_atTop.mp ((Metric.tendsto_nhds.mp ha) (ε / 2) (half_pos hε))
+  set C := ∑ n ∈ Finset.range K, |a n - L|
+  have hC_nn : 0 ≤ C := Finset.sum_nonneg fun _ _ ↦ abs_nonneg _
+  obtain ⟨N₁, hN₁⟩ := exists_nat_gt (2 * C / ε)
+  refine eventually_atTop.mpr ⟨max (max K 1) N₁, fun N hN ↦ ?_⟩
+  have hNK : K ≤ N := le_trans (le_max_left K 1) (le_trans (le_max_left _ N₁) hN)
+  have hN_pos : (0 : ℝ) < (N : ℝ) := by
+    have : 1 ≤ N := le_trans (le_max_right K 1) (le_trans (le_max_left _ N₁) hN)
+    exact Nat.cast_pos.mpr (by omega)
+  have hN_gt : 2 * C / ε < (N : ℝ) :=
+    lt_of_lt_of_le hN₁ (Nat.cast_le.mpr (le_trans (le_max_right _ N₁) hN))
+  rw [Real.dist_eq]
+  have hrew : (1 / (N : ℝ)) * (∑ n ∈ Finset.range N, a n) - L =
+      (1 / (N : ℝ)) * ∑ n ∈ Finset.range N, (a n - L) := by
+    rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_sub]
+    field_simp [hN_pos.ne']
+  rw [hrew, abs_mul, abs_of_pos (one_div_pos.mpr hN_pos)]
+  have hsum_le : |∑ n ∈ Finset.range N, (a n - L)| ≤ C + ((N - K : ℕ) : ℝ) * (ε / 2) := by
+    rw [← Finset.sum_range_add_sum_Ico (fun n ↦ a n - L) hNK]
+    calc |∑ n ∈ Finset.range K, (a n - L) + ∑ n ∈ Finset.Ico K N, (a n - L)|
+        ≤ |∑ n ∈ Finset.range K, (a n - L)| + |∑ n ∈ Finset.Ico K N, (a n - L)| :=
+          abs_add_le _ _
+      _ ≤ C + ∑ n ∈ Finset.Ico K N, |a n - L| :=
+          add_le_add (Finset.abs_sum_le_sum_abs _ _) (Finset.abs_sum_le_sum_abs _ _)
+      _ ≤ C + ∑ _n ∈ Finset.Ico K N, (ε / 2) := by
+          gcongr with n hn
+          have h := hK n (Finset.mem_Ico.mp hn).1
+          rw [Real.dist_eq] at h
+          exact h.le
+      _ = C + ((N - K : ℕ) : ℝ) * (ε / 2) := by
+          rw [Finset.sum_const, Nat.card_Ico, nsmul_eq_mul]
+  have hNK_le : ((N - K : ℕ) : ℝ) ≤ (N : ℝ) := Nat.cast_le.mpr (Nat.sub_le N K)
+  have hC_lt : (1 / (N : ℝ)) * C < ε / 2 := by
+    rw [one_div, inv_mul_lt_iff₀ hN_pos]
+    rw [div_lt_iff₀ hε] at hN_gt
+    linarith
+  have h2 : (1 / (N : ℝ)) * (((N - K : ℕ) : ℝ) * (ε / 2)) ≤ ε / 2 := by
+    have : (1 / (N : ℝ)) * ((N - K : ℕ) : ℝ) ≤ 1 := by
+      rw [one_div, inv_mul_le_iff₀ hN_pos, mul_one]; exact hNK_le
+    nlinarith
+  have h3 := mul_le_mul_of_nonneg_left hsum_le (one_div_pos.mpr hN_pos).le
+  rw [mul_add] at h3
+  linarith
+
+/-- Diagonal Cesàro limit for any recurrent state `j` (any period `d ≥ 1`). -/
+theorem tendsto_cesaro_self_of_isRecurrent (P : CountableChain ι) {j : ι}
+    (hrec : P.IsRecurrent j) :
+    Tendsto (fun N : ℕ ↦ (1 / (N : ℝ)) * ∑ n ∈ Finset.range N, P.step n j j)
+      atTop (𝓝 (P.meanReturnTime j)⁻¹.toReal) := by
+  set d := P.period j
+  have hd : 0 < d := P.period_pos_of_isRecurrent hrec
+  have hd_rpos : (0 : ℝ) < (d : ℝ) := Nat.cast_pos.mpr hd
+  have hces_d := tendsto_cesaro_of_tendsto (P.tendsto_step_periodic hrec)
+  have hdiv_top : Tendsto (fun N : ℕ ↦ N / d) atTop atTop := by
+    rw [tendsto_atTop_atTop]
+    intro b
+    exact ⟨b * d, fun N hN ↦ (Nat.le_div_iff_mul_le hd).mpr hN⟩
+  have hratio_lo : Tendsto (fun N : ℕ ↦ ((N / d : ℕ) : ℝ) / (N : ℝ)) atTop (𝓝 (1 / (d : ℝ))) := by
+    rw [Metric.tendsto_nhds]
+    intro ε hε
+    obtain ⟨N₀, hN₀⟩ := exists_nat_gt (1 / ε)
+    refine eventually_atTop.mpr ⟨max N₀ 1, fun N hN ↦ ?_⟩
+    have hN_pos : (0 : ℝ) < (N : ℝ) :=
+      Nat.cast_pos.mpr (by have := le_trans (le_max_right N₀ 1) hN; omega)
+    have hN_gt : 1 / ε < (N : ℝ) :=
+      lt_of_lt_of_le hN₀ (Nat.cast_le.mpr (le_trans (le_max_left N₀ 1) hN))
+    have hdiv : ((N / d : ℕ) : ℝ) * (d : ℝ) + ((N % d : ℕ) : ℝ) = (N : ℝ) := by
+      exact_mod_cast (by rw [mul_comm]; exact Nat.div_add_mod N d : N / d * d + N % d = N)
+    have hrem_lt : ((N % d : ℕ) : ℝ) < (d : ℝ) := Nat.cast_lt.mpr (Nat.mod_lt N hd)
+    have hrem_nn : (0 : ℝ) ≤ ((N % d : ℕ) : ℝ) := Nat.cast_nonneg _
+    rw [Real.dist_eq]
+    have hdiff : ((N / d : ℕ) : ℝ) / (N : ℝ) - 1 / (d : ℝ) =
+        -(((N % d : ℕ) : ℝ) / ((N : ℝ) * (d : ℝ))) := by
+      field_simp [hN_pos.ne', hd_rpos.ne']
+      linarith
+    rw [hdiff, abs_neg, abs_of_nonneg (by positivity)]
+    have h1 : ((N % d : ℕ) : ℝ) / ((N : ℝ) * (d : ℝ)) < 1 / (N : ℝ) := by
+      rw [div_lt_div_iff₀ (by positivity) hN_pos]
+      nlinarith
+    have h2 : 1 / (N : ℝ) < ε := by
+      rw [div_lt_iff₀ hN_pos]
+      rw [div_lt_iff₀ hε] at hN_gt
+      linarith
+    linarith
+  have hratio_hi : Tendsto (fun N : ℕ ↦ ((N / d + 1 : ℕ) : ℝ) / (N : ℝ)) atTop
+      (𝓝 (1 / (d : ℝ))) := by
+    have h1 : (fun N : ℕ ↦ ((N / d + 1 : ℕ) : ℝ) / (N : ℝ)) =
+        fun N : ℕ ↦ ((N / d : ℕ) : ℝ) / (N : ℝ) + 1 / (N : ℝ) := by
+      funext N; push_cast; ring
+    rw [h1]
+    have h0 : Tendsto (fun N : ℕ ↦ (1 : ℝ) / (N : ℝ)) atTop (𝓝 0) :=
+      tendsto_one_div_atTop_nhds_zero_nat
+    simpa using hratio_lo.add h0
+  have hlo : Tendsto (fun N : ℕ ↦
+      (((N / d : ℕ) : ℝ) / (N : ℝ)) *
+        ((1 / ((N / d : ℕ) : ℝ)) * ∑ m ∈ Finset.range (N / d), P.step (m * d) j j))
+      atTop (𝓝 (P.meanReturnTime j)⁻¹.toReal) := by
+    have h := hratio_lo.mul (hces_d.comp hdiv_top)
+    have heq : (1 / (d : ℝ)) * ((d : ℝ) * (P.meanReturnTime j)⁻¹.toReal) =
+        (P.meanReturnTime j)⁻¹.toReal := by field_simp [hd_rpos.ne']
+    rwa [heq] at h
+  have hhi : Tendsto (fun N : ℕ ↦
+      (((N / d + 1 : ℕ) : ℝ) / (N : ℝ)) *
+        ((1 / ((N / d + 1 : ℕ) : ℝ)) * ∑ m ∈ Finset.range (N / d + 1), P.step (m * d) j j))
+      atTop (𝓝 (P.meanReturnTime j)⁻¹.toReal) := by
+    have h := hratio_hi.mul (hces_d.comp ((tendsto_add_atTop_nat 1).comp hdiv_top))
+    have heq : (1 / (d : ℝ)) * ((d : ℝ) * (P.meanReturnTime j)⁻¹.toReal) =
+        (P.meanReturnTime j)⁻¹.toReal := by field_simp [hd_rpos.ne']
+    rwa [heq] at h
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hlo hhi ?_ ?_
+  · filter_upwards [eventually_ge_atTop d] with N hN
+    have hqd_pos : (0 : ℝ) < ((N / d : ℕ) : ℝ) :=
+      Nat.cast_pos.mpr (Nat.div_pos_iff.mpr ⟨hd, hN⟩)
+    have hN_pos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr (by omega)
+    have hcancel : (((N / d : ℕ) : ℝ) / (N : ℝ)) *
+        ((1 / ((N / d : ℕ) : ℝ)) * ∑ m ∈ Finset.range (N / d), P.step (m * d) j j) =
+        (1 / (N : ℝ)) * ∑ m ∈ Finset.range (N / d), P.step (m * d) j j := by
+      field_simp [hqd_pos.ne', hN_pos.ne']
+    rw [hcancel]
+    refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+    rw [← sum_range_mul_of_support_dvd hd (fun n ↦ P.step n j j)
+      (fun n hn ↦ P.step_self_eq_zero_of_not_dvd_period j hn)]
+    exact Finset.sum_le_sum_of_subset_of_nonneg
+      (Finset.range_mono (Nat.div_mul_le_self N d)) (fun n _ _ ↦ P.step_nonneg n j j)
+  · filter_upwards [eventually_ge_atTop 1] with N hN
+    have hqd_pos : (0 : ℝ) < ((N / d + 1 : ℕ) : ℝ) := Nat.cast_pos.mpr (Nat.succ_pos _)
+    have hN_pos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr (by omega)
+    have hcancel : (((N / d + 1 : ℕ) : ℝ) / (N : ℝ)) *
+        ((1 / ((N / d + 1 : ℕ) : ℝ)) * ∑ m ∈ Finset.range (N / d + 1), P.step (m * d) j j) =
+        (1 / (N : ℝ)) * ∑ m ∈ Finset.range (N / d + 1), P.step (m * d) j j := by
+      field_simp [hqd_pos.ne', hN_pos.ne']
+    rw [hcancel]
+    refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+    rw [← sum_range_mul_of_support_dvd hd (fun n ↦ P.step n j j)
+      (fun n hn ↦ P.step_self_eq_zero_of_not_dvd_period j hn)]
+    have hle : N ≤ (N / d + 1) * d := by
+      have hdiv := Nat.div_add_mod N d
+      have hmod := Nat.mod_lt N hd
+      nlinarith
+    exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono hle)
+      (fun n _ _ ↦ P.step_nonneg n j j)
+
+/-- Exact finite-sum convolution identity for partial sums of `P^{(n)}_{ij}`:
+`∑_{n < N} P^{(n)}_{ij} = P^{(0)}_{ij} + ∑_{m < N} L^{(m)}_{ij} ∑_{r < N - m} P^{(r)}_{jj}`
+for `N ≥ 1`. -/
+private theorem sum_step_eq_firstHit_conv (P : CountableChain ι) (i j : ι) (N : ℕ) (hN : 1 ≤ N) :
+    ∑ n ∈ Finset.range N, P.step n i j =
+      P.step 0 i j +
+        ∑ m ∈ Finset.range N, P.firstHit j m i * ∑ r ∈ Finset.range (N - m), P.step r j j := by
+  induction N with
+  | zero => omega
+  | succ N ih =>
+    cases N with
+    | zero => simp [firstHit]
+    | succ N =>
+      rw [Finset.sum_range_succ, ih (Nat.succ_pos N), P.step_succ_eq_sum_firstHit N i j]
+      conv_rhs => rw [Finset.sum_range_succ (n := N + 1)]
+      have htop : P.firstHit j (N + 1) i * ∑ r ∈ Finset.range (N + 2 - (N + 1)), P.step r j j =
+          P.firstHit j (N + 1) i * P.step 0 j j := by simp
+      rw [show N + 1 + 1 = N + 2 by omega, htop]
+      have hterm : ∀ m ∈ Finset.range (N + 1),
+          P.firstHit j m i * ∑ r ∈ Finset.range (N + 2 - m), P.step r j j =
+          P.firstHit j m i * (∑ r ∈ Finset.range (N + 1 - m), P.step r j j) +
+            P.firstHit j m i * P.step (N + 1 - m) j j := by
+        intro m hm
+        have hlt : m ≤ N := Nat.lt_succ_iff.mp (Finset.mem_range.mp hm)
+        rw [show N + 2 - m = (N + 1 - m) + 1 by omega, Finset.sum_range_succ, mul_add]
+      rw [Finset.sum_congr rfl hterm, Finset.sum_add_distrib]
+      rw [Finset.sum_range_succ (f := fun m ↦ P.firstHit j m i * P.step (N + 1 - m) j j),
+        Nat.sub_self]
+      ring
+
+/-- **Cesàro Ergodic Theorem (Kolmogorov 1936).**
+For any irreducible recurrent countable Markov chain (of arbitrary period `d ≥ 1`, positive or null
+recurrent) and any states `i, j`,
+`(1 / N) * ∑_{n < N} P^{(n)}_{ij} → (μ_j)⁻¹` as `N → ∞`. -/
+theorem tendsto_cesaro_of_irreducible_recurrent (P : CountableChain ι)
+    (hirr : P.IsIrreducible) (hrec : ∃ i₀, P.IsRecurrent i₀) (i j : ι) :
+    Tendsto (fun N : ℕ ↦ (1 / (N : ℝ)) * ∑ n ∈ Finset.range N, P.step n i j)
+      atTop (𝓝 (P.meanReturnTime j)⁻¹.toReal) := by
+  obtain ⟨i₀, hi₀⟩ := hrec
+  have hrec_j : P.IsRecurrent j := (P.isRecurrent_iff_of_communicates (hirr i₀ j)).mp hi₀
+  have hhit1 : HasSum (fun m ↦ P.firstHit j m i) 1 := by
+    rw [← P.tsum_firstHit_eq_one_of_communicates_recurrent (hirr i j) hrec_j]
+    exact (P.summable_firstHit j i).hasSum
+  have hdiag := P.tendsto_cesaro_self_of_isRecurrent hrec_j
+  let g : ℕ → ℕ → ℝ := fun m N ↦ (1 / (N : ℝ)) * ∑ r ∈ Finset.range (N - m), P.step r j j
+  have hg_bounds : ∀ m N, 0 ≤ g m N ∧ g m N ≤ 1 := by
+    intro m N
+    refine ⟨mul_nonneg (by positivity)
+      (Finset.sum_nonneg fun r _ ↦ P.step_nonneg r j j), ?_⟩
+    cases N with
+    | zero => simp [g]
+    | succ N =>
+      have hN_pos : (0 : ℝ) < ((N + 1 : ℕ) : ℝ) := Nat.cast_pos.mpr (Nat.succ_pos N)
+      have hsum_le : ∑ r ∈ Finset.range (N + 1 - m), P.step r j j ≤ ((N + 1 : ℕ) : ℝ) := by
+        calc ∑ r ∈ Finset.range (N + 1 - m), P.step r j j
+            ≤ ∑ _r ∈ Finset.range (N + 1 - m), (1 : ℝ) :=
+              Finset.sum_le_sum fun r _ ↦ P.step_le_one r j j
+          _ = ((N + 1 - m : ℕ) : ℝ) := by simp
+          _ ≤ ((N + 1 : ℕ) : ℝ) := Nat.cast_le.mpr (Nat.sub_le _ _)
+      dsimp [g]
+      rw [one_div, inv_mul_le_iff₀ hN_pos, mul_one]
+      exact hsum_le
+  have hg_lim : ∀ m, Tendsto (fun N ↦ g m N) atTop (𝓝 (P.meanReturnTime j)⁻¹.toReal) := by
+    intro m
+    have hratio : Tendsto (fun N : ℕ ↦ ((N - m : ℕ) : ℝ) / (N : ℝ)) atTop (𝓝 1) := by
+      have h0 : Tendsto (fun N : ℕ ↦ (1 : ℝ) - (m : ℝ) / (N : ℝ)) atTop (𝓝 1) := by
+        have hdiv : Tendsto (fun N : ℕ ↦ (m : ℝ) / (N : ℝ)) atTop (𝓝 0) := by
+          simpa [div_eq_mul_inv] using
+            (tendsto_one_div_atTop_nhds_zero_nat (𝕜 := ℝ)).const_mul (m : ℝ)
+        simpa using (tendsto_const_nhds (x := (1 : ℝ))).sub hdiv
+      refine h0.congr' ?_
+      filter_upwards [eventually_ge_atTop (max m 1)] with N hN
+      have hmN : m ≤ N := le_trans (le_max_left m 1) hN
+      have hN_pos : (0 : ℝ) < (N : ℝ) :=
+        Nat.cast_pos.mpr (by have := le_trans (le_max_right m 1) hN; omega)
+      rw [Nat.cast_sub hmN]
+      field_simp [hN_pos.ne']
+    have hprod := hratio.mul (hdiag.comp (tendsto_sub_const_atTop tendsto_id m))
+    rw [one_mul] at hprod
+    refine hprod.congr' ?_
+    filter_upwards [eventually_ge_atTop (m + 1)] with N hN
+    have hN_pos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr (by omega)
+    have hNm_pos : (0 : ℝ) < ((N - m : ℕ) : ℝ) := Nat.cast_pos.mpr (by omega)
+    dsimp [g]
+    field_simp [hN_pos.ne', hNm_pos.ne']
+  have hconv_lim := tendsto_sum_range_mul_of_hasSum (fun m ↦ P.firstHit_nonneg j m i) hhit1
+    hg_bounds hg_lim
+  rw [one_mul] at hconv_lim
+  have hzero_lim : Tendsto (fun N : ℕ ↦ (1 / (N : ℝ)) * P.step 0 i j) atTop (𝓝 0) := by
+    simpa using (tendsto_one_div_atTop_nhds_zero_nat (𝕜 := ℝ)).mul_const (P.step 0 i j)
+  have htot := hzero_lim.add hconv_lim
+  rw [zero_add] at htot
+  refine htot.congr' ?_
+  filter_upwards [eventually_ge_atTop 1] with N hN
+  rw [P.sum_step_eq_firstHit_conv i j N hN, mul_add, Finset.mul_sum]
+  congr 1
+  refine Finset.sum_congr rfl fun m _ ↦ ?_
+  dsimp [g]; ring
+
+/-! ### Stationary probability distributions on countable state spaces -/
+
+/-- A probability distribution `π : ι → ℝ` on a countable state space `ι` is **stationary** for
+`P` if `π j ≥ 0` for all `j`, `HasSum π 1`, and `∑' i, π i * P.p i j = π j` for all `j`. -/
+def IsStationary (P : CountableChain ι) (π : ι → ℝ) : Prop :=
+  (∀ j, 0 ≤ π j) ∧ HasSum π 1 ∧ ∀ j, ∑' i, π i * P.p i j = π j
+
+/-- Invariance of a countable stationary distribution under `n`-step transitions. -/
+theorem isStationary_step {P : CountableChain ι} {π : ι → ℝ} (hπ : P.IsStationary π)
+    (n : ℕ) (j : ι) : ∑' i, π i * P.step n i j = π j := by
+  classical
+  induction n generalizing j with
+  | zero =>
+    have hrew : (fun i ↦ π i * P.step 0 i j) = fun i ↦ if i = j then π j else 0 := by
+      funext i
+      rw [step_zero]
+      by_cases hij : i = j
+      · subst hij; simp
+      · simp [hij]
+    rw [hrew, tsum_ite_eq]
+  | succ n ih =>
+    have hrew : ∀ i, π i * P.step (n + 1) i j = ∑' k, π i * (P.step n i k * P.p k j) := by
+      intro i
+      rw [step_succ, tsum_mul_left]
+    simp_rw [hrew]
+    have hf : ∀ i k, 0 ≤ π i * (P.step n i k * P.p k j) :=
+      fun i k ↦ mul_nonneg (hπ.1 i) (mul_nonneg (P.step_nonneg n i k) (P.nonneg k j))
+    have hprod : Summable (Function.uncurry fun i k ↦ π i * (P.step n i k * P.p k j)) := by
+      refine summable_prod_of_row_bound hf (fun i ↦ ?_) ?_
+      · exact (Summable.of_nonneg_of_le
+          (fun k ↦ mul_nonneg (P.step_nonneg n i k) (P.nonneg k j))
+          (fun k ↦ mul_le_of_le_one_right (P.step_nonneg n i k) (P.p_le_one k j))
+          (P.summable_step n i)).mul_left (π i)
+      · refine Summable.of_nonneg_of_le (fun i ↦ tsum_nonneg fun k ↦ hf i k) (fun i ↦ ?_)
+          hπ.2.1.summable
+        rw [tsum_mul_left, ← step_succ]
+        exact mul_le_of_le_one_right (hπ.1 i) (P.step_le_one (n + 1) i j)
+    rw [← tsum_swap_of_nonneg hf hprod]
+    have hinner : ∀ k, ∑' i, π i * (P.step n i k * P.p k j) = π k * P.p k j := by
+      intro k
+      have h1 : (fun i ↦ π i * (P.step n i k * P.p k j)) =
+          fun i ↦ (π i * P.step n i k) * P.p k j := by funext i; ring
+      rw [h1, tsum_mul_right, ih k]
+    simp_rw [hinner]
+    exact hπ.2.2 j
+
+/-- Helper: discrete dominated convergence on a countable index type `ι`. -/
+private theorem tendsto_tsum_mul_of_hasSum {w : ι → ℝ} {s L : ℝ}
+    (hw_nn : ∀ i, 0 ≤ w i) (hw_sum : HasSum w s)
+    {g : ι → ℕ → ℝ} (hg : ∀ i N, 0 ≤ g i N ∧ g i N ≤ 1)
+    (hg_lim : ∀ i, Tendsto (fun N ↦ g i N) atTop (𝓝 L)) :
+    Tendsto (fun N ↦ ∑' i, w i * g i N) atTop (𝓝 (s * L)) := by
+  classical
+  by_cases hne : Nonempty ι
+  swap
+  · have : IsEmpty ι := not_nonempty_iff.mp hne
+    have hs0 : s = 0 := by rw [← hw_sum.tsum_eq]; exact tsum_empty
+    simp [hs0, tsum_empty]
+  obtain ⟨i₀⟩ := hne
+  have hs_nn : 0 ≤ s := by rw [← hw_sum.tsum_eq]; exact tsum_nonneg hw_nn
+  have hL_bounds : 0 ≤ L ∧ L ≤ 1 :=
+    ⟨ge_of_tendsto (hg_lim i₀) (Eventually.of_forall fun N ↦ (hg i₀ N).1),
+     le_of_tendsto (hg_lim i₀) (Eventually.of_forall fun N ↦ (hg i₀ N).2)⟩
+  rw [Metric.tendsto_nhds]
+  intro ε hε
+  obtain ⟨F, hF⟩ := eventually_atTop.mp ((Metric.tendsto_nhds.mp hw_sum) (ε / 4) (by linarith))
+  have hF_le : ∑ i ∈ F, w i ≤ s := by
+    rw [← hw_sum.tsum_eq]
+    exact hw_sum.summable.sum_le_tsum F (fun i _ ↦ hw_nn i)
+  have hF_tail : s - ∑ i ∈ F, w i < ε / 4 := by
+    have h := hF F le_rfl
+    rw [Real.dist_eq, abs_sub_comm] at h
+    exact (le_abs_self _).trans_lt h
+  have hfin : ∀ᶠ N in atTop, ∀ i ∈ F, |g i N - L| < ε / (2 * (s + 1)) := by
+    rw [Filter.eventually_all_finset]
+    intro i _
+    filter_upwards [(Metric.tendsto_nhds.mp (hg_lim i)) (ε / (2 * (s + 1))) (by positivity)] with
+      N hN
+    simpa [Real.dist_eq] using hN
+  filter_upwards [hfin] with N hN_fin
+  rw [Real.dist_eq]
+  have hsumm_wg : Summable (fun i ↦ w i * g i N) :=
+    Summable.of_nonneg_of_le (fun i ↦ mul_nonneg (hw_nn i) (hg i N).1)
+      (fun i ↦ mul_le_of_le_one_right (hw_nn i) (hg i N).2) hw_sum.summable
+  have hsplit_wg : ∑' i, w i * g i N =
+      (∑ i ∈ F, w i * g i N) + ∑' i, (if i ∈ F then 0 else w i * g i N) := by
+    have h1 : Summable (fun i ↦ if i ∈ F then w i * g i N else 0) :=
+      summable_of_ne_finset_zero (s := F) fun i hi ↦ by simp [hi]
+    have h2 : Summable (fun i ↦ if i ∈ F then 0 else w i * g i N) :=
+      Summable.of_nonneg_of_le
+        (fun i ↦ by split_ifs <;> [exact le_rfl; exact mul_nonneg (hw_nn i) (hg i N).1])
+        (fun i ↦ by split_ifs <;> [exact mul_nonneg (hw_nn i) (hg i N).1; exact le_rfl]) hsumm_wg
+    have heq : (fun i ↦ w i * g i N) =
+        fun i ↦ (if i ∈ F then w i * g i N else 0) + (if i ∈ F then 0 else w i * g i N) := by
+      funext i; split_ifs <;> ring
+    rw [heq, h1.tsum_add h2]
+    congr 1
+    rw [tsum_eq_sum (s := F) (fun i hi ↦ by simp [hi])]
+    exact Finset.sum_congr rfl fun i hi ↦ by simp [hi]
+  have hsplit_w : s - ∑ i ∈ F, w i = ∑' i, (if i ∈ F then 0 else w i) := by
+    have h1 : Summable (fun i ↦ if i ∈ F then w i else 0) :=
+      summable_of_ne_finset_zero (s := F) fun i hi ↦ by simp [hi]
+    have h2 : Summable (fun i ↦ if i ∈ F then 0 else w i) :=
+      Summable.of_nonneg_of_le
+        (fun i ↦ by split_ifs <;> [exact le_rfl; exact hw_nn i])
+        (fun i ↦ by split_ifs <;> [exact hw_nn i; exact le_rfl]) hw_sum.summable
+    have heq : w = fun i ↦ (if i ∈ F then w i else 0) + (if i ∈ F then 0 else w i) := by
+      funext i; split_ifs <;> ring
+    have htot : s = (∑ i ∈ F, w i) + ∑' i, (if i ∈ F then 0 else w i) := by
+      rw [← hw_sum.tsum_eq]
+      conv_lhs => rw [heq]
+      rw [h1.tsum_add h2]
+      congr 1
+      rw [tsum_eq_sum (s := F) (fun i hi ↦ by simp [hi])]
+      exact Finset.sum_congr rfl fun i hi ↦ by simp [hi]
+    linarith
+  have hdecomp : (∑' i, w i * g i N) - s * L =
+      (∑ i ∈ F, w i * (g i N - L)) +
+      (∑' i, (if i ∈ F then 0 else w i * g i N)) -
+      (s - ∑ i ∈ F, w i) * L := by
+    rw [hsplit_wg]
+    have h1 : ∑ i ∈ F, w i * (g i N - L) =
+        (∑ i ∈ F, w i * g i N) - (∑ i ∈ F, w i) * L := by
+      simp_rw [mul_sub, Finset.sum_sub_distrib, Finset.sum_mul]
+    linarith
+  rw [hdecomp]
+  have hterm1 : |∑ i ∈ F, w i * (g i N - L)| < ε / 2 := by
+    calc |∑ i ∈ F, w i * (g i N - L)|
+        ≤ ∑ i ∈ F, |w i * (g i N - L)| := Finset.abs_sum_le_sum_abs _ _
+      _ = ∑ i ∈ F, w i * |g i N - L| :=
+          Finset.sum_congr rfl fun i _ ↦ by rw [abs_mul, abs_of_nonneg (hw_nn i)]
+      _ ≤ ∑ i ∈ F, w i * (ε / (2 * (s + 1))) :=
+          Finset.sum_le_sum fun i hi ↦ mul_le_mul_of_nonneg_left (hN_fin i hi).le (hw_nn i)
+      _ = (∑ i ∈ F, w i) * (ε / (2 * (s + 1))) := (Finset.sum_mul _ _ _).symm
+      _ ≤ s * (ε / (2 * (s + 1))) := mul_le_mul_of_nonneg_right hF_le (by positivity)
+      _ < ε / 2 := by
+          rw [mul_div_assoc', div_lt_div_iff₀ (by positivity) zero_lt_two]
+          nlinarith
+  have htail_nn : 0 ≤ ∑' i, (if i ∈ F then 0 else w i * g i N) :=
+    tsum_nonneg fun i ↦ by split_ifs <;> [exact le_rfl; exact mul_nonneg (hw_nn i) (hg i N).1]
+  have hterm2 : |∑' i, (if i ∈ F then 0 else w i * g i N)| < ε / 4 := by
+    rw [abs_of_nonneg htail_nn]
+    have h2 : Summable (fun i ↦ if i ∈ F then 0 else w i * g i N) :=
+      Summable.of_nonneg_of_le
+        (fun i ↦ by split_ifs <;> [exact le_rfl; exact mul_nonneg (hw_nn i) (hg i N).1])
+        (fun i ↦ by split_ifs <;> [exact mul_nonneg (hw_nn i) (hg i N).1; exact le_rfl]) hsumm_wg
+    have h2w : Summable (fun i ↦ if i ∈ F then 0 else w i) :=
+      Summable.of_nonneg_of_le
+        (fun i ↦ by split_ifs <;> [exact le_rfl; exact hw_nn i])
+        (fun i ↦ by split_ifs <;> [exact hw_nn i; exact le_rfl]) hw_sum.summable
+    calc ∑' i, (if i ∈ F then 0 else w i * g i N)
+        ≤ ∑' i, (if i ∈ F then 0 else w i) :=
+          h2.tsum_le_tsum (fun i ↦ by
+            split_ifs
+            · exact le_rfl
+            · exact mul_le_of_le_one_right (hw_nn i) (hg i N).2) h2w
+      _ = s - ∑ i ∈ F, w i := hsplit_w.symm
+      _ < ε / 4 := hF_tail
+  have hterm3 : |(s - ∑ i ∈ F, w i) * L| < ε / 4 := by
+    rw [abs_of_nonneg (mul_nonneg (by linarith) hL_bounds.1)]
+    nlinarith [hL_bounds.2]
+  have htri1 := abs_sub ((∑ i ∈ F, w i * (g i N - L)) +
+      ∑' i, (if i ∈ F then 0 else w i * g i N)) ((s - ∑ i ∈ F, w i) * L)
+  have htri2 := abs_add_le (∑ i ∈ F, w i * (g i N - L))
+      (∑' i, (if i ∈ F then 0 else w i * g i N))
+  linarith
+
+/-- If an irreducible countable chain admits a stationary distribution `π`, then every state is
+positive recurrent and `π j = (μ_j)⁻¹` for every `j`. -/
+theorem isStationary_eq_invMeanReturnTime (P : CountableChain ι) (hirr : P.IsIrreducible)
+    {π : ι → ℝ} (hπ : P.IsStationary π) :
+    (∀ j, P.IsPositiveRecurrent j) ∧ ∀ j, π j = (P.meanReturnTime j)⁻¹.toReal := by
+  have hces_eq : ∀ (j : ι) (N : ℕ), 1 ≤ N →
+      ∑' i, π i * ((1 / (N : ℝ)) * ∑ n ∈ Finset.range N, P.step n i j) = π j := by
+    intro j N hN
+    have hN_pos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr (by omega)
+    have hrew : (fun i ↦ π i * ((1 / (N : ℝ)) * ∑ n ∈ Finset.range N, P.step n i j)) =
+        fun i ↦ (1 / (N : ℝ)) * ∑ n ∈ Finset.range N, π i * P.step n i j := by
+      funext i; rw [← mul_assoc, mul_comm (π i), mul_assoc, Finset.mul_sum]
+    rw [hrew, tsum_mul_left]
+    have hsumm : ∀ n ∈ Finset.range N, Summable (fun i ↦ π i * P.step n i j) := fun n _ ↦
+      Summable.of_nonneg_of_le (fun i ↦ mul_nonneg (hπ.1 i) (P.step_nonneg n i j))
+        (fun i ↦ mul_le_of_le_one_right (hπ.1 i) (P.step_le_one n i j)) hπ.2.1.summable
+    rw [Summable.tsum_finsetSum hsumm]
+    simp_rw [isStationary_step hπ]
+    rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+    field_simp [hN_pos.ne']
+  have hces_bounds : ∀ (j i : ι) (N : ℕ), 0 ≤ (1 / (N : ℝ)) * ∑ n ∈ Finset.range N, P.step n i j ∧
+      (1 / (N : ℝ)) * ∑ n ∈ Finset.range N, P.step n i j ≤ 1 := by
+    intro j i N
+    refine ⟨mul_nonneg (by positivity) (Finset.sum_nonneg fun n _ ↦ P.step_nonneg n i j), ?_⟩
+    cases N with
+    | zero => simp
+    | succ N =>
+      have hN_pos : (0 : ℝ) < ((N + 1 : ℕ) : ℝ) := Nat.cast_pos.mpr (Nat.succ_pos N)
+      rw [one_div, inv_mul_le_iff₀ hN_pos, mul_one]
+      calc ∑ n ∈ Finset.range (N + 1), P.step n i j
+          ≤ ∑ _n ∈ Finset.range (N + 1), (1 : ℝ) := Finset.sum_le_sum fun n _ ↦ P.step_le_one n i j
+        _ = ((N + 1 : ℕ) : ℝ) := by simp
+  have hex_pos : ∃ j₀ : ι, 0 < π j₀ := by
+    by_contra h
+    push Not at h
+    have h0 : ∀ j, π j = 0 := fun j ↦ le_antisymm (h j) (hπ.1 j)
+    have h1 := hπ.2.1.tsum_eq
+    simp [h0] at h1
+  obtain ⟨j₀, hj₀⟩ := hex_pos
+  have hrec_j₀ : P.IsRecurrent j₀ := by
+    by_contra htr
+    have htr' : P.IsTransient j₀ := not_not.mp htr
+    have hlim0 : Tendsto (fun N : ℕ ↦ ∑' i, π i *
+        ((1 / (N : ℝ)) * ∑ n ∈ Finset.range N, P.step n i j₀)) atTop (𝓝 (1 * 0)) :=
+      tendsto_tsum_mul_of_hasSum hπ.1 hπ.2.1 (hces_bounds j₀)
+        (fun i ↦ tendsto_cesaro_of_tendsto (P.tendsto_zero_of_isTransient htr' i))
+    rw [mul_zero] at hlim0
+    have hconst : Tendsto (fun N : ℕ ↦ ∑' i, π i *
+        ((1 / (N : ℝ)) * ∑ n ∈ Finset.range N, P.step n i j₀)) atTop (𝓝 (π j₀)) :=
+      tendsto_const_nhds.congr' ((eventually_ge_atTop 1).mono fun N hN ↦ (hces_eq j₀ N hN).symm)
+    have h0 := tendsto_nhds_unique hconst hlim0
+    linarith
+  have hformula : ∀ j, π j = (P.meanReturnTime j)⁻¹.toReal := by
+    intro j
+    have hlim : Tendsto (fun N : ℕ ↦ ∑' i, π i *
+        ((1 / (N : ℝ)) * ∑ n ∈ Finset.range N, P.step n i j)) atTop
+        (𝓝 (1 * (P.meanReturnTime j)⁻¹.toReal)) :=
+      tendsto_tsum_mul_of_hasSum hπ.1 hπ.2.1 (hces_bounds j)
+        (fun i ↦ P.tendsto_cesaro_of_irreducible_recurrent hirr ⟨j₀, hrec_j₀⟩ i j)
+    rw [one_mul] at hlim
+    have hconst : Tendsto (fun N : ℕ ↦ ∑' i, π i *
+        ((1 / (N : ℝ)) * ∑ n ∈ Finset.range N, P.step n i j)) atTop (𝓝 (π j)) :=
+      tendsto_const_nhds.congr' ((eventually_ge_atTop 1).mono fun N hN ↦ (hces_eq j N hN).symm)
+    exact tendsto_nhds_unique hconst hlim
+  have hpos_j₀ : P.IsPositiveRecurrent j₀ := by
+    refine ⟨hrec_j₀, fun htop ↦ ?_⟩
+    have h0 := hformula j₀
+    rw [htop, ENNReal.inv_top, ENNReal.toReal_zero] at h0
+    linarith
+  exact ⟨fun j ↦ (P.isPositiveRecurrent_iff_of_communicates (hirr j₀ j)).mp hpos_j₀, hformula⟩
+
+/-- For an irreducible positive-recurrent countable chain, `π j = (μ_j)⁻¹` is a stationary
+probability distribution. -/
+theorem isStationary_invMeanReturnTime_of_positiveRecurrent (P : CountableChain ι)
+    (hirr : P.IsIrreducible) (hpos : ∃ i₀ : ι, P.IsPositiveRecurrent i₀) :
+    P.IsStationary (fun j ↦ (P.meanReturnTime j)⁻¹.toReal) := by
+  obtain ⟨i₀, hi₀⟩ := hpos
+  let π : ι → ℝ := fun j ↦ (P.meanReturnTime j)⁻¹.toReal
+  let c : ℕ → ι → ℝ := fun N j ↦ (1 / (N : ℝ)) * ∑ n ∈ Finset.range N, P.step n i₀ j
+  have hc_nn : ∀ N j, 0 ≤ c N j := fun N j ↦
+    mul_nonneg (by positivity) (Finset.sum_nonneg fun n _ ↦ P.step_nonneg n i₀ j)
+  have hc_hasSum : ∀ N, 1 ≤ N → HasSum (c N) 1 := by
+    intro N hN
+    have hN_pos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr (by omega)
+    have hsum_fin : HasSum (fun j ↦ ∑ n ∈ Finset.range N, P.step n i₀ j) (N : ℝ) := by
+      have h := hasSum_sum (s := Finset.range N) (f := fun n j ↦ P.step n i₀ j)
+        (a := fun _ ↦ (1 : ℝ)) (fun n _ ↦ P.hasSum_step_one n i₀)
+      simpa using h
+    have hmul := hsum_fin.mul_left (1 / (N : ℝ))
+    have h1 : (1 / (N : ℝ)) * (N : ℝ) = 1 := one_div_mul_cancel hN_pos.ne'
+    rwa [h1] at hmul
+  have hc_lim : ∀ j, Tendsto (fun N ↦ c N j) atTop (𝓝 (π j)) :=
+    fun j ↦ P.tendsto_cesaro_of_irreducible_recurrent hirr ⟨i₀, hi₀.1⟩ i₀ j
+  have hπ_nn : ∀ j, 0 ≤ π j := fun j ↦ ENNReal.toReal_nonneg
+  have hπ_sum_le : ∀ F : Finset ι, ∑ j ∈ F, π j ≤ 1 := by
+    intro F
+    have ht : Tendsto (fun N ↦ ∑ j ∈ F, c N j) atTop (𝓝 (∑ j ∈ F, π j)) :=
+      tendsto_finsetSum F fun j _ ↦ hc_lim j
+    refine le_of_tendsto ht ?_
+    filter_upwards [eventually_ge_atTop 1] with N hN
+    have hhs := hc_hasSum N hN
+    calc ∑ j ∈ F, c N j ≤ ∑' j, c N j := hhs.summable.sum_le_tsum F (fun j _ ↦ hc_nn N j)
+      _ = 1 := hhs.tsum_eq
+  have hπ_summ : Summable π := summable_of_sum_le hπ_nn hπ_sum_le
+  have hsubinv : ∀ j, ∑' i, π i * P.p i j ≤ π j := by
+    intro j
+    have hsumm_p : Summable (fun i ↦ π i * P.p i j) :=
+      Summable.of_nonneg_of_le (fun i ↦ mul_nonneg (hπ_nn i) (P.nonneg i j))
+        (fun i ↦ mul_le_of_le_one_right (hπ_nn i) (P.p_le_one i j)) hπ_summ
+    refine hsumm_p.tsum_le_of_sum_le fun F ↦ ?_
+    have ht_lhs : Tendsto (fun N ↦ ∑ i ∈ F, c N i * P.p i j) atTop (𝓝 (∑ i ∈ F, π i * P.p i j)) :=
+      tendsto_finsetSum F fun i _ ↦ (hc_lim i).mul_const (P.p i j)
+    have hstep_c : ∀ N, 1 ≤ N → ∑' i, c N i * P.p i j =
+        c N j + (P.step N i₀ j - P.step 0 i₀ j) / (N : ℝ) := by
+      intro N hN
+      have hN_pos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr (by omega)
+      have hrew : (fun i ↦ c N i * P.p i j) =
+          fun i ↦ (1 / (N : ℝ)) * ∑ n ∈ Finset.range N, P.step n i₀ i * P.p i j := by
+        funext i; dsimp [c]; rw [mul_assoc, Finset.sum_mul]
+      rw [hrew, tsum_mul_left]
+      have hsumm_n : ∀ n ∈ Finset.range N, Summable (fun i ↦ P.step n i₀ i * P.p i j) :=
+        fun n _ ↦ by simpa [step_one] using P.summable_step_mul_step n 1 i₀ j
+      rw [Summable.tsum_finsetSum hsumm_n]
+      simp_rw [← step_succ]
+      have htele : ∑ n ∈ Finset.range N, P.step (n + 1) i₀ j =
+          (∑ n ∈ Finset.range N, P.step n i₀ j) + P.step N i₀ j - P.step 0 i₀ j := by
+        have h1 := Finset.sum_range_succ (fun n ↦ P.step n i₀ j) N
+        have h2 := Finset.sum_range_succ' (fun n ↦ P.step n i₀ j) N
+        linarith
+      rw [htele]
+      dsimp [c]
+      field_simp [hN_pos.ne']
+      ring
+    have ht_rhs : Tendsto (fun N ↦ c N j + (P.step N i₀ j - P.step 0 i₀ j) / (N : ℝ))
+        atTop (𝓝 (π j)) := by
+      have hdiff0 : Tendsto (fun N : ℕ ↦ (P.step N i₀ j - P.step 0 i₀ j) / (N : ℝ))
+          atTop (𝓝 0) := by
+        rw [Metric.tendsto_nhds]
+        intro ε hε
+        obtain ⟨N₀, hN₀⟩ := exists_nat_gt (1 / ε)
+        refine eventually_atTop.mpr ⟨max N₀ 1, fun N hN ↦ ?_⟩
+        have hN_pos : (0 : ℝ) < (N : ℝ) :=
+          Nat.cast_pos.mpr (by have := le_trans (le_max_right N₀ 1) hN; omega)
+        have hN_gt : 1 / ε < (N : ℝ) :=
+          lt_of_lt_of_le hN₀ (Nat.cast_le.mpr (le_trans (le_max_left N₀ 1) hN))
+        rw [Real.dist_eq, sub_zero, abs_div, abs_of_pos hN_pos]
+        have habs : |P.step N i₀ j - P.step 0 i₀ j| ≤ 1 := by
+          rw [abs_le]
+          constructor <;> linarith [P.step_nonneg N i₀ j, P.step_le_one N i₀ j,
+            P.step_nonneg 0 i₀ j, P.step_le_one 0 i₀ j]
+        calc |P.step N i₀ j - P.step 0 i₀ j| / (N : ℝ)
+            ≤ 1 / (N : ℝ) := by gcongr
+          _ < ε := by
+              rw [div_lt_iff₀ hN_pos]
+              rw [div_lt_iff₀ hε] at hN_gt
+              linarith
+      simpa using (hc_lim j).add hdiff0
+    refine le_of_tendsto_of_tendsto ht_lhs ht_rhs ?_
+    filter_upwards [eventually_ge_atTop 1] with N hN
+    rw [← hstep_c N hN]
+    have hsumm_c : Summable (fun i ↦ c N i * P.p i j) :=
+      Summable.of_nonneg_of_le (fun i ↦ mul_nonneg (hc_nn N i) (P.nonneg i j))
+        (fun i ↦ mul_le_of_le_one_right (hc_nn N i) (P.p_le_one i j)) (hc_hasSum N hN).summable
+    exact hsumm_c.sum_le_tsum F (fun i _ ↦ mul_nonneg (hc_nn N i) (P.nonneg i j))
+  have hinv : ∀ j, ∑' i, π i * P.p i j = π j := by
+    have hf : ∀ i j, 0 ≤ π i * P.p i j := fun i j ↦ mul_nonneg (hπ_nn i) (P.nonneg i j)
+    have hprod : Summable (Function.uncurry fun i j ↦ π i * P.p i j) := by
+      refine summable_prod_of_row_bound hf (fun i ↦ (P.summable_p i).mul_left (π i)) ?_
+      have : (fun i ↦ ∑' j, π i * P.p i j) = π := by
+        funext i; rw [tsum_mul_left, P.tsum_p i, mul_one]
+      rw [this]
+      exact hπ_summ
+    have hswap : Summable (fun p : ι × ι ↦ π p.2 * P.p p.2 p.1) :=
+      (Equiv.summable_iff (Equiv.prodComm ι ι)).mpr hprod
+    have hsumm_outer : Summable (fun j ↦ ∑' i, π i * P.p i j) :=
+      ((summable_prod_of_nonneg (f := fun p : ι × ι ↦ π p.2 * P.p p.2 p.1)
+        (fun p ↦ hf p.2 p.1)).mp hswap).2
+    have hsum_eq : ∑' j, (∑' i, π i * P.p i j) = ∑' j, π j := by
+      rw [tsum_swap_of_nonneg hf hprod]
+      simp_rw [tsum_mul_left, P.tsum_p, mul_one]
+    have hdiff_summ : Summable (fun j ↦ π j - ∑' i, π i * P.p i j) :=
+      hπ_summ.sub hsumm_outer
+    have hdiff_nn : ∀ j, 0 ≤ π j - ∑' i, π i * P.p i j := fun j ↦ sub_nonneg.mpr (hsubinv j)
+    have hdiff_sum : ∑' j, (π j - ∑' i, π i * P.p i j) = 0 := by
+      rw [hπ_summ.tsum_sub hsumm_outer, hsum_eq, sub_self]
+    intro j
+    have hle := hdiff_summ.le_tsum j (fun k _ ↦ hdiff_nn k)
+    rw [hdiff_sum] at hle
+    linarith [hsubinv j]
+  set S := ∑' j, π j
+  have hπi₀_pos : 0 < π i₀ := P.inv_meanReturnTime_pos_of_isPositiveRecurrent hi₀
+  have hS_pos : 0 < S := lt_of_lt_of_le hπi₀_pos (hπ_summ.le_tsum i₀ (fun j _ ↦ hπ_nn j))
+  let π' : ι → ℝ := fun j ↦ π j / S
+  have hπ'_stat : P.IsStationary π' := by
+    refine ⟨fun j ↦ div_nonneg (hπ_nn j) hS_pos.le, ?_, fun j ↦ ?_⟩
+    · have h := hπ_summ.hasSum.div_const S
+      rwa [div_self hS_pos.ne'] at h
+    · have hrew : (fun i ↦ π' i * P.p i j) = fun i ↦ (π i * P.p i j) / S := by
+        funext i; dsimp [π']; ring
+      rw [hrew, tsum_div_const, hinv j]
+  have huniq := (P.isStationary_eq_invMeanReturnTime hirr hπ'_stat).2 i₀
+  have hS_eq : S = 1 := by
+    dsimp [π'] at huniq
+    change π i₀ / S = π i₀ at huniq
+    have : π i₀ = π i₀ * S := (div_eq_iff hS_pos.ne').mp huniq
+    nlinarith
+  refine ⟨hπ_nn, ?_, hinv⟩
+  rw [← hS_eq]
+  exact hπ_summ.hasSum
+
+/-- **Existence of a Stationary Distribution iff Positive Recurrent (Kolmogorov 1936).**
+An irreducible countable Markov chain has a stationary probability distribution if and only if
+it is positive recurrent. -/
+theorem exists_stationary_iff_positiveRecurrent (P : CountableChain ι)
+    (hirr : P.IsIrreducible) :
+    (∃ π : ι → ℝ, P.IsStationary π) ↔ (∃ i₀ : ι, P.IsPositiveRecurrent i₀) := by
+  constructor
+  · rintro ⟨π, hπ⟩
+    have hex : ∃ i₀ : ι, 0 < π i₀ := by
+      by_contra h
+      push Not at h
+      have h0 : ∀ j, π j = 0 := fun j ↦ le_antisymm (h j) (hπ.1 j)
+      have h1 := hπ.2.1.tsum_eq
+      simp [h0] at h1
+    obtain ⟨i₀, _⟩ := hex
+    exact ⟨i₀, (P.isStationary_eq_invMeanReturnTime hirr hπ).1 i₀⟩
+  · intro hpos
+    exact ⟨fun j ↦ (P.meanReturnTime j)⁻¹.toReal,
+      P.isStationary_invMeanReturnTime_of_positiveRecurrent hirr hpos⟩
+
+/-- **Existence and Uniqueness of the Stationary Distribution (Kolmogorov 1936).**
+Every irreducible positive-recurrent countable Markov chain has a unique stationary probability
+distribution `π`, which is strictly positive everywhere and given explicitly by
+`π j = (P.meanReturnTime j)⁻¹.toReal`. -/
+theorem exists_unique_stationary_of_positiveRecurrent (P : CountableChain ι)
+    (hirr : P.IsIrreducible) (hpos : ∃ i₀ : ι, P.IsPositiveRecurrent i₀) :
+    let π : ι → ℝ := fun j ↦ (P.meanReturnTime j)⁻¹.toReal
+    P.IsStationary π ∧ (∀ j, 0 < π j) ∧ ∀ π', P.IsStationary π' → π' = π := by
+  obtain ⟨i₀, hi₀⟩ := hpos
+  refine ⟨P.isStationary_invMeanReturnTime_of_positiveRecurrent hirr ⟨i₀, hi₀⟩,
+    fun j ↦ P.inv_meanReturnTime_pos_of_isPositiveRecurrent
+      ((P.isPositiveRecurrent_iff_of_communicates (hirr i₀ j)).mp hi₀),
+    fun π' hπ' ↦ funext (P.isStationary_eq_invMeanReturnTime hirr hπ').2⟩
 
 end CountableChain
 
