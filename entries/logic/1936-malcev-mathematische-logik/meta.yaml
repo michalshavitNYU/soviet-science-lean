@@ -1,0 +1,66 @@
+id: 1936-malcev-mathematische-logik
+subject: logic
+title_original: Untersuchungen aus dem Gebiete der mathematischen Logik
+title_en: Investigations in the realm of mathematical logic
+authors: [A. I. Mal'cev]
+year: 1936
+language: de
+source: Matematicheskii Sbornik (N.S.) 1(43) (1936), no. 3, 323–336.
+summary: >
+  Mal'cev extends Gödel's 1930 completeness and compactness theorems from countable languages to
+  first-order languages and theories of arbitrary (uncountable) cardinality. Using uncountable
+  systems of constants, he proves the upward Löwenheim–Skolem theorem ("generalized Skolem
+  theorem"), showing that any consistent theory with an infinite model (or arbitrarily large finite
+  models) admits models of every infinite cardinality κ ≥ max(|L|, ℵ₀), so no infinite first-order
+  structure is categorical. The paper also introduces the local method in algebra and
+  combinatorics, deriving global existence theorems on arbitrary sets from finite local hypotheses
+  via first-order compactness.
+existing_translations:
+  - >
+    B. F. Wells III (ed. & trans.), "Investigations in the realm of mathematical logic", Chapter 1
+    in The Metamathematics of Algebraic Systems: Collected Papers 1936–1967, Studies in Logic and
+    the Foundations of Mathematics, Vol. 66, North-Holland, 1971.
+copyright:
+  status: in-copyright
+  note: >
+    Author died in 1967 and the paper was published in 1936: still in copyright in Russia and the
+    US. No translation is hosted here; the entry carries notes and Lean only.
+translation:
+  status: none
+  translators: []
+  reviewed_by: []
+lean:
+  module: SovietLean.Logic.Malcev1936Compactness
+  results:
+    - label: § 1 — Mal'cev's general compactness theorem for first-order languages and theories of arbitrary (possibly uncountable) cardinality
+      decl: SovietLean.Malcev1936.malcev_compactness
+    - label: § 1 — compactness of first-order semantic consequence (T ⊨ φ iff T₀ ⊨ φ for some finite T₀ ⊆ T)
+      decl: SovietLean.Malcev1936.malcev_consequence_compactness
+    - label: § 2 — arbitrarily large finite models criterion (a theory with models of size ≥ n for all n has an infinite model, via ℕ-many distinct constants)
+      decl: SovietLean.Malcev1936.satisfiable_infinite_of_arbitrarily_large_finite
+    - label: § 2 — Mal'cev's generalized Skolem theorem (upward Löwenheim–Skolem for arbitrary infinite κ ≥ max(|L|, ℵ₀))
+      decl: SovietLean.Malcev1936.malcev_upward_lowenheim_skolem
+    - label: § 2 — upward Löwenheim–Skolem from arbitrarily large finite models
+      decl: SovietLean.Malcev1936.malcev_upward_lowenheim_skolem_of_arbitrarily_large_finite
+    - label: § 2 — non-categoricity of first-order theories with an infinite model
+      decl: SovietLean.Malcev1936.malcev_non_categorical_infinite
+    - label: § 2 — arbitrarily large elementary extensions via the elementary diagram and Mal'cev compactness
+      decl: SovietLean.Malcev1936.exists_elementaryEmbedding_card_ge_via_compactness
+    - label: § 2 — upward Löwenheim–Skolem for proper elementary extensions of prescribed cardinality κ > #M
+      decl: SovietLean.Malcev1936.malcev_elementary_extension_card_eq
+    - label: § 2 — every infinite L-structure admits a proper elementary extension of strictly larger cardinality
+      decl: SovietLean.Malcev1936.malcev_proper_elementary_extension
+    - label: Local method — De Bruijn–Erdős / Mal'cev local graph k-coloring theorem for arbitrary (uncountable) vertex sets via compactness
+      decl: SovietLean.Malcev1936.local_graph_k_coloring
+    - label: Local method — local-to-global strict linear order extension theorem on arbitrary (uncountable) sets via compactness
+      decl: SovietLean.Malcev1936.local_strict_linear_order
+    - label: Local method — Szpilrajn's extension theorem for strict partial orders derived from Mal'cev compactness
+      decl: SovietLean.Malcev1936.szpilrajn_extension
+    - label: Local method — every PartialOrder on an arbitrary type extends to a LinearOrder via Mal'cev compactness
+      decl: SovietLean.Malcev1936.partialOrder_extends_to_linearOrder
+contributors: [Michal Shavit]
+help_wanted: >
+  Formalize Mal'cev's subsequent algebraic local theorems from 1940–1941 (such as local
+  embeddability of groups into matrix groups over a field, or local orderability of groups) using
+  the same compactness template, and add a direct Henkin-style construction of uncountable
+  compactness alongside Mathlib's ultraproduct proof.

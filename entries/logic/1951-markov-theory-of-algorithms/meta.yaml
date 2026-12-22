@@ -1,0 +1,84 @@
+id: 1951-markov-theory-of-algorithms
+subject: logic
+title_original: Теория алгорифмов
+title_en: Theory of algorithms
+authors: [A. A. Markov Jr.]
+year: 1951
+language: ru
+source: Trudy Matematicheskogo Instituta imeni V. A. Steklova (Trudy MIAN) 38 (1951), 176–189.
+summary: >
+  A. A. Markov Jr. introduces normal algorithms (Markov algorithms), a string-rewriting model of
+  effective computability over finite alphabets defined by an ordered scheme of ordinary
+  (P → Q) and concluding (P →· Q) substitution formulas applied at the leftmost occurrence of P.
+  He develops the basic properties of normal algorithms, establishes invariance under alphabet
+  extension, and proves the Composition Theorem: for any two normal algorithms A and B over a
+  finite alphabet, there is a single normal algorithm C over an extended alphabet satisfying
+  C(w) ≃ B(A(w)) for every word w.
+existing_translations:
+  - >
+    "The Theory of Algorithms", American Mathematical Society Translations, Series 2, Vol. 15
+    (1960), 1–14.
+  - >
+    Expanded monograph version: A. A. Markov, Teoriya algorifmov, Trudy MIAN 42 (1954),
+    translated into English as Theory of Algorithms, Israel Program for Scientific Translations,
+    Jerusalem, 1961.
+copyright:
+  status: in-copyright
+  note: >
+    Author (A. A. Markov Jr., 1903–1979) died in 1979 and the paper was published in 1951: still
+    in copyright in Russia and the US. No translation is hosted here; the entry carries notes and
+    Lean only.
+translation:
+  status: none
+  translators: []
+  reviewed_by: []
+lean:
+  module: SovietLean.Logic.Markov1951Algorithms
+  results:
+    - label: §§ 1–2 — leftmost-occurrence replacement rule for a substitution formula
+      decl: SovietLean.Markov1951.applyRuleFirst
+    - label: §§ 1–2 — exact leftmost characterization of substitution formula application
+      decl: SovietLean.Markov1951.applyRuleFirst_leftmost
+    - label: §§ 1–2 — non-applicability iff the left-hand side does not occur as a subword
+      decl: SovietLean.Markov1951.applyRuleFirst_none_iff
+    - label: §§ 1–2 — Markov's empty-LHS convention (prepends the right-hand side at the front)
+      decl: SovietLean.Markov1951.applyRuleFirst_empty_lhs
+    - label: §§ 1–2 — single-step execution of a Markov normal algorithm scheme
+      decl: SovietLean.Markov1951.step
+    - label: §§ 1–2 — fuel-bounded multi-step interpreter for normal algorithms
+      decl: SovietLean.Markov1951.runSteps
+    - label: §§ 1–2 — halting computation relation for a Markov normal algorithm
+      decl: SovietLean.Markov1951.Computes
+    - label: §§ 1–2 — determinism of halting step count and final output
+      decl: SovietLean.Markov1951.evaluatesTo_deterministic
+    - label: §§ 1–2 — uniqueness of computed output
+      decl: SovietLean.Markov1951.computes_unique
+    - label: §§ 1–2 — equivalence of relational semantics Computes with bounded interpreter runSteps
+      decl: SovietLean.Markov1951.computes_iff_exists_runSteps
+    - label: § 2 — invariance of normal algorithm computation under alphabet extension α ↪ α ⊕ β
+      decl: SovietLean.Markov1951.alphabet_extension_invariance
+    - label: § 3 — construction of Markov's composed normal algorithm over an extended alphabet
+      decl: SovietLean.Markov1951.composeAlg
+    - label: "§ 3 — Markov's Composition Theorem (forward correctness: A(w) = u and B(u) = v imply C(w) = v)"
+      decl: SovietLean.Markov1951.composeAlg_correct
+    - label: § 3 — Markov's Composition Theorem (full strong equivalence C(w) ≃ B(A(w)), preserving non-termination)
+      decl: SovietLean.Markov1951.composeAlg_iff
+    - label: § 3 — Composition Theorem corollary when the alphabet list enumerates the full type α
+      decl: SovietLean.Markov1951.composeAlg_iff_of_complete
+    - label: Canonical example — identity normal algorithm (empty scheme)
+      decl: SovietLean.Markov1951.idAlg_computes
+    - label: Canonical example — constant normal algorithm over a finite alphabet
+      decl: SovietLean.Markov1951.constAlg_computes
+    - label: Canonical example — unary addition normal algorithm (|^m + |^n ↦ |^(m+n))
+      decl: SovietLean.Markov1951.unaryAddAlg_computes
+    - label: Canonical example — unary doubling normal algorithm exact step count (n + 2 steps)
+      decl: SovietLean.Markov1951.unaryDoubleAlg_evaluatesTo
+    - label: Canonical example — unary doubling normal algorithm (|^n ↦ |^(2n))
+      decl: SovietLean.Markov1951.unaryDoubleAlg_computes
+    - label: Composition example — unary quadrupling built by composing unaryDoubleAlg with itself
+      decl: SovietLean.Markov1951.unaryQuadAlg_computes
+contributors: [Michal Shavit]
+help_wanted: >
+  Formalize Markov's branching/conditional combination theorem, construct a universal normal
+  algorithm over a fixed alphabet, and prove equivalence with Turing machines or partial
+  recursive functions (as carried out in Markov's expanded 1954 monograph, Trudy MIAN 42).

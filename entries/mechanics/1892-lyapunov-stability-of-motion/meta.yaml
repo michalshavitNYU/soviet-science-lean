@@ -1,0 +1,82 @@
+id: 1892-lyapunov-stability-of-motion
+subject: mechanics
+title_original: Общая задача об устойчивости движения
+title_en: The General Problem of the Stability of Motion
+authors: [A. M. Lyapunov]
+year: 1892
+language: ru
+source: >
+  A. M. Lyapunov, "Общая задача об устойчивости движения" [The General Problem of the Stability
+  of Motion], doctoral dissertation, Kharkov Mathematical Society (Tipografiya Zilberberga,
+  Kharkov, 1892), [i–xi], 1–251 pp.
+summary: >
+  Lyapunov's 1892 Kharkov doctoral dissertation founded modern stability theory for ordinary
+  differential equations and dynamical systems. It introduces Lyapunov's Direct (Second) Method
+  (§16) — establishing stability, asymptotic stability, and instability directly from an auxiliary
+  scalar function V(x) and its orbital derivative dV/dt — together with the Lyapunov matrix
+  equation AᵀP + PA = -Q (§20) for constant-coefficient linear systems, proving exponential
+  decay of solutions and Hurwitz stability (Re(μ) < 0 for every eigenvalue μ of A).
+existing_translations:
+  - >
+    É. Davaux, "Problème général de la stabilité du mouvement", Annales de la Faculté des
+    Sciences de Toulouse, 2e série, tome 9 (1907), pp. 203–474 (reprinted as Annals of
+    Mathematics Studies 17, Princeton University Press, 1947).
+  - >
+    A. T. Fuller, "The General Problem of the Stability of Motion", International Journal of
+    Control 55(3) (1992), pp. 531–773 (also published in book form by Taylor & Francis, 1992).
+copyright:
+  status: public-domain
+  note: >
+    A. M. Lyapunov (1857–1918) died more than 70 years ago and the dissertation was published in
+    Kharkov in 1892: strictly in the public domain worldwide, including Russia (author's life +
+    70 years) and the United States (published before 1931).
+translation:
+  status: none
+  translators: []
+  reviewed_by: []
+lean:
+  module: SovietLean.Mechanics.Lyapunov1892Stability
+  results:
+    - label: §16 — Strict positive minimum of a Lyapunov function on a sphere (n ≥ 1)
+      decl: SovietLean.Lyapunov1892.exists_min_on_sphere
+    - label: §16 — Strict positive lower bound of a Lyapunov function on a sphere
+      decl: SovietLean.Lyapunov1892.exists_pos_inf_on_sphere
+    - label: §16 — Strict positive lower bound of a Lyapunov function on a closed annulus
+      decl: SovietLean.Lyapunov1892.exists_pos_inf_on_annulus
+    - label: §16 — First-exit time onto the boundary sphere ‖x‖ = ε
+      decl: SovietLean.Lyapunov1892.exists_first_exit_sphere
+    - label: §16, Theorem I — Lyapunov's First Stability Theorem (Direct Method)
+      decl: SovietLean.Lyapunov1892.lyapunov_stability
+    - label: §16, Theorem I (antitone variant) — Lyapunov stability without differentiability
+      decl: SovietLean.Lyapunov1892.lyapunov_stability_of_antitone
+    - label: §16 — Scalar Grönwall exponential decay from g'(t) ≤ -α g(t)
+      decl: SovietLean.Lyapunov1892.lyapunov_exp_decay_scalar
+    - label: §16, Theorem II (quantitative) — Exponential stability from quadratic Lyapunov bounds
+      decl: SovietLean.Lyapunov1892.lyapunov_exponential_stability
+    - label: §16, Theorem II — Lyapunov's Asymptotic Stability Theorem (general W-decay)
+      decl: SovietLean.Lyapunov1892.lyapunov_asymptotic_stability
+    - label: §16, Theorem III — Finite-time sphere exit when V(x(0)) > 0 and dV/dt ≥ W > 0
+      decl: SovietLean.Lyapunov1892.lyapunov_instability_exit
+    - label: §16, Theorem III (corollary) — Finite-time exit for positive definite W
+      decl: SovietLean.Lyapunov1892.lyapunov_instability_exit_of_posDef
+    - label: §16, Theorem III — Lyapunov's Instability Theorem
+      decl: SovietLean.Lyapunov1892.lyapunov_instability
+    - label: §20 — Rayleigh quotient bounds for symmetric positive-definite matrices
+      decl: SovietLean.Lyapunov1892.posDef_quadratic_bounds
+    - label: §20 — Exact derivative identity d/dt (xᵀPx) = xᵀ(AᵀP + PA)x along x' = Ax
+      decl: SovietLean.Lyapunov1892.lyapunov_quadratic_hasDerivAt
+    - label: §20 — Lyapunov's matrix equation AᵀP + PA = -Q implies Re(μ) < 0 for every complex eigenvalue μ
+      decl: SovietLean.Lyapunov1892.lyapunov_matrix_equation_complex_eigenvalue_re_neg
+    - label: §20 — Lyapunov's matrix equation AᵀP + PA = -Q implies μ < 0 for every real eigenvalue μ
+      decl: SovietLean.Lyapunov1892.lyapunov_matrix_equation_real_eigenvalue_neg
+    - label: §20 — Lyapunov's Algebraic Stability Criterion for linear systems (exponential decay + Hurwitz spectrum)
+      decl: SovietLean.Lyapunov1892.lyapunov_matrix_equation_stability
+contributors: [Michal Shavit]
+help_wanted: >
+  Add an open English translation of key sections from the public-domain 1892 Kharkov original
+  (especially Chapter I §16 on the Direct Method and Chapter II §20 on linear systems and the
+  quadratic form equation). On the Lean side: formalize the converse of Lyapunov's matrix
+  equation theorem (if every eigenvalue of A has Re(μ) < 0, then AᵀP + PA = -Q admits a unique
+  positive-definite solution P = ∫₀^∞ e^(Aᵀt) Q e^(At) dt), stability by the first
+  approximation for nonlinear systems x' = Ax + R(x), Lyapunov characteristic numbers (§§6–13),
+  and the Floquet/periodic-system theory of Chapter III.

@@ -1,0 +1,83 @@
+id: 1967-sakharov-baryon-asymmetry
+subject: high-energy
+title_original: "Нарушение CP-инвариантности, C-асимметрия и барионная асимметрия Вселенной"
+title_en: "Violation of CP invariance, C asymmetry, and baryon asymmetry of the universe"
+authors: [A. D. Sakharov]
+year: 1967
+language: ru
+source: "Pis'ma v ZhETF 5 (1967), no. 1, 32–35."
+summary: >
+  Landmark 1967 JETP Letters paper proposing a dynamical cosmological origin for the matter–antimatter
+  asymmetry of the Universe from a baryon-symmetric initial state, and identifying the three
+  necessary conditions for baryogenesis (the Sakharov conditions): baryon-number violation, C and
+  CP violation, and departure from thermal equilibrium. Formalized in both quantum density-matrix
+  and kinetic master-equation formulations, together with an explicit out-of-equilibrium
+  heavy-boson decay model demonstrating joint necessity and sufficiency.
+existing_translations:
+  - "A. D. Sakharov, \"Violation of CP invariance, C asymmetry, and baryon asymmetry of the universe,\" JETP Letters 5 (1967), no. 1, 24–27."
+copyright:
+  status: in-copyright
+  note: >
+    Published in 1967 by A. D. Sakharov (1921–1989): still in copyright in Russia (life + 70 years)
+    and in the United States. No translation is hosted here; the entry carries mathematical notes
+    and a Lean 4 formalization only.
+translation:
+  status: none
+  translators: []
+  reviewed_by: []
+lean:
+  module: SovietLean.HighEnergy.Sakharov1967Baryogenesis
+  results:
+    - label: Quantum Sakharov Condition 1 — baryon conservation under unitary evolution ([U, B] = 0 ⇒ ⟨B⟩ conserved)
+      decl: SovietLean.Sakharov1967.quantum_condition1_unitary
+    - label: Quantum Ehrenfest theorem for baryon number along Liouville–von Neumann evolution (d⟨B⟩/dt = -i Tr([B, H] ρ))
+      decl: SovietLean.Sakharov1967.quantum_ehrenfest_baryon_rate
+    - label: Quantum Sakharov Condition 1 — continuous-time LvNE ([H, B] = 0 ⇒ ⟨B(t)⟩ = ⟨B(0)⟩)
+      decl: SovietLean.Sakharov1967.quantum_condition1_lvne
+    - label: Unitary C/CP symmetry vanishing lemma (Θ B Θᴴ = -B, Θ ρ Θᴴ = ρ ⇒ ⟨B⟩ = 0)
+      decl: SovietLean.Sakharov1967.expectation_eq_zero_of_unitary_sym
+    - label: Quantum Sakharov Condition 2 — unitary evolution with C or CP invariance gives ⟨B⟩ = 0
+      decl: SovietLean.Sakharov1967.quantum_condition2_unitary
+    - label: Exact Hilbert–Schmidt norm conservation along the Liouville–von Neumann equation
+      decl: SovietLean.Sakharov1967.lvne_hilbertSchmidt_conserved
+    - label: Uniqueness of the Liouville–von Neumann initial value problem
+      decl: SovietLean.Sakharov1967.lvne_unique_zero
+    - label: Quantum Sakharov Condition 2 — continuous-time LvNE with Θ H = H Θ gives ⟨B(t)⟩ = 0
+      decl: SovietLean.Sakharov1967.quantum_condition2_lvne
+    - label: Anti-unitary CPT vanishing theorem (V B* Vᴴ = -B, V ρ* Vᴴ = ρ ⇒ ⟨B⟩ = 0)
+      decl: SovietLean.Sakharov1967.expectation_eq_zero_of_antiunitary_cpt
+    - label: Quantum Sakharov Condition 3 — CPT-invariant thermal power-series states (e.g. Z⁻¹ exp(-β H)) have ⟨B⟩_eq = 0
+      decl: SovietLean.Sakharov1967.quantum_condition3_thermal_series
+    - label: Energy-eigenbasis Gibbs state with CPT involution (E(σ i) = E(i), B(σ i) = -B(i)) has ⟨B⟩_eq = 0
+      decl: SovietLean.Sakharov1967.thermal_gibbs_cpt_baryon_zero
+    - label: Quantum Sakharov Condition 3 — diagonal Gibbs density matrix has ⟨B⟩_eq = 0 under CPT
+      decl: SovietLean.Sakharov1967.quantum_condition3_gibbs_matrix
+    - label: Master-equation conservation of total probability (∑_i p_i(t) = ∑_i p_i(0))
+      decl: SovietLean.Sakharov1967.masterEq_totalProb_conserved
+    - label: Exact kinetic baryon production rate d⟨B⟩/dt = ∑_{i,j} (B_i - B_j) W_{ij} p_j
+      decl: SovietLean.Sakharov1967.masterEq_baryon_rate
+    - label: Master-equation Sakharov Condition 1 — baryon-conserving transition rates preserve ⟨B(t)⟩
+      decl: SovietLean.Sakharov1967.masterEq_condition1
+    - label: Uniqueness of the linear master equation via Gronwall L² energy estimate
+      decl: SovietLean.Sakharov1967.masterEq_unique_zero
+    - label: Master-equation C/CP symmetry preservation (p_0(σ i) = p_0(i) ⇒ p_t(σ i) = p_t(i))
+      decl: SovietLean.Sakharov1967.masterEq_sym_preserved
+    - label: Master-equation Sakharov Condition 2 — C/CP-invariant transition rates give ⟨B(t)⟩ = 0
+      decl: SovietLean.Sakharov1967.masterEq_condition2
+    - label: Master-equation Sakharov Condition 3 — CPT + S-matrix unitarity + energy conservation makes Gibbs state stationary with ⟨B⟩_eq = 0
+      decl: SovietLean.Sakharov1967.masterEq_condition3_unitarity_equilibrium
+    - label: Master-equation Sakharov Condition 3 — detailed balance + CPT makes Gibbs state stationary with ⟨B⟩_eq = 0
+      decl: SovietLean.Sakharov1967.masterEq_condition3_detailed_balance
+    - label: Minimal heavy-boson out-of-equilibrium decay model — exact closed-form solution
+      decl: SovietLean.Sakharov1967.decayModel_explicit_solves
+    - label: Minimal heavy-boson decay model — uniqueness of the trajectory B(t) = N₀ (r - r̄) (b₁ - b₂) (1 - exp(-Γ t))
+      decl: SovietLean.Sakharov1967.decayModel_unique_solution
+    - label: Asymptotic baryon asymmetry lim_{t → ∞} B(t) = N₀ (r - r̄) (b₁ - b₂)
+      decl: SovietLean.Sakharov1967.decayModel_asymptotic_baryon
+    - label: Exact Sakharov necessity and sufficiency equivalence (B(t) ≠ 0 ⇔ b₁ ≠ b₂ ∧ r ≠ r̄ ∧ Γ > 0)
+      decl: SovietLean.Sakharov1967.sakharov_sufficiency_iff
+    - label: Strictly positive monotonic baryogenesis when N₀ > 0, Γ > 0, and (r - r̄)(b₁ - b₂) > 0
+      decl: SovietLean.Sakharov1967.sakharov_strictly_positive_baryogenesis
+    - label: Equilibrium washout — reversible decay + inverse-decay rate vanishes identically at N_X = N_{X̄} = N_eq
+      decl: SovietLean.Sakharov1967.reversible_decay_equilibrium_zero_rate
+contributors: [Michal Shavit]

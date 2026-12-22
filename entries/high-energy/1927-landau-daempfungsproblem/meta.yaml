@@ -1,0 +1,91 @@
+id: 1927-landau-daempfungsproblem
+subject: high-energy
+title_original: "Das Dämpfungsproblem in der Wellenmechanik"
+title_en: "The damping problem in wave mechanics"
+authors: [L. D. Landau]
+year: 1927
+language: de
+source: "Zeitschrift für Physik 45 (1927), 430–441."
+summary: >
+  Landau's foundational 1927 paper introducing the density matrix (quantum statistical operator)
+  in wave mechanics. Studying radiation damping of a quantum system coupled to an electromagnetic
+  field, Landau shows in §1 that a subsystem of an entangled composite system cannot in general
+  be described by a wave function, yet all local expectation values are completely determined by
+  a positive semidefinite unit-trace reduced density matrix ρ obtained by tracing out the
+  environment, with ⟨A⟩ = Tr(ρ A).
+existing_translations:
+  - "L. D. Landau, \"The Damping Problem in Wave Mechanics,\" in D. ter Haar (ed.), Collected Papers of L. D. Landau, Pergamon Press, 1965, pp. 8–18."
+copyright:
+  status: in-copyright
+  note: >
+    Published in 1927 by L. D. Landau (1908–1968): still in copyright in Russia
+    (author's life + 70 years). No translation is hosted here; the entry carries
+    mathematical notes and a Lean 4 formalization only.
+translation:
+  status: none
+  translators: []
+  reviewed_by: []
+lean:
+  module: SovietLean.HighEnergy.Landau1927DensityMatrix
+  results:
+    - label: Density matrix eigenvalues are probabilities in [0, 1] summing to 1
+      decl: SovietLean.Landau1927.DensityMatrix.sum_eigenvalues
+    - label: Diagonal entries (populations) of a density matrix are real and lie in [0, 1]
+      decl: SovietLean.Landau1927.DensityMatrix.diag_mem_Icc
+    - label: Pure state projector |ψ⟩⟨ψ| is a valid density matrix, idempotent (ρ² = ρ), and has purity 1
+      decl: SovietLean.Landau1927.pureState_idempotent
+    - label: Global phase invariance of pure state density matrices (|cψ⟩⟨cψ| = |ψ⟩⟨ψ| for ‖c‖ = 1)
+      decl: SovietLean.Landau1927.pureState_phase_invariant
+    - label: Spectral formula for purity (Tr(ρ²) = ∑ᵢ λᵢ² ∈ ℝ)
+      decl: SovietLean.Landau1927.purity_complex_eq_sum_sq_eigenvalues
+    - label: Sharp purity bounds (0 < 1/n ≤ Tr(ρ²) ≤ 1)
+      decl: SovietLean.Landau1927.purity_bounds
+    - label: Purity equals 1 iff ρ is idempotent (Tr(ρ²) = 1 ⇔ ρ² = ρ)
+      decl: SovietLean.Landau1927.purity_eq_one_iff_idempotent
+    - label: Characterization of pure states by unit purity (Tr(ρ²) = 1 ⇔ ∃ ψ, ρ = |ψ⟩⟨ψ|)
+      decl: SovietLean.Landau1927.purity_eq_one_iff_pureState
+    - label: Characterization of pure states by idempotence (ρ² = ρ ⇔ ∃ ψ, ρ = |ψ⟩⟨ψ|)
+      decl: SovietLean.Landau1927.idempotent_iff_pureState
+    - label: Lower-bound purity characterization of the maximally mixed state (Tr(ρ²) = 1/n ⇔ ρ = (1/n) Iₙ)
+      decl: SovietLean.Landau1927.purity_eq_one_div_iff_maxMixed
+    - label: Convex combinations of density matrices are density matrices
+      decl: SovietLean.Landau1927.convexComb
+    - label: Pure states are extreme points of the convex set of density matrices
+      decl: SovietLean.Landau1927.pureState_extreme
+    - label: Landau trace formula recovers ⟨ψ|A|ψ⟩ on pure states
+      decl: SovietLean.Landau1927.expectation_pureState
+    - label: Expectation values of Hermitian observables are real (Im Tr(ρ A) = 0)
+      decl: SovietLean.Landau1927.expectation_im_zero_of_isHermitian
+    - label: Expectation values of positive semidefinite observables are nonnegative (0 ≤ Re Tr(ρ A))
+      decl: SovietLean.Landau1927.expectation_re_nonneg_of_posSemidef
+    - label: Sharp spectral bounds on Hermitian expectation values (m ≤ Re Tr(ρ A) ≤ M)
+      decl: SovietLean.Landau1927.expectation_re_bounds_of_eigenvalues
+    - label: Partial trace of a composite pure state yields a positive semidefinite unit-trace density matrix
+      decl: SovietLean.Landau1927.reducedDensity_isDensityMatrix
+    - label: Landau's §1 expectation identity (Tr(ρ_red A) = ⟨Ψ | A ⊗ I_k | Ψ⟩)
+      decl: SovietLean.Landau1927.reducedDensity_expectation
+    - label: Separable product state Ψ = φ ⊗ χ yields pure reduced state |φ⟩⟨φ| of purity 1
+      decl: SovietLean.Landau1927.reducedDensity_prodState
+    - label: Two-qubit Bell state (|00⟩ + |11⟩)/√2 has maximally mixed reduced state (1/2) I₂ of purity 1/2
+      decl: SovietLean.Landau1927.reducedDensity_bellState
+    - label: Landau's no-wavefunction theorem for entangled subsystems (Bell reduced state cannot be pure)
+      decl: SovietLean.Landau1927.bellState_no_wavefunction
+    - label: Unitary conjugation U ρ Uᴴ preserves purity
+      decl: SovietLean.Landau1927.unitaryConj_purity
+    - label: Unitary conjugation acts as Schrödinger evolution on pure states (U|ψ⟩⟨ψ|Uᴴ = |Uψ⟩⟨Uψ|)
+      decl: SovietLean.Landau1927.unitaryConj_pureState
+    - label: Schrödinger–Heisenberg duality (Tr((U ρ Uᴴ) A) = Tr(ρ (Uᴴ A U)))
+      decl: SovietLean.Landau1927.unitaryConj_expectation
+    - label: Liouville–von Neumann probability conservation (d/dt Tr(ρ) = 0)
+      decl: SovietLean.Landau1927.lvn_trace_hasDerivAt_zero
+    - label: Liouville–von Neumann purity conservation (d/dt Tr(ρ²) = 0)
+      decl: SovietLean.Landau1927.lvn_purity_hasDerivAt_zero
+    - label: Liouville–von Neumann energy conservation (d/dt Tr(ρ H) = 0)
+      decl: SovietLean.Landau1927.lvn_energy_hasDerivAt_zero
+    - label: Exact global conservation of trace, purity, and energy under Liouville–von Neumann evolution
+      decl: SovietLean.Landau1927.lvn_conservation_laws
+    - label: Frobenius-norm conservation and Hermiticity preservation for Hermitian H
+      decl: SovietLean.Landau1927.lvn_hermitian_conserved
+    - label: Uniqueness of global Liouville–von Neumann trajectories for Hermitian H
+      decl: SovietLean.Landau1927.lvn_unique
+contributors: [Michal Shavit]

@@ -1,0 +1,77 @@
+id: 1930-tychonoff-topologische-erweiterung
+subject: geometry
+title_original: Über die topologische Erweiterung von Räumen
+title_en: On the topological extension of spaces
+authors: [A. N. Tychonoff]
+year: 1930
+language: de
+source: >
+  Mathematische Annalen, Band 102 (1930), pp. 544–561 (received 25 June 1929).
+summary: >
+  Tychonoff's landmark paper founding the modern theory of product compactness and compactifications.
+  In §1 (Satz I), he proves Tychonoff's theorem that an arbitrary Cartesian product of compact
+  ("bicompact") spaces — in particular any Tychonoff cube [0, 1]^I of arbitrary cardinality — is
+  compact, working via complete accumulation points and centered families of closed sets. In §2,
+  he introduces completely regular (Tychonoff) spaces, proves the embedding theorem (Satz II) that
+  every completely regular T₁ space embeds topologically into a Tychonoff cube [0, 1]^I, and
+  deduces the compactification theorem (Hauptsatz): a topological space embeds into (equivalently,
+  embeds densely into) a compact Hausdorff space if and only if it is completely regular and T₁,
+  with the closure in [0, 1]^{C(X, [0, 1])} yielding the Stone–Čech compactification βX.
+existing_translations: []
+copyright:
+  status: in-copyright
+  note: >
+    A. N. Tychonoff (Tikhonov, 1906–1993) published this paper in 1930. Although pre-1931
+    publications are in the public domain in the United States, the work remains under copyright
+    in Russia (author died in 1993; Russian copyright lasts life + 70 years). No translation or
+    scan is hosted here; the entry carries notes and Lean formalization only.
+translation:
+  status: none
+  translators: []
+  reviewed_by: []
+lean:
+  module: SovietLean.Geometry.Tychonoff1930Compactness
+  results:
+    - label: §1 — Finite Intersection Property (FIP) characterization of compactness
+      decl: SovietLean.Tychonoff1930.compact_iff_fip
+    - label: §1, Satz I — Tychonoff cube [0, 1]^I is compact for arbitrary index type I
+      decl: SovietLean.Tychonoff1930.tychonoff_cube_compact
+    - label: §1, Satz I — arbitrary product of compact subsets is compact
+      decl: SovietLean.Tychonoff1930.tychonoff_isCompact_univ_pi
+    - label: §1, Satz I — arbitrary Cartesian product of compact spaces is compact
+      decl: SovietLean.Tychonoff1930.tychonoff_product_compact
+    - label: §1, Satz I — product of nonempty spaces is compact iff every factor is compact
+      decl: SovietLean.Tychonoff1930.tychonoff_product_compact_iff
+    - label: §2 — every normal T₁ space is completely regular (via Urysohn's lemma)
+      decl: SovietLean.Tychonoff1930.normal_t1_isCompletelyRegular
+    - label: §2 — every compact Hausdorff space is completely regular
+      decl: SovietLean.Tychonoff1930.compact_t2_isCompletelyRegular
+    - label: §2 — complete regularity is hereditary under topological inducing maps
+      decl: SovietLean.Tychonoff1930.isCompletelyRegular_inducing
+    - label: §2 — every subspace of a completely regular space is completely regular
+      decl: SovietLean.Tychonoff1930.isCompletelyRegular_subtype
+    - label: §2 — arbitrary Cartesian products of completely regular spaces are completely regular
+      decl: SovietLean.Tychonoff1930.isCompletelyRegular_pi
+    - label: §2 — every completely regular T₁ space is Hausdorff
+      decl: SovietLean.Tychonoff1930.isCompletelyRegular_t1_t2
+    - label: §2, Satz II — Tychonoff embedding of a completely regular T₁ space into [0, 1]^{C(X, [0, 1])}
+      decl: SovietLean.Tychonoff1930.tychonoff_embedding
+    - label: §2, Satz II — completely regular T₁ iff embeddable into a Tychonoff cube [0, 1]^I
+      decl: SovietLean.Tychonoff1930.isCompletelyRegular_t1_iff_exists_cube_embedding
+    - label: §2, Hauptsatz — Tychonoff compactification is compact
+      decl: SovietLean.Tychonoff1930.tychonoffCompactification_compact
+    - label: §2, Hauptsatz — Tychonoff compactification is Hausdorff
+      decl: SovietLean.Tychonoff1930.tychonoffCompactification_t2
+    - label: §2, Hauptsatz — image of X is dense in its Tychonoff compactification
+      decl: SovietLean.Tychonoff1930.tychonoffCompactificationMap_denseRange
+    - label: §2, Hauptsatz — canonical map into the Tychonoff compactification is an embedding
+      decl: SovietLean.Tychonoff1930.tychonoffCompactificationMap_isEmbedding
+    - label: §2, Hauptsatz — every completely regular T₁ space admits a dense compact Hausdorff extension
+      decl: SovietLean.Tychonoff1930.tychonoff_compactification_exists
+    - label: §2, Hauptsatz — completely regular T₁ iff embeddable into a compact Hausdorff space
+      decl: SovietLean.Tychonoff1930.isCompletelyRegular_t1_iff_compact_t2_extension
+    - label: §2, Hauptsatz — completely regular T₁ iff admitting a dense compact Hausdorff compactification
+      decl: SovietLean.Tychonoff1930.isCompletelyRegular_t1_iff_dense_compact_t2_extension
+    - label: §2 / Stone–Čech property — unique continuous extension of every f ∈ C(X, [0, 1])
+      decl: SovietLean.Tychonoff1930.tychonoffCompactification_extends_unique
+contributors: [Michal Shavit]

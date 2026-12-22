@@ -53,3 +53,11 @@ public import SovietLean.Physics.Sagdeev1964Shocks
 public import SovietLean.Physics.GaleevSagdeev1967Neoclassical
 public import SovietLean.Turbulence.ZakharovSagdeev1970Acoustic
 public import SovietLean.Physics.SagdeevShapiro1973Surfatron
+public import SovietLean.HighEnergy.Landau1927DensityMatrix
+public import SovietLean.HighEnergy.Sakharov1967Baryogenesis
+public import SovietLean.Logic.Malcev1936Compactness
+public import SovietLean.Logic.Markov1951Algorithms
+public import SovietLean.Mechanics.Lyapunov1892Stability
+public import SovietLean.Mechanics.Arnold1966EulerEquations
+public import SovietLean.Geometry.Tychonoff1930Compactness
+public import SovietLean.Geometry.Alexandrov1951Triangles

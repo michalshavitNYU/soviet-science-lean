@@ -1,0 +1,77 @@
+id: 1966-arnold-geometrie-groupes-lie
+subject: mechanics
+title_original: "Sur la géométrie différentielle des groupes de Lie de dimension infinie et ses applications à l'hydrodynamique des fluides parfaits"
+title_en: "On the differential geometry of infinite-dimensional Lie groups and its applications to the hydrodynamics of ideal fluids"
+authors: [V. I. Arnold]
+year: 1966
+language: fr
+source: "Annales de l'Institut Fourier 16 (1966), no. 1, 319–361."
+links:
+  - https://doi.org/10.5802/aif.233
+summary: >
+  Landmark 1966 paper formulating the Euler–Arnold geodesic equations on Lie groups with
+  one-sided invariant metrics—unifying Euler's rigid-body equations on SO(3) and the
+  incompressible Euler equations of an ideal fluid on the group of volume-preserving
+  diffeomorphisms—together with Arnold's curvature formula for left-invariant metrics and
+  the energy–Casimir method for nonlinear Lyapunov stability of stationary motions.
+existing_translations:
+  - "V. I. Arnold, Mathematical Methods of Classical Mechanics, Appendix 2 (Springer, 1978/1989) (recasts the core theorems in English)."
+  - "V. I. Arnold and B. A. Khesin, Topological Methods in Hydrodynamics (Springer, 1998) (modern monograph exposition of the 1966 framework)."
+copyright:
+  status: in-copyright
+  note: >
+    Published in 1966 by V. I. Arnold (1937–2010): still in copyright in Russia (life + 70
+    years) and in the United States. No translation is hosted here; the entry carries
+    mathematical notes and a Lean 4 formalization only.
+translation:
+  status: none
+  translators: []
+  reviewed_by: []
+lean:
+  module: SovietLean.Mechanics.Arnold1966EulerEquations
+  results:
+    - label: §2 — Existence of Arnold's coadjoint operator B on any finite-dimensional metric Lie algebra
+      decl: SovietLean.Arnold1966.isArnoldB_arnoldBFinDim
+    - label: §2 — Equivalence of strong and weak coadjoint forms of the Euler–Arnold equation
+      decl: SovietLean.Arnold1966.eulerArnoldAt_iff_weak
+    - label: §2 — Conservation of kinetic energy along abstract Euler–Arnold solutions
+      decl: SovietLean.Arnold1966.eulerArnold_energy_conserved
+    - label: §2 — Conservation of general coadjoint-invariant quadratic Casimirs
+      decl: SovietLean.Arnold1966.eulerArnold_casimir_conserved
+    - label: §2 — Conservation of the squared-momentum Casimir ½ ‖I ω‖² for ad-invariant metrics
+      decl: SovietLean.Arnold1966.eulerArnold_normSq_casimir_conserved
+    - label: §§3–4 — Metric compatibility of Arnold's left-invariant Levi-Civita connection
+      decl: SovietLean.Arnold1966.arnoldLeviCivita_metric_compat
+    - label: §§3–4 — Torsion-freeness of Arnold's left-invariant Levi-Civita connection
+      decl: SovietLean.Arnold1966.arnoldLeviCivita_torsion_free
+    - label: §§3–4 — Uniqueness of Arnold's left-invariant Levi-Civita connection
+      decl: SovietLean.Arnold1966.arnoldLeviCivita_unique
+    - label: §4 — Geodesic equivalence ω' + ∇_ω ω = 0 ⇔ ω' = B(ω, ω) (I = id)
+      decl: SovietLean.Arnold1966.geodesic_iff_eulerArnold_id
+    - label: §4 — Geodesic equivalence I ω' = B(I ω, ω) ⇔ ω' + ∇^{B_I}_ω ω = 0 for general inertia I
+      decl: SovietLean.Arnold1966.geodesic_iff_eulerArnold_inertia
+    - label: §5, Theorem 5 — Arnold's sectional curvature formula ⟪R(u, v) v, u⟫ = ⟪δ, δ⟫ + 2⟪α, β⟫ - 3⟪α, α⟫ - 4⟪B_u, B_v⟫
+      decl: SovietLean.Arnold1966.arnold_curvature_formula
+    - label: §5 — Nonnegativity of sectional curvature for bi-invariant metrics (¼ ‖[u, v]‖² ≥ 0)
+      decl: SovietLean.Arnold1966.arnold_curvature_biinvariant
+    - label: §6 — Euler's rigid-body equations on SO(3) as an instance of the Euler–Arnold equation
+      decl: SovietLean.Arnold1966.rigidBody_iff_eulerArnold_so3
+    - label: §6 — Conservation of rigid-body kinetic energy from abstract Euler–Arnold theory
+      decl: SovietLean.Arnold1966.rigidBody_energy_conserved
+    - label: §6 — Conservation of rigid-body angular momentum squared from abstract Casimir theory
+      decl: SovietLean.Arnold1966.rigidBody_casimir_conserved
+    - label: §6 — Exact sectional curvature of SO(3) in the (e₁, e₂) principal plane
+      decl: SovietLean.Arnold1966.so3_sectional_curvature_principal_plane
+    - label: §6 — Negative sectional curvature on SO(3) for a physical oblate rigid body
+      decl: SovietLean.Arnold1966.so3_curvature_can_be_negative
+    - label: §7 — Arnold's energy–Casimir nonlinear Lyapunov stability of shortest-axis rotation (I₁)
+      decl: SovietLean.Arnold1966.arnold_stability_shortest_axis
+    - label: §7 — Arnold's energy–Casimir nonlinear Lyapunov stability of longest-axis rotation (I₃)
+      decl: SovietLean.Arnold1966.arnold_stability_longest_axis
+    - label: §7 — Positive unstable linearized eigenvalue at intermediate-axis rotation (I₂)
+      decl: SovietLean.Arnold1966.intermediate_axis_linearized_eigenvalue
+    - label: §7 — Exact heteroclinic sech/tanh separatrix flip solution about the intermediate axis
+      decl: SovietLean.Arnold1966.intermediate_axis_heteroclinic_solution
+    - label: §7 — Nonlinear Lyapunov instability of intermediate-axis rotation (I₂)
+      decl: SovietLean.Arnold1966.arnold_instability_intermediate_axis
+contributors: [Michal Shavit]

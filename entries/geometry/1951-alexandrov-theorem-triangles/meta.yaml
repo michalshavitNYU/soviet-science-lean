@@ -1,0 +1,95 @@
+id: 1951-alexandrov-theorem-triangles
+subject: geometry
+title_original: "Теорема о треугольниках в метрическом пространстве и некоторые ее приложения"
+title_en: "A theorem on triangles in a metric space and some of its applications"
+authors: [A. D. Alexandrov]
+year: 1951
+language: ru
+source: >
+  Trudy Matematicheskogo Instituta imeni V. A. Steklova (Trudy MIAN), vol. 38 (1951),
+  pp. 5–23.
+links:
+  - https://www.mathnet.ru/eng/tm1092
+summary: >
+  The foundational 1951 memoir of metric comparison geometry (Alexandrov spaces / CAT(κ)
+  spaces). Alexandrov defines upper curvature bounds purely synthetically via comparison
+  triangles and comparison angles in constant-curvature model surfaces (in particular the
+  Euclidean plane for curvature ≤ 0), proves the existence of comparison triangles, angle
+  monotonicity along geodesic rays, existence of angles between geodesics and the triangle
+  angle-sum defect ≤ π, uniqueness of geodesics and midpoints, convexity of the distance
+  function, and geometric consequences including Reshetnyak's quadruple inequality, unique
+  non-expansive metric projection onto closed geodesically convex sets with the obtuse angle
+  criterion, and unique circumcenters.
+existing_translations: []
+copyright:
+  status: in-copyright
+  note: >
+    Published in 1951 by A. D. Alexandrov (1912–1999): still in copyright in Russia
+    (life + 70 years) and in the United States. No translation is hosted here; the entry
+    carries mathematical notes and a Lean 4 formalization only.
+translation:
+  status: none
+  translators: []
+  reviewed_by: []
+lean:
+  module: SovietLean.Geometry.Alexandrov1951Triangles
+  results:
+    - label: Euclidean comparison cosine bounds -1 ≤ compCos a b c ≤ 1 (§1)
+      decl: SovietLean.Alexandrov1951.compCos_mem_Icc
+    - label: Law of Cosines identity cos(compAngle a b c) = (b² + c² - a²) / (2bc) (§1)
+      decl: SovietLean.Alexandrov1951.cos_compAngle
+    - label: Monotonicity of Euclidean comparison angle in the opposite side (§1)
+      decl: SovietLean.Alexandrov1951.compAngle_le_iff_opp_le
+    - label: Existence of Euclidean comparison triangles in ℝ² for any metric triple (§1)
+      decl: SovietLean.Alexandrov1951.exists_euclidean_comparison_triangle
+    - label: Angle sum of a Euclidean comparison triangle equals π (§1)
+      decl: SovietLean.Alexandrov1951.euclidean_triangle_angle_sum
+    - label: Exact Euclidean Stewart / comparison identity in any real inner product space (§2)
+      decl: SovietLean.Alexandrov1951.innerProductSpace_stewart_eq
+    - label: Equivalence of Euclidean comparison distance d(x, p) ≤ d(x̄, p̄) and the CAT(0) CN inequality (§2)
+      decl: SovietLean.Alexandrov1951.cat0_ineq_iff_comparison_dist
+    - label: Every real inner product space (Euclidean or Hilbert) is a CAT(0) space (§2)
+      decl: SovietLean.Alexandrov1951.innerProductSpace_isCAT0
+    - label: Bruhat–Tits midpoint comparison inequality in CAT(0) spaces (§2)
+      decl: SovietLean.Alexandrov1951.cat0_midpoint_ineq
+    - label: Uniqueness of constant-speed geodesic segments in CAT(0) spaces (§3)
+      decl: SovietLean.Alexandrov1951.cat0_unique_geodesic
+    - label: Existence and uniqueness of metric midpoints in CAT(0) spaces (§3)
+      decl: SovietLean.Alexandrov1951.cat0_unique_midpoint
+    - label: Equivalence of comparison-angle monotonicity and the CAT(0) distance inequality (§§2–3)
+      decl: SovietLean.Alexandrov1951.cat0_angle_monotone_iff_ineq
+    - label: Alexandrov's two-variable angle monotonicity theorem along geodesic rays (§§2–3)
+      decl: SovietLean.Alexandrov1951.cat0_angle_monotone
+    - label: Alexandrov angle bounded above by Euclidean comparison angle (§3)
+      decl: SovietLean.Alexandrov1951.alexandrovAngle_le_compAngle
+    - label: Existence of the Alexandrov angle as a true two-variable limit as s, t → 0⁺ (§3)
+      decl: SovietLean.Alexandrov1951.alexandrovAngle_tendsto
+    - label: Geodesic triangle angle-sum defect ≤ π in CAT(0) spaces (§3)
+      decl: SovietLean.Alexandrov1951.cat0_triangle_angle_sum_le_pi
+    - label: Alexandrov radial contraction lemma d(γ₁(t), γ₂(t)) ≤ t d(x, y) (§4)
+      decl: SovietLean.Alexandrov1951.cat0_radial_contraction
+    - label: Convexity of distance from a fixed point along a geodesic (§4)
+      decl: SovietLean.Alexandrov1951.cat0_dist_convex_point
+    - label: Alexandrov's convexity theorem for distance between two geodesics (§4)
+      decl: SovietLean.Alexandrov1951.cat0_dist_convex
+    - label: Convexity of t ↦ d(γ₁(t), γ₂(t)) on [0, 1] (ConvexOn) (§4)
+      decl: SovietLean.Alexandrov1951.cat0_dist_convexOn
+    - label: Reshetnyak's four-point quadruple inequality in CAT(0) spaces
+      decl: SovietLean.Alexandrov1951.cat0_quadruple_ineq
+    - label: Quadrilateral diagonal-sum inequality d(p, r)² + d(q, s)² ≤ sum of squared sides
+      decl: SovietLean.Alexandrov1951.cat0_quadrilateral_diagonals_le_sides
+    - label: Closed metric balls in CAT(0) spaces are geodesically convex
+      decl: SovietLean.Alexandrov1951.cat0_closedBall_geodesicallyConvex
+    - label: Existence and uniqueness of metric projection onto closed geodesically convex sets
+      decl: SovietLean.Alexandrov1951.cat0_exists_unique_projection
+    - label: Alexandrov's obtuse angle criterion d(x, p)² + d(p, y)² ≤ d(x, y)² for metric projection
+      decl: SovietLean.Alexandrov1951.cat0_projection_obtuse_angle
+    - label: Comparison angle at metric projection is at least π/2
+      decl: SovietLean.Alexandrov1951.cat0_projection_compAngle_ge_pi_div_two
+    - label: Non-expansiveness (1-Lipschitzness) of metric projection onto geodesically convex sets
+      decl: SovietLean.Alexandrov1951.cat0_projection_nonexpansive
+    - label: Existence and uniqueness of circumcenters of bounded nonempty sets (Bruhat–Tits center lemma)
+      decl: SovietLean.Alexandrov1951.cat0_exists_unique_circumcenter
+    - label: Bruhat–Tits fixed point theorem for isometries leaving a bounded nonempty set invariant
+      decl: SovietLean.Alexandrov1951.cat0_isometry_fixed_point_of_bounded_invariant
+contributors: [Michal Shavit]
