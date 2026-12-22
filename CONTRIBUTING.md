@@ -8,11 +8,15 @@ pull request on GitHub; checks run automatically, and a maintainer reviews it be
 
 | Folder | Subject |
 |---|---|
-| `entries/turbulence/` | Turbulence: Kolmogorov–Obukhov theory, stability, wave turbulence |
-| `entries/probability/` | Probability: foundations, limit theorems, processes, ergodic theory |
-| `entries/analysis/` | Analysis: functional analysis, PDE, approximation and harmonic analysis |
-| `entries/logic/` | Logic & foundations: intuitionistic and classical logic, foundations, computability |
+| `entries/turbulence/` | Turbulence: Kolmogorov–Obukhov theory, hydrodynamic stability, wave turbulence |
+| `entries/probability/` | Probability: foundations, limit theorems, stochastic processes, ergodic theory |
+| `entries/analysis/` | Analysis: functional analysis, PDE, approximation theory, harmonic analysis |
+| `entries/logic/` | Logic & foundations: intuitionistic and classical logic, foundations of mathematics, computability |
 | `entries/high-energy/` | High-energy physics & gravitation: QFT, renormalization, particle theory, general relativity, cosmology |
+| `entries/mechanics/` | Mechanics: classical and analytical mechanics, rigid body dynamics, integrable systems |
+| `entries/number-theory/` | Number theory: additive and analytic number theory, primes, Diophantine approximation |
+| `entries/physics/` | Mathematical & classical physics: continuum mechanics, electrodynamics, optics, thermodynamics, astrophysics |
+| `entries/geometry/` | Geometry & topology: non-Euclidean geometry, differential geometry, general topology |
 
 To propose a new subject, open an issue.
 

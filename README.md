@@ -1,8 +1,10 @@
 # SovietLean — Soviet Science, Verified
 
-An open dataset of Soviet mathematics and physics: **English translations** paired with
-**Lean 4 formalizations** of the main results, in five subjects: turbulence,
-probability, analysis, logic & foundations, and high-energy physics & gravitation.
+An open dataset of Soviet and Russian-school mathematics and physics: **English translations**
+paired with **Lean 4 formalizations** of the main results, across nine subjects: analysis,
+probability, mathematical & classical physics, turbulence, number theory, high-energy physics &
+gravitation, logic & foundations, mechanics, and geometry & topology (currently **59 entries**,
+all fully Lean-proved with zero `sorry`s).
 
 - **Website:** https://michalshavitnyu.github.io/soviet-science-lean
 - **Dataset:** [`dataset.jsonl`](https://michalshavitnyu.github.io/soviet-science-lean/dataset.jsonl),
