@@ -65,9 +65,24 @@ lean:
       decl: SovietLean.Kolmogorov1932.kolmogorov1925_B_to_minimal
     - label: Embedding of Kolmogorov's 1925 classical logic ℌ into classical propositional calculus
       decl: SovietLean.Kolmogorov1932.kolmogorov1925_H_to_classical
+    - label: Algebraic soundness of Heyting's propositional calculus for arbitrary Heyting algebras
+      decl: SovietLean.Kolmogorov1932.heyting_sound_heytingAlgebra
+    - label: Algebraic completeness of Heyting's propositional calculus via the Lindenbaum–Tarski Heyting algebra
+      decl: SovietLean.Kolmogorov1932.heyting_complete_heytingAlgebra
+    - label: Soundness and completeness of Heyting's propositional calculus for Heyting algebras
+      decl: SovietLean.Kolmogorov1932.heyting_iff_heytingAlgebra
+    - label: § 1–§ 2 — constructive BHK solution extractor for quantified problems (∀ as Π, ∃ as Σ)
+      decl: SovietLean.Kolmogorov1932.solveQ
+    - label: § 1–§ 2 — soundness of intuitionistic predicate logic for Kolmogorov's quantified problem semantics
+      decl: SovietLean.Kolmogorov1932.soundnessQ
+    - label: Intuitionistic quantifier currying law ((∃ x, P x) ⊃ Q) ↔ (∀ x, P x ⊃ Q)
+      decl: SovietLean.Kolmogorov1932.qheyting_ex_imp_iff_all_imp
+    - label: Intuitionistic quantifier De Morgan law ¬(∃ x, P x) ↔ ∀ x, ¬P x
+      decl: SovietLean.Kolmogorov1932.qheyting_not_ex_iff_all_not
+    - label: Constructive counterexample law (∃ x, ¬P x) ⊃ ¬(∀ x, P x)
+      decl: SovietLean.Kolmogorov1932.qheyting_ex_not_imp_not_all
+    - label: Soundness of intuitionistic predicate logic for constant-domain Kripke models
+      decl: SovietLean.Kolmogorov1932.sound_kripke
+    - label: Classical De Morgan / drinker principle ¬(∀ x, P x) ⊃ ∃ x, ¬P x is unprovable in intuitionistic predicate logic
+      decl: SovietLean.Kolmogorov1932.not_qheyting_not_all_to_ex_not
 contributors: [Michal Shavit]
-help_wanted: >
-  Extend the formalization from propositional problem schemes to Kolmogorov's remarks on
-  quantified problems (universal problems as dependent products Π x, P x and existential
-  problems as dependent sums Σ x, P x), and formalize completeness of Heyting's propositional
-  calculus with respect to finite Kripke models or Heyting algebras.

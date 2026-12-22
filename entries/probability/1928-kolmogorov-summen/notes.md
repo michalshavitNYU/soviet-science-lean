@@ -33,6 +33,13 @@ distributed summands.
    $\sum_{i=0}^\infty \mathbb E[X_i^2] / (i + 1)^2 < \infty$ (and a fortiori if the variances are
    uniformly bounded), then $\frac{1}{n} \sum_{i < n} X_i \to 0$ almost surely.
 
+4. **Kolmogorov's three-series theorem.** For independent random variables $X_n$ and any truncation
+   threshold $c > 0$, define $Y_n = X_n \mathbf{1}_{|X_n| \le c}$. Then $\sum_{n=0}^\infty X_n$
+   converges almost surely if and only if all three deterministic series converge:
+   (i) $\sum_{n=0}^\infty \mathbb P(|X_n| > c) < \infty$,
+   (ii) $\sum_{n=0}^\infty \mathbb E[Y_n]$ converges, and
+   (iii) $\sum_{n=0}^\infty \operatorname{Var}(Y_n) < \infty$.
+
 ## What the Lean file proves
 
 | Paper | Lean | Status |
@@ -47,6 +54,9 @@ distributed summands.
 | Strong Law of Large Numbers (general weights $b_n \uparrow \infty$) | `SovietLean.Kolmogorov1928.strong_law_general` | proved |
 | Strong Law of Large Numbers ($\sum \mathbb E[X_i^2]/(i+1)^2 < \infty$) | `SovietLean.Kolmogorov1928.strong_law_of_summable_variance_div_sq` | proved |
 | Strong Law of Large Numbers (uniformly bounded variances) | `SovietLean.Kolmogorov1928.strong_law_of_bounded_variance` | proved |
+| Three-series theorem (sufficiency) | `SovietLean.Kolmogorov1928.three_series_sufficient` | proved |
+| Three-series theorem (necessity) | `SovietLean.Kolmogorov1928.three_series_necessary` | proved |
+| Kolmogorov's three-series theorem (full equivalence) | `SovietLean.Kolmogorov1928.three_series_theorem` | proved |
 
 ## How the Lean proofs go
 
@@ -100,6 +110,29 @@ distributed summands.
   (and multiplying by $(n + 1)/n \to 1$) yields `strong_law_of_summable_variance_div_sq`, and
   bounding $\mathbb E[X_i^2] \le C$ against the $p$-series $\sum (i+1)^{-2}$
   (`Real.summable_one_div_nat_pow`, Mathlib) yields `strong_law_of_bounded_variance`.
+
+- **Three-series theorem (`three_series_sufficient`, `three_series_necessary`,
+  `three_series_theorem`).** Setting `truncate c X ω = if |X ω| ≤ c then X ω else 0`:
+  - *Sufficiency (`three_series_sufficient`).* Condition (i) and the first Borel–Cantelli lemma
+    (`MeasureTheory.measure_limsup_atTop_eq_zero`) imply that $X_n = Y_n$ eventually almost
+    surely. Conditions (ii)–(iii) feed into `one_series_theorem_of_summable_variance` to give
+    almost-sure convergence of $\sum Y_n$, hence of $\sum X_n$.
+  - *Necessity (`three_series_necessary`).* Almost-sure convergence of $\sum X_n$ forces
+    $X_n \to 0$ almost surely, so $\mathbb P(\limsup \{|X_n| > c\}) = 0$; by independence and
+    the second Borel–Cantelli lemma (`ProbabilityTheory.measure_limsup_eq_one`), this gives
+    (i) and hence almost-sure convergence of $\sum Y_n$. To obtain (iii), we symmetrize on the
+    product space $(\Omega \times \Omega, \mu \times \mu)$ via
+    $Z_n(\omega_1, \omega_2) = Y_n(\omega_1) - Y_n(\omega_2)$. The $Z_n$ are independent (proved
+    from the $\pi$-system of measurable rectangles via `iIndepSets.iIndep`), mean-zero, bounded
+    by $2c$, have $\operatorname{Var}(Z_n) = 2\operatorname{Var}(Y_n)$, and satisfy
+    $\sum Z_n$ converges almost surely; continuity from above gives $M \in \mathbb N$ with
+    $\mathbb P(\sup_k |S_k(Z)| \ge M) \le 1/2$, and `reverse_maximal_inequality` bounds
+    $\sum_{i < n} \operatorname{Var}(Y_i) \le (M + 2c)^2$ uniformly in $n$, yielding (iii).
+    Finally, `one_series_theorem` applied to $Y_n - \mathbb E[Y_n]$ gives almost-sure
+    convergence of $\sum (Y_n - \mathbb E[Y_n])$; subtracting from $\sum Y_n$ at any sample point
+    where both converge yields (ii).
+  - *Equivalence (`three_series_theorem`).* Combines `three_series_necessary` and
+    `three_series_sufficient` into the full $\leftrightarrow$ characterization for every $c > 0$.
 
 ## Notes on formalization choices
 

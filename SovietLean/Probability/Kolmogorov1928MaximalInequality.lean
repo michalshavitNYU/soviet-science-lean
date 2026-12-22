@@ -4,6 +4,8 @@ public import Mathlib.Probability.Independence.Basic
 public import Mathlib.Probability.Moments.Variance
 public import Mathlib.Probability.Martingale.OptionalStopping
 public import Mathlib.Probability.Independence.Integration
+public import Mathlib.Probability.BorelCantelli
+public import Mathlib.MeasureTheory.Measure.Prod
 public import Mathlib.Analysis.PSeries
 
 /-!
@@ -51,6 +53,19 @@ A. N. Kolmogorov, *Über die Summen durch den Zufall bestimmter unabhängiger Gr
    whenever `0 < bₙ ↑ ∞` and `∑ E[Xᵢ²] / bᵢ² < ∞`. Specializing to `bₙ = n + 1` gives the
    classic Kolmogorov condition `∑ E[Xᵢ²] / (i + 1)² < ∞ ⇒ (∑_{i < n} Xᵢ) / n → 0` a.s., and
    in particular the SLLN for independent mean-zero variables with uniformly bounded variances.
+
+6. **Kolmogorov's three-series theorem (`truncate`, `three_series_sufficient`,
+   `three_series_necessary`, `three_series_theorem`).** For independent measurable random
+   variables `Xₙ` and any truncation threshold `c > 0`, setting
+   `truncate c (X n) ω = if |X n ω| ≤ c then X n ω else 0`, the random series `∑ Xₙ` converges
+   almost surely if and only if:
+   (i) `∑' n, μ {ω | c < |X n ω|} < ⊤`,
+   (ii) the series of truncated expectations `∑ E[truncate c (X n)]` converges, and
+   (iii) `∑ Var(truncate c (X n)) < ∞`.
+   Sufficiency combines the first Borel–Cantelli lemma with
+   `one_series_theorem_of_summable_variance`; necessity combines the second Borel–Cantelli lemma,
+   symmetrization on `(Ω × Ω, μ.prod μ)` with `reverse_maximal_inequality`, and
+   `one_series_theorem`.
 
 **Formal version.** Random variables are measurable functions `X : ℕ → Ω → ℝ` on a probability
 space `(Ω, μ)`; independence is `ProbabilityTheory.iIndepFun X μ`. "Almost surely" is `∀ᵐ ω ∂μ`.
@@ -832,5 +847,433 @@ theorem reverse_maximal_inequality (X : ℕ → Ω → ℝ) (hmeas : ∀ i, Meas
     linarith
   have hdiv : (ε + c) ^ 2 / V ≥ 1 - μ.real A := (le_div_iff₀ hvar).2 hineq
   linarith
+
+/-! ### Truncation and Kolmogorov's three-series theorem -/
+
+/-- Truncation of a real-valued random variable `X` at threshold `c`: equals `X ω` when
+`|X ω| ≤ c` and `0` otherwise. -/
+noncomputable def truncate (c : ℝ) (X : Ω → ℝ) (ω : Ω) : ℝ :=
+  if |X ω| ≤ c then X ω else 0
+
+omit [IsProbabilityMeasure μ] in
+theorem measurable_truncate (c : ℝ) {X : Ω → ℝ} (hX : Measurable X) :
+    Measurable (truncate c X) :=
+  Measurable.ite (measurableSet_le (continuous_abs.measurable.comp hX) measurable_const)
+    hX measurable_const
+
+omit mΩ [IsProbabilityMeasure μ] in
+theorem abs_truncate_le {c : ℝ} (hc : 0 ≤ c) (X : Ω → ℝ) (ω : Ω) :
+    |truncate c X ω| ≤ c := by
+  unfold truncate
+  split_ifs with h
+  · exact h
+  · simpa using hc
+
+theorem memLp_truncate {c : ℝ} (hc : 0 ≤ c) {X : Ω → ℝ} (hX : Measurable X) :
+    MemLp (truncate c X) 2 μ :=
+  MemLp.of_bound (measurable_truncate c hX).aestronglyMeasurable c
+    (Filter.Eventually.of_forall fun ω ↦ by simpa [Real.norm_eq_abs] using abs_truncate_le hc X ω)
+
+omit [IsProbabilityMeasure μ] in
+theorem iIndepFun_truncate (c : ℝ) {X : ℕ → Ω → ℝ} (hind : iIndepFun X μ) :
+    iIndepFun (fun i ↦ truncate c (X i)) μ := by
+  have htrunc : Measurable (fun x : ℝ ↦ if |x| ≤ c then x else 0) :=
+    Measurable.ite (measurableSet_le continuous_abs.measurable measurable_const)
+      measurable_id measurable_const
+  exact hind.comp (fun _ x ↦ if |x| ≤ c then x else 0) (fun _ ↦ htrunc)
+
+/-- If two real sequences agree eventually, then convergence of the partial sums of one implies
+convergence of the partial sums of the other. -/
+private theorem tendsto_sum_range_of_eventually_eq {a b : ℕ → ℝ}
+    (heq : ∃ N, ∀ n ≥ N, a n = b n)
+    (hb : ∃ t : ℝ, Filter.Tendsto (fun n ↦ ∑ i ∈ Finset.range n, b i) Filter.atTop (nhds t)) :
+    ∃ s : ℝ, Filter.Tendsto (fun n ↦ ∑ i ∈ Finset.range n, a i) Filter.atTop (nhds s) := by
+  obtain ⟨N, hN⟩ := heq
+  obtain ⟨t, ht⟩ := hb
+  refine ⟨(∑ i ∈ Finset.range N, (a i - b i)) + t, ?_⟩
+  refine (tendsto_const_nhds.add ht).congr' ?_
+  filter_upwards [Filter.eventually_ge_atTop N] with n hn
+  have hdiff : ∑ i ∈ Finset.range n, (a i - b i) = ∑ i ∈ Finset.range N, (a i - b i) := by
+    rw [← Finset.sum_range_add_sum_Ico _ hn]
+    have hzero : ∑ i ∈ Finset.Ico N n, (a i - b i) = 0 :=
+      Finset.sum_eq_zero fun i hi ↦ sub_eq_zero.2 (hN i (Finset.mem_Ico.1 hi).1)
+    rw [hzero, add_zero]
+  rw [Finset.sum_sub_distrib] at hdiff
+  linarith
+
+/-- If `Yₙ` are independent measurable random variables on `(Ω, μ)`, then the symmetrized
+variables `Zₙ(ω₁, ω₂) = Yₙ(ω₁) - Yₙ(ω₂)` are independent on `(Ω × Ω, μ.prod μ)`. -/
+private theorem iIndepFun_symmetrize (Y : ℕ → Ω → ℝ) (hmeas : ∀ i, Measurable (Y i))
+    (hind : iIndepFun Y μ) :
+    iIndepFun (fun i (p : Ω × Ω) ↦ Y i p.1 - Y i p.2) (μ.prod μ) := by
+  let W : ℕ → (Ω × Ω) → ℝ × ℝ := fun i p ↦ (Y i p.1, Y i p.2)
+  have hWmeas : ∀ i, Measurable (W i) := fun i ↦
+    ((hmeas i).comp measurable_fst).prodMk ((hmeas i).comp measurable_snd)
+  let rect : Set (Set (ℝ × ℝ)) :=
+    Set.image2 (fun A B : Set ℝ ↦ A ×ˢ B) {A | MeasurableSet A} {B | MeasurableSet B}
+  let π : ℕ → Set (Set (Ω × Ω)) := fun i ↦ Set.preimage (W i) '' rect
+  have hpi : ∀ i, IsPiSystem (π i) := by
+    intro i U hU V hV _
+    rcases hU with ⟨R₁, ⟨A₁, hA₁, B₁, hB₁, rfl⟩, rfl⟩
+    rcases hV with ⟨R₂, ⟨A₂, hA₂, B₂, hB₂, rfl⟩, rfl⟩
+    simp only [Set.mem_ofPred_eq] at hA₁ hB₁ hA₂ hB₂
+    refine ⟨(A₁ ∩ A₂) ×ˢ (B₁ ∩ B₂),
+      ⟨A₁ ∩ A₂, hA₁.inter hA₂, B₁ ∩ B₂, hB₁.inter hB₂, rfl⟩, ?_⟩
+    ext p
+    simp [W, Set.mem_prod, and_assoc, and_left_comm]
+  have hgen : ∀ i, MeasurableSpace.comap (W i) inferInstance =
+      MeasurableSpace.generateFrom (π i) := by
+    intro i
+    rw [← generateFrom_prod, MeasurableSpace.comap_generateFrom]
+  have hind_sets : iIndepSets π (μ.prod μ) := by
+    rw [iIndepSets_iff]
+    intro s f hf
+    classical
+    have hex : ∀ i, ∃ A B : Set ℝ, MeasurableSet A ∧ MeasurableSet B ∧
+        (i ∈ s → f i = (W i) ⁻¹' (A ×ˢ B)) := by
+      intro i
+      by_cases hi : i ∈ s
+      · rcases hf i hi with ⟨R, ⟨A, hA, B, hB, rfl⟩, hfi⟩
+        exact ⟨A, B, hA, hB, fun _ ↦ hfi.symm⟩
+      · exact ⟨Set.univ, Set.univ, MeasurableSet.univ, MeasurableSet.univ,
+          fun h ↦ absurd h hi⟩
+    choose A B hA hB hAB using hex
+    have hpre : ∀ i, (W i) ⁻¹' (A i ×ˢ B i) = ((Y i) ⁻¹' (A i)) ×ˢ ((Y i) ⁻¹' (B i)) := by
+      intro i; ext ⟨ω₁, ω₂⟩; simp [W]
+    have hinter : (⋂ i ∈ s, f i) =
+        (⋂ i ∈ s, (Y i) ⁻¹' (A i)) ×ˢ (⋂ i ∈ s, (Y i) ⁻¹' (B i)) := by
+      ext ⟨ω₁, ω₂⟩
+      simp only [Set.mem_iInter, Set.mem_prod, Set.mem_preimage]
+      constructor
+      · intro h
+        exact ⟨fun i hi ↦ by have := h i hi; rw [hAB i hi, hpre i] at this; exact this.1,
+          fun i hi ↦ by have := h i hi; rw [hAB i hi, hpre i] at this; exact this.2⟩
+      · intro ⟨h1, h2⟩ i hi
+        rw [hAB i hi, hpre i]
+        exact ⟨h1 i hi, h2 i hi⟩
+    rw [hinter, Measure.prod_prod,
+      hind.measure_inter_preimage_eq_mul s (fun i _ ↦ hA i),
+      hind.measure_inter_preimage_eq_mul s (fun i _ ↦ hB i),
+      ← Finset.prod_mul_distrib]
+    refine Finset.prod_congr rfl fun i hi ↦ ?_
+    rw [hAB i hi, hpre i, Measure.prod_prod]
+  have hWind : iIndepFun W (μ.prod μ) :=
+    (iIndepFun_iff_iIndep _ _ _).2
+      (hind_sets.iIndep (fun i ↦ (hWmeas i).comap_le) π hpi hgen)
+  exact hWind.comp (fun _ (q : ℝ × ℝ) ↦ q.1 - q.2) (fun _ ↦ measurable_fst.sub measurable_snd)
+
+/-- **Kolmogorov's three-series theorem (sufficiency)**: if `Xₙ` are independent measurable random
+variables and for some `c > 0`, the tail probabilities `∑ P(|Xₙ| > c)`, the truncated expectations
+`∑ E[Xₙ · 1_{|Xₙ| ≤ c}]`, and the truncated variances `∑ Var(Xₙ · 1_{|Xₙ| ≤ c})` all converge,
+then the partial sums `∑_{i < n} Xᵢ` converge almost surely. -/
+theorem three_series_sufficient (X : ℕ → Ω → ℝ) (hmeas : ∀ i, Measurable (X i))
+    (hind : iIndepFun X μ) {c : ℝ} (hc : 0 < c)
+    (h1 : ∑' n, μ {ω | c < |X n ω|} < ⊤)
+    (h2 : ∃ m : ℝ, Filter.Tendsto (fun n ↦ ∑ i ∈ Finset.range n, ∫ ω, truncate c (X i) ω ∂μ)
+      Filter.atTop (nhds m))
+    (h3 : Summable (fun n ↦ variance (truncate c (X n)) μ)) :
+    ∀ᵐ ω ∂μ, ∃ s : ℝ, Filter.Tendsto (fun n ↦ ∑ i ∈ Finset.range n, X i ω)
+      Filter.atTop (nhds s) := by
+  have hbc : μ (Filter.limsup (fun n ↦ {ω | c < |X n ω|}) Filter.atTop) = 0 :=
+    MeasureTheory.measure_limsup_atTop_eq_zero h1.ne
+  have hev : ∀ᵐ ω ∂μ, ∃ N, ∀ n ≥ N, X n ω = truncate c (X n) ω := by
+    have hnot : ∀ᵐ ω ∂μ, ω ∉ Filter.limsup (fun n ↦ {ω | c < |X n ω|}) Filter.atTop := by
+      rw [Filter.Eventually, mem_ae_iff]
+      simpa [Set.compl_ofPred] using hbc
+    filter_upwards [hnot] with ω hω
+    rw [Filter.limsup_eq_iInf_iSup_of_nat] at hω
+    simp only [Set.iInf_eq_iInter, Set.iSup_eq_iUnion, Set.mem_iInter, Set.mem_iUnion,
+      Set.mem_ofPred_eq, not_forall, not_exists, not_lt] at hω
+    obtain ⟨N, hN⟩ := hω
+    refine ⟨N, fun n hn ↦ ?_⟩
+    simp [truncate, hN n hn]
+  have hYconv := one_series_theorem_of_summable_variance (fun n ↦ truncate c (X n))
+    (fun n ↦ measurable_truncate c (hmeas n))
+    (fun n ↦ memLp_truncate hc.le (hmeas n))
+    (iIndepFun_truncate c hind) h2 h3
+  filter_upwards [hev, hYconv] with ω hω_eq hω_conv
+  exact tendsto_sum_range_of_eventually_eq hω_eq hω_conv
+
+/-- **Kolmogorov's three-series theorem (necessity)**: if `Xₙ` are independent measurable random
+variables whose partial sums `∑_{i < n} Xᵢ` converge almost surely, then for every threshold
+`c > 0`, all three series converge:
+(i) `∑ P(|Xₙ| > c) < ∞`,
+(ii) `∑ E[truncate c (Xₙ)]` converges, and
+(iii) `∑ Var(truncate c (Xₙ)) < ∞`. -/
+theorem three_series_necessary (X : ℕ → Ω → ℝ) (hmeas : ∀ i, Measurable (X i))
+    (hind : iIndepFun X μ)
+    (hconv : ∀ᵐ ω ∂μ, ∃ s : ℝ, Filter.Tendsto (fun n ↦ ∑ i ∈ Finset.range n, X i ω)
+      Filter.atTop (nhds s))
+    {c : ℝ} (hc : 0 < c) :
+    (∑' n, μ {ω | c < |X n ω|} < ⊤) ∧
+    (∃ m : ℝ, Filter.Tendsto (fun n ↦ ∑ i ∈ Finset.range n, ∫ ω, truncate c (X i) ω ∂μ)
+      Filter.atTop (nhds m)) ∧
+    Summable (fun n ↦ variance (truncate c (X n)) μ) := by
+  -- Step (i): ∑' n, μ {ω | c < |X n ω|} < ⊤ via the second Borel–Cantelli lemma
+  let E : ℕ → Set Ω := fun n ↦ {ω | c < |X n ω|}
+  have hEmeas : ∀ n, MeasurableSet (E n) := fun n ↦
+    measurableSet_lt measurable_const (continuous_abs.measurable.comp (hmeas n))
+  have hEind : iIndepSet E μ := by
+    rw [iIndepSet_iff_iIndepSets_singleton hEmeas, iIndepSets_iff]
+    intro s f hf
+    have hfeq : ∀ i ∈ s, f i = (X i) ⁻¹' {x : ℝ | c < |x|} := fun i hi ↦ by
+      have := Set.mem_singleton_iff.1 (hf i hi)
+      simpa [E] using this
+    have hinter : (⋂ i ∈ s, f i) = ⋂ i ∈ s, (X i) ⁻¹' {x : ℝ | c < |x|} := by
+      ext ω; simp only [Set.mem_iInter]
+      exact forall₂_congr fun i hi ↦ by rw [hfeq i hi]
+    rw [hinter, hind.measure_inter_preimage_eq_mul s (fun _ _ ↦
+      measurableSet_lt measurable_const continuous_abs.measurable)]
+    exact Finset.prod_congr rfl fun i hi ↦ by rw [hfeq i hi]
+  have hlimsup_zero : μ (Filter.limsup E Filter.atTop) = 0 := by
+    have hsub : Filter.limsup E Filter.atTop ⊆
+        {ω | ¬ ∃ s : ℝ, Filter.Tendsto (fun n ↦ ∑ i ∈ Finset.range n, X i ω)
+          Filter.atTop (nhds s)} := by
+      intro ω hω ⟨s, hs⟩
+      -- If ∑ X i ω converges, then X n ω → 0, contradicting c < |X n ω| infinitely often
+      have hsucc : Filter.Tendsto (fun n ↦ ∑ i ∈ Finset.range (n + 1), X i ω)
+          Filter.atTop (nhds s) :=
+        hs.comp (Filter.tendsto_add_atTop_nat 1)
+      have hX0 : Filter.Tendsto (fun n ↦ X n ω) Filter.atTop (nhds 0) := by
+        have hsub' := hsucc.sub hs
+        rw [sub_self] at hsub'
+        refine hsub'.congr fun n ↦ ?_
+        rw [Finset.sum_range_succ]
+        ring
+      obtain ⟨N, hN⟩ := (Metric.tendsto_atTop.1 hX0) c hc
+      rw [Filter.limsup_eq_iInf_iSup_of_nat] at hω
+      simp only [Set.iInf_eq_iInter, Set.iSup_eq_iUnion, Set.mem_iInter, Set.mem_iUnion,
+        Set.mem_ofPred_eq, E] at hω
+      obtain ⟨n, hn, hcn⟩ := hω N
+      have hlt := hN n hn
+      rw [Real.dist_eq, sub_zero] at hlt
+      linarith
+    exact measure_mono_null hsub (by rwa [Filter.Eventually, mem_ae_iff] at hconv)
+  have h1 : ∑' n, μ (E n) < ⊤ := by
+    by_contra hnot
+    have htop : ∑' n, μ (E n) = ⊤ := eq_top_iff.2 (le_of_not_gt hnot)
+    have hone : μ (Filter.limsup E Filter.atTop) = 1 :=
+      ProbabilityTheory.measure_limsup_eq_one hEmeas hEind htop
+    rw [hlimsup_zero] at hone
+    exact zero_ne_one hone
+  -- Truncated variables Yₙ = truncate c (Xₙ) converge almost surely
+  let Y : ℕ → Ω → ℝ := fun n ↦ truncate c (X n)
+  have hYmeas : ∀ n, Measurable (Y n) := fun n ↦ measurable_truncate c (hmeas n)
+  have hYLp : ∀ n, MemLp (Y n) 2 μ := fun n ↦ memLp_truncate hc.le (hmeas n)
+  have hYind : iIndepFun Y μ := iIndepFun_truncate c hind
+  have hYconv : ∀ᵐ ω ∂μ, ∃ s : ℝ, Filter.Tendsto (fun n ↦ ∑ i ∈ Finset.range n, Y i ω)
+      Filter.atTop (nhds s) := by
+    have hnot : ∀ᵐ ω ∂μ, ω ∉ Filter.limsup E Filter.atTop := by
+      rw [Filter.Eventually, mem_ae_iff]
+      simpa [Set.compl_ofPred] using hlimsup_zero
+    filter_upwards [hnot, hconv] with ω hω_not hω_conv
+    rw [Filter.limsup_eq_iInf_iSup_of_nat] at hω_not
+    simp only [Set.iInf_eq_iInter, Set.iSup_eq_iUnion, Set.mem_iInter, Set.mem_iUnion,
+      Set.mem_ofPred_eq, E, not_forall, not_exists, not_lt] at hω_not
+    obtain ⟨N, hN⟩ := hω_not
+    exact tendsto_sum_range_of_eventually_eq
+      ⟨N, fun n hn ↦ by simp [Y, truncate, hN n hn]⟩ hω_conv
+  -- Step (iii): Summable (fun n ↦ variance (Y n) μ) via symmetrization and reverse maximal ineq
+  let Z : ℕ → (Ω × Ω) → ℝ := fun n p ↦ Y n p.1 - Y n p.2
+  have hZmeas : ∀ n, Measurable (Z n) := fun n ↦
+    ((hYmeas n).comp measurable_fst).sub ((hYmeas n).comp measurable_snd)
+  have hZbound : ∀ n p, |Z n p| ≤ 2 * c := fun n p ↦ by
+    have h1 := abs_truncate_le hc.le (X n) p.1
+    have h2 := abs_truncate_le hc.le (X n) p.2
+    have htri := abs_sub (Y n p.1) (Y n p.2)
+    linarith
+  have hZmean : ∀ n, ∫ p, Z n p ∂(μ.prod μ) = 0 := by
+    intro n
+    have hint1 : Integrable (fun p : Ω × Ω ↦ Y n p.1) (μ.prod μ) :=
+      ((hYLp n).integrable one_le_two).comp_fst μ
+    have hint2 : Integrable (fun p : Ω × Ω ↦ Y n p.2) (μ.prod μ) :=
+      ((hYLp n).integrable one_le_two).comp_snd μ
+    rw [integral_sub hint1 hint2]
+    have h1' : ∫ p : Ω × Ω, Y n p.1 ∂(μ.prod μ) = ∫ ω, Y n ω ∂μ := by
+      rw [integral_prod _ hint1]; simp [integral_const]
+    have h2' : ∫ p : Ω × Ω, Y n p.2 ∂(μ.prod μ) = ∫ ω, Y n ω ∂μ := by
+      rw [integral_prod _ hint2]; simp [integral_const]
+    rw [h1', h2', sub_self]
+  have hZind : iIndepFun Z (μ.prod μ) := iIndepFun_symmetrize Y hYmeas hYind
+  have hZvar : ∀ n, variance (Z n) (μ.prod μ) = 2 * variance (Y n) μ := by
+    intro n
+    have hfst : (μ.prod μ).map Prod.fst = μ := by simp [Measure.map_fst_prod]
+    have hsnd : (μ.prod μ).map Prod.snd = μ := by simp [Measure.map_snd_prod]
+    have hLp1 : MemLp (fun p : Ω × Ω ↦ Y n p.1) 2 (μ.prod μ) :=
+      MemLp.of_bound ((hYmeas n).comp measurable_fst).aestronglyMeasurable c
+        (Filter.Eventually.of_forall fun p ↦ by
+          simpa [Real.norm_eq_abs] using abs_truncate_le hc.le (X n) p.1)
+    have hLp2 : MemLp (fun p : Ω × Ω ↦ -Y n p.2) 2 (μ.prod μ) :=
+      MemLp.of_bound ((hYmeas n).neg.comp measurable_snd).aestronglyMeasurable c
+        (Filter.Eventually.of_forall fun p ↦ by
+          simpa [Real.norm_eq_abs] using abs_truncate_le hc.le (X n) p.2)
+    have hind_p : IndepFun (fun p : Ω × Ω ↦ Y n p.1) (fun p : Ω × Ω ↦ -Y n p.2) (μ.prod μ) :=
+      indepFun_prod (hYmeas n) (hYmeas n).neg
+    have hZeq : Z n = (fun p : Ω × Ω ↦ Y n p.1) + (fun p : Ω × Ω ↦ -Y n p.2) := by
+      funext p; simp [Z, sub_eq_add_neg]
+    rw [hZeq, hind_p.variance_add hLp1 hLp2]
+    have hv1 : variance (fun p : Ω × Ω ↦ Y n p.1) (μ.prod μ) = variance (Y n) μ := by
+      change variance (Y n ∘ Prod.fst) (μ.prod μ) = variance (Y n) μ
+      rw [← variance_map (by rw [hfst]; exact (hYmeas n).aemeasurable) measurable_fst.aemeasurable,
+        hfst]
+    have hv2 : variance (fun p : Ω × Ω ↦ -Y n p.2) (μ.prod μ) = variance (Y n) μ := by
+      change variance (-(Y n ∘ Prod.snd)) (μ.prod μ) = variance (Y n) μ
+      rw [variance_neg,
+        ← variance_map (by rw [hsnd]; exact (hYmeas n).aemeasurable) measurable_snd.aemeasurable,
+        hsnd]
+    rw [hv1, hv2]; ring
+  have hZconv : ∀ᵐ p ∂(μ.prod μ), ∃ s : ℝ, Filter.Tendsto (fun n ↦ ∑ i ∈ Finset.range n, Z i p)
+      Filter.atTop (nhds s) := by
+    have h1' : ∀ᵐ p ∂(μ.prod μ), ∃ s : ℝ,
+        Filter.Tendsto (fun n ↦ ∑ i ∈ Finset.range n, Y i p.1) Filter.atTop (nhds s) :=
+      Measure.quasiMeasurePreserving_fst.ae hYconv
+    have h2' : ∀ᵐ p ∂(μ.prod μ), ∃ s : ℝ,
+        Filter.Tendsto (fun n ↦ ∑ i ∈ Finset.range n, Y i p.2) Filter.atTop (nhds s) :=
+      Measure.quasiMeasurePreserving_snd.ae hYconv
+    filter_upwards [h1', h2'] with p ⟨s₁, hs₁⟩ ⟨s₂, hs₂⟩
+    refine ⟨s₁ - s₂, ?_⟩
+    have hrew : (fun n ↦ ∑ i ∈ Finset.range n, Z i p) =
+        fun n ↦ (∑ i ∈ Finset.range n, Y i p.1) - (∑ i ∈ Finset.range n, Y i p.2) := by
+      funext n; simp [Z, Finset.sum_sub_distrib]
+    rw [hrew]
+    exact hs₁.sub hs₂
+  -- From a.s. convergence of ∑ Zₙ, find M : ℕ with P(sup_k |S_k(Z)| ≥ M) ≤ 1/2
+  let D : ℕ → Set (Ω × Ω) := fun M ↦ {p | ∃ k : ℕ, (M : ℝ) ≤ |partialSum Z k p|}
+  have hDmeas : ∀ M, MeasurableSet (D M) := by
+    intro M
+    have heq : D M = ⋃ k : ℕ, {p | (M : ℝ) ≤ |partialSum Z k p|} := by
+      ext p; simp [D]
+    rw [heq]
+    refine MeasurableSet.iUnion fun k ↦ measurableSet_le measurable_const ?_
+    exact continuous_abs.measurable.comp
+      (Finset.measurable_sum _ fun i _ ↦ hZmeas i)
+  have hDanti : Antitone D := by
+    intro M₁ M₂ hM p ⟨k, hk⟩
+    exact ⟨k, le_trans (by exact_mod_cast hM) hk⟩
+  have hDinter_zero : (μ.prod μ) (⋂ M : ℕ, D M) = 0 := by
+    have hsub : (⋂ M : ℕ, D M) ⊆
+        {p | ¬ ∃ s : ℝ, Filter.Tendsto (fun n ↦ ∑ i ∈ Finset.range n, Z i p)
+          Filter.atTop (nhds s)} := by
+      intro p hp ⟨s, hs⟩
+      obtain ⟨N, hN⟩ := (Metric.tendsto_atTop.1 hs) 1 one_pos
+      let B : ℝ := max (|s| + 1)
+        ((Finset.range (N + 1)).sup' Finset.nonempty_range_add_one
+          (fun k ↦ |partialSum Z k p|))
+      obtain ⟨M, hM⟩ := exists_nat_gt B
+      have hpM := Set.mem_iInter.1 hp M
+      obtain ⟨k, hk⟩ := hpM
+      have hle_B : |partialSum Z k p| ≤ B := by
+        by_cases hkN : k ≤ N
+        · exact le_trans
+            (Finset.le_sup' (f := fun j ↦ |partialSum Z j p|)
+              (Finset.mem_range.2 (by omega)))
+            (le_max_right _ _)
+        · have hdist := hN (k + 1) (by omega)
+          rw [Real.dist_eq] at hdist
+          have htri : |partialSum Z k p| ≤ |partialSum Z k p - s| + |s| := by
+            simpa [sub_add_cancel] using abs_add_le (partialSum Z k p - s) s
+          have hps : partialSum Z k p = ∑ i ∈ Finset.range (k + 1), Z i p := rfl
+          rw [hps] at htri ⊢
+          exact le_trans (by linarith) (le_max_left _ _)
+      linarith
+    exact measure_mono_null hsub (by rwa [Filter.Eventually, mem_ae_iff] at hZconv)
+  have hDtend : Filter.Tendsto (fun M : ℕ ↦ (μ.prod μ).real (D M)) Filter.atTop (nhds 0) := by
+    have h1' := MeasureTheory.tendsto_measure_iInter_atTop
+      (fun M ↦ (hDmeas M).nullMeasurableSet) hDanti ⟨0, measure_ne_top (μ.prod μ) _⟩
+    rw [hDinter_zero] at h1'
+    have h2' := (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp h1'
+    simpa [Measure.real, Function.comp_def] using h2'
+  obtain ⟨M, hM⟩ := (Metric.tendsto_atTop.1 hDtend) (1 / 2) (by norm_num)
+  have hM_half : (μ.prod μ).real (D M) ≤ 1 / 2 := by
+    have hlt := hM M le_rfl
+    rw [Real.dist_eq, sub_zero, abs_of_nonneg measureReal_nonneg] at hlt
+    exact le_of_lt hlt
+  -- Apply reverse_maximal_inequality to Z to bound partial sums of variance (Y i)
+  have hvar_bound : ∀ n : ℕ, ∑ i ∈ Finset.range n, variance (Y i) μ ≤ ((M : ℝ) + 2 * c) ^ 2 := by
+    intro n
+    cases n with
+    | zero => simp; positivity
+    | succ m =>
+      set V : ℝ := ∑ i ∈ Finset.range (m + 1), variance (Z i) (μ.prod μ) with hV_def
+      have hV_eq : V = 2 * ∑ i ∈ Finset.range (m + 1), variance (Y i) μ := by
+        rw [hV_def]
+        simp_rw [hZvar]
+        rw [← Finset.mul_sum]
+      have hV_nonneg : 0 ≤ V := Finset.sum_nonneg fun i _ ↦ variance_nonneg _ _
+      rcases hV_nonneg.eq_or_lt with hV0 | hVpos
+      · have : ∑ i ∈ Finset.range (m + 1), variance (Y i) μ = 0 := by linarith
+        rw [this]; positivity
+      · have hrev := reverse_maximal_inequality Z hZmeas hZmean hZind (by positivity : 0 ≤ 2 * c)
+          hZbound m (Nat.cast_nonneg M) hVpos
+        have hsub_DM :
+            {p | (M : ℝ) ≤ (Finset.range (m + 1)).sup' Finset.nonempty_range_add_one
+              (fun k ↦ |partialSum Z k p|)} ⊆ D M := by
+          intro p hp
+          simp only [Set.mem_ofPred_eq, Finset.le_sup'_iff] at hp
+          obtain ⟨k, _, hk⟩ := hp
+          exact ⟨k, hk⟩
+        have hprob_le : (μ.prod μ).real
+            {p | (M : ℝ) ≤ (Finset.range (m + 1)).sup' Finset.nonempty_range_add_one
+              (fun k ↦ |partialSum Z k p|)} ≤ 1 / 2 :=
+          le_trans (measureReal_mono hsub_DM) hM_half
+        have hdiv : 1 / 2 ≤ ((M : ℝ) + 2 * c) ^ 2 / V := by linarith
+        have hV_le : V ≤ 2 * ((M : ℝ) + 2 * c) ^ 2 := by
+          have := (le_div_iff₀ hVpos).1 hdiv
+          linarith
+        linarith
+  have h3 : Summable (fun n ↦ variance (Y n) μ) :=
+    summable_of_sum_range_le (fun n ↦ variance_nonneg _ _) hvar_bound
+  -- Step (ii): convergence of ∑ E[Yₙ] by subtracting ∑ (Yₙ - E[Yₙ]) from ∑ Yₙ
+  let U : ℕ → Ω → ℝ := fun n ω ↦ Y n ω - ∫ ω', Y n ω' ∂μ
+  have hUmeas : ∀ n, Measurable (U n) := fun n ↦ (hYmeas n).sub measurable_const
+  have hULp : ∀ n, MemLp (U n) 2 μ := fun n ↦ (hYLp n).sub (memLp_const _)
+  have hUmean : ∀ n, ∫ ω, U n ω ∂μ = 0 := by
+    intro n
+    simp only [U]
+    rw [integral_sub ((hYLp n).integrable one_le_two) (integrable_const _), integral_const]
+    simp
+  have hUind : iIndepFun U μ :=
+    hYind.comp (fun n x ↦ x - ∫ ω', Y n ω' ∂μ) (fun _ ↦ measurable_id.sub measurable_const)
+  have hUsum : Summable (fun n ↦ ∫ ω, U n ω ^ 2 ∂μ) := by
+    have heq : (fun n ↦ ∫ ω, U n ω ^ 2 ∂μ) = fun n ↦ variance (Y n) μ := by
+      funext n
+      exact (variance_eq_integral (hYLp n).aemeasurable).symm
+    rw [heq]
+    exact h3
+  have hUconv := one_series_theorem U hUmeas hULp hUmean hUind hUsum
+  have hboth : ∀ᵐ ω ∂μ,
+      (∃ s : ℝ, Filter.Tendsto (fun n ↦ ∑ i ∈ Finset.range n, Y i ω) Filter.atTop (nhds s)) ∧
+      (∃ t : ℝ, Filter.Tendsto (fun n ↦ ∑ i ∈ Finset.range n, U i ω) Filter.atTop (nhds t)) := by
+    filter_upwards [hYconv, hUconv] with ω h1' h2'
+    exact ⟨h1', h2'⟩
+  obtain ⟨ω₀, ⟨s, hs⟩, ⟨t, ht⟩⟩ := hboth.exists
+  have h2 : ∃ m : ℝ, Filter.Tendsto (fun n ↦ ∑ i ∈ Finset.range n, ∫ ω, Y i ω ∂μ)
+      Filter.atTop (nhds m) := by
+    refine ⟨s - t, ?_⟩
+    have hrew : (fun n ↦ ∑ i ∈ Finset.range n, ∫ ω, Y i ω ∂μ) =
+        fun n ↦ (∑ i ∈ Finset.range n, Y i ω₀) - (∑ i ∈ Finset.range n, U i ω₀) := by
+      funext n
+      rw [← Finset.sum_sub_distrib]
+      refine Finset.sum_congr rfl fun i _ ↦ ?_
+      simp [U]
+    rw [hrew]
+    exact hs.sub ht
+  exact ⟨h1, h2, h3⟩
+
+/-- **Kolmogorov's three-series theorem**: for independent measurable random variables `Xₙ` and
+any threshold `c > 0`, the partial sums `∑_{i < n} Xᵢ` converge almost surely if and only if
+(i) `∑ P(|Xₙ| > c) < ∞`,
+(ii) the series of truncated expectations `∑ E[truncate c (Xₙ)]` converges, and
+(iii) the series of truncated variances `∑ Var(truncate c (Xₙ))` converges. -/
+theorem three_series_theorem (X : ℕ → Ω → ℝ) (hmeas : ∀ i, Measurable (X i))
+    (hind : iIndepFun X μ) {c : ℝ} (hc : 0 < c) :
+    (∀ᵐ ω ∂μ, ∃ s : ℝ, Filter.Tendsto (fun n ↦ ∑ i ∈ Finset.range n, X i ω)
+      Filter.atTop (nhds s)) ↔
+      (∑' n, μ {ω | c < |X n ω|} < ⊤) ∧
+      (∃ m : ℝ, Filter.Tendsto (fun n ↦ ∑ i ∈ Finset.range n, ∫ ω, truncate c (X i) ω ∂μ)
+        Filter.atTop (nhds m)) ∧
+      Summable (fun n ↦ variance (truncate c (X n)) μ) :=
+  ⟨fun hconv ↦ three_series_necessary X hmeas hind hconv hc,
+    fun ⟨h1, h2, h3⟩ ↦ three_series_sufficient X hmeas hind hc h1 h2 h3⟩
 
 end SovietLean.Kolmogorov1928

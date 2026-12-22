@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Order.Heyting.Basic
 public import SovietLean.Logic.Kolmogorov1925
 
 /-!
@@ -70,9 +71,18 @@ which relies on interpreting the contradiction problem as unsolvable and was abs
   Kolmogorov's 1925 subformula translation works already in `𝔅`. Finally, Kolmogorov's 1925
   systems `𝔅` and `ℌ` embed into `MinimalProves` and `ClassicalProves` respectively.
 
-**Not formalized.** Kolmogorov's remarks in § 1–§ 2 on quantified problems (universal and
-existential problems over a domain) and his informal philosophical discussion of Brouwer's
-intuitionism.
+* `evalHeyting`, `heyting_sound_heytingAlgebra`, `Lindenbaum`, `heyting_complete_heytingAlgebra`,
+  `heyting_iff_heytingAlgebra`: algebraic soundness and completeness of Heyting's propositional
+  calculus with respect to arbitrary Heyting algebras via the Lindenbaum–Tarski quotient algebra.
+* `QForm`, `QProof`, `QHeytingProves`, `evalQ`, `solveQ`, `soundnessQ`,
+  `qheyting_ex_imp_iff_all_imp`, `qheyting_not_ex_iff_all_not`, `qheyting_ex_not_imp_not_all`,
+  `KripkeModel`, `sound_kripke`, `not_qheyting_not_all_to_ex_not` (§ 1–§ 2): Kolmogorov's
+  interpretation of quantified problems (universal problems as dependent products `(x : D) → P x`,
+  existential problems as dependent sums `Σ x : D, P x`), constructive soundness of intuitionistic
+  predicate logic, core intuitionistic quantifier equivalences, and a Kripke countermodel refuting
+  the classical De Morgan / drinker principle `¬(∀ x, P x) ⊃ ∃ x, ¬P x`.
+
+**Not formalized.** Kolmogorov's informal philosophical discussion of Brouwer's intuitionism.
 -/
 
 @[expose] public section
@@ -770,5 +780,683 @@ theorem kolmogorov1925_H_to_classical {A : Kolmogorov1925.Formula}
     exact ⟨Proof.exportation (.ax4_11 (embed1925 a) (embed1925 b))⟩
   | ax6 a _ => exact ⟨.dne (embed1925 a) rfl⟩
   | mp _ _ ih₁ ih₂ => exact ih₁.elim fun d₁ => ih₂.elim fun d₂ => ⟨.mp d₁ d₂⟩
+
+/-! ### 9. Soundness and completeness for Heyting algebras -/
+
+/-- Evaluation of propositional formulas in an arbitrary Heyting algebra `H`. -/
+def evalHeyting {H : Type} [HeytingAlgebra H] (v : ℕ → H) : Form → H
+  | .var n => v n
+  | .bot => ⊥
+  | .and a b => evalHeyting v a ⊓ evalHeyting v b
+  | .or a b => evalHeyting v a ⊔ evalHeyting v b
+  | .imp a b => evalHeyting v a ⇨ evalHeyting v b
+
+/-- **Algebraic soundness of Heyting's calculus:** every theorem of `HeytingProves` evaluates to
+`⊤` under every valuation in every Heyting algebra. -/
+theorem heyting_sound_heytingAlgebra {φ : Form} (h : HeytingProves φ)
+    (H : Type) [HeytingAlgebra H] (v : ℕ → H) :
+    evalHeyting v φ = ⊤ := by
+  obtain ⟨d⟩ := h
+  induction d with
+  | ax2_1 a =>
+    simp only [evalHeyting, himp_eq_top_iff]
+    exact le_inf le_rfl le_rfl
+  | ax2_11 a b =>
+    simp only [evalHeyting, himp_eq_top_iff]
+    exact le_of_eq (inf_comm _ _)
+  | ax2_12 a b c =>
+    simp only [evalHeyting, himp_eq_top_iff, le_himp_iff]
+    exact le_inf
+      (le_trans (inf_le_inf_left _ inf_le_left) himp_inf_le)
+      (le_trans inf_le_right inf_le_right)
+  | ax2_13 a b c =>
+    simp only [evalHeyting, himp_eq_top_iff, le_himp_iff]
+    have hb : ((evalHeyting v a ⇨ evalHeyting v b) ⊓ (evalHeyting v b ⇨ evalHeyting v c)) ⊓
+        evalHeyting v a ≤ evalHeyting v b :=
+      le_trans (inf_le_inf_right _ inf_le_left) himp_inf_le
+    have hbc : ((evalHeyting v a ⇨ evalHeyting v b) ⊓ (evalHeyting v b ⇨ evalHeyting v c)) ⊓
+        evalHeyting v a ≤ evalHeyting v b ⇨ evalHeyting v c :=
+      le_trans inf_le_left inf_le_right
+    exact le_trans (le_inf hbc hb) himp_inf_le
+  | ax2_14 a b =>
+    simp only [evalHeyting, himp_eq_top_iff, le_himp_iff]
+    exact inf_le_left
+  | ax2_15 a b =>
+    simp only [evalHeyting, himp_eq_top_iff]
+    exact inf_himp_le
+  | ax3_1 a b =>
+    simp only [evalHeyting, himp_eq_top_iff]
+    exact le_sup_left
+  | ax3_11 a b =>
+    simp only [evalHeyting, himp_eq_top_iff]
+    exact le_of_eq (sup_comm _ _)
+  | ax3_12 a b c =>
+    simp only [evalHeyting, himp_eq_top_iff, le_himp_iff]
+    rw [inf_comm, ← le_himp_iff]
+    refine sup_le ?_ ?_
+    · rw [le_himp_iff, inf_comm]
+      exact le_trans (inf_le_inf_right _ inf_le_left) himp_inf_le
+    · rw [le_himp_iff, inf_comm]
+      exact le_trans (inf_le_inf_right _ inf_le_right) himp_inf_le
+  | ax4_1 a b _ =>
+    simp only [evalHeyting, Form.neg, himp_eq_top_iff, le_himp_iff]
+    exact le_trans himp_inf_le bot_le
+  | ax4_11 a b =>
+    simp only [evalHeyting, Form.neg, himp_eq_top_iff, le_himp_iff]
+    have hb : ((evalHeyting v a ⇨ evalHeyting v b) ⊓ (evalHeyting v a ⇨ evalHeyting v b ⇨ ⊥)) ⊓
+        evalHeyting v a ≤ evalHeyting v b :=
+      le_trans (inf_le_inf_right _ inf_le_left) himp_inf_le
+    have hnb : ((evalHeyting v a ⇨ evalHeyting v b) ⊓ (evalHeyting v a ⇨ evalHeyting v b ⇨ ⊥)) ⊓
+        evalHeyting v a ≤ evalHeyting v b ⇨ ⊥ :=
+      le_trans (inf_le_inf_right _ inf_le_right) himp_inf_le
+    exact le_trans (le_inf hnb hb) himp_inf_le
+  | dne _ hcl => exact nomatch hcl
+  | mp _ _ ih₁ ih₂ =>
+    simp only [evalHeyting, himp_eq_top_iff] at ih₁
+    rw [ih₂] at ih₁
+    exact top_le_iff.mp ih₁
+
+/-- Provable equivalence in Heyting's calculus: `a ≃ b` iff `⊢ a ⊃ b` and `⊢ b ⊃ a`. -/
+def HeytingEquiv (a b : Form) : Prop :=
+  HeytingProves (a ⇒ b) ∧ HeytingProves (b ⇒ a)
+
+/-- The setoid of propositional formulas modulo provable equivalence in Heyting's calculus. -/
+def heytingSetoid : Setoid Form where
+  r := HeytingEquiv
+  iseqv :=
+    { refl := fun a => ⟨⟨Proof.impSelf a⟩, ⟨Proof.impSelf a⟩⟩
+      symm := fun h => ⟨h.2, h.1⟩
+      trans := fun h₁ h₂ =>
+        ⟨h₁.1.elim fun d₁ => h₂.1.elim fun d₂ => ⟨Proof.impTrans d₁ d₂⟩,
+         h₂.2.elim fun d₂ => h₁.2.elim fun d₁ => ⟨Proof.impTrans d₂ d₁⟩⟩ }
+
+/-- The **Lindenbaum–Tarski algebra** of Heyting's propositional calculus: formulas modulo
+provable equivalence. -/
+def Lindenbaum : Type := Quotient heytingSetoid
+
+/-- Canonical projection from formulas into the Lindenbaum–Tarski algebra. -/
+def Lindenbaum.mk (φ : Form) : Lindenbaum := Quotient.mk heytingSetoid φ
+
+theorem heytingProves_bot_imp (a : Form) : HeytingProves (Form.bot ⇒ a) :=
+  ⟨.mp (.ax4_1 .bot a (by decide)) (Proof.impSelf .bot)⟩
+
+theorem heytingProves_imp_top (a : Form) : HeytingProves (a ⇒ (Form.bot ⇒ Form.bot)) :=
+  ⟨.mp (.ax2_14 a (.bot ⇒ .bot)) (Proof.impSelf .bot)⟩
+
+theorem heytingProves_importation {a b c : Form}
+    (h : HeytingProves (a ⇒ (b ⇒ c))) : HeytingProves ((a ⋏ b) ⇒ c) :=
+  h.elim fun d =>
+    ⟨Derives.toProof <| Derives.deduction <|
+      .mp (a := b)
+        (.mp (a := a) (.ax d) (.mp (.ax (Proof.andElimLeft a b)) (.hyp (by simp))))
+        (.mp (.ax (Proof.andElimRight a b)) (.hyp (by simp)))⟩
+
+theorem heytingProves_and_congr {a₁ a₂ b₁ b₂ : Form}
+    (ha : HeytingProves (a₁ ⇒ a₂)) (hb : HeytingProves (b₁ ⇒ b₂)) :
+    HeytingProves ((a₁ ⋏ b₁) ⇒ (a₂ ⋏ b₂)) :=
+  ha.elim fun da => hb.elim fun db =>
+    ⟨Proof.andPair (Proof.impTrans (Proof.andElimLeft a₁ b₁) da)
+      (Proof.impTrans (Proof.andElimRight a₁ b₁) db)⟩
+
+theorem heytingProves_or_congr {a₁ a₂ b₁ b₂ : Form}
+    (ha : HeytingProves (a₁ ⇒ a₂)) (hb : HeytingProves (b₁ ⇒ b₂)) :
+    HeytingProves ((a₁ ⋎ b₁) ⇒ (a₂ ⋎ b₂)) :=
+  ha.elim fun da => hb.elim fun db =>
+    ⟨.mp (.ax3_12 a₁ b₁ (a₂ ⋎ b₂))
+      (Proof.andIntro
+        (Proof.impTrans da (.ax3_1 a₂ b₂))
+        (Proof.impTrans db (Proof.impTrans (.ax3_1 b₂ a₂) (.ax3_11 b₂ a₂))))⟩
+
+theorem heytingProves_imp_congr {a₁ a₂ b₁ b₂ : Form}
+    (ha : HeytingProves (a₂ ⇒ a₁)) (hb : HeytingProves (b₁ ⇒ b₂)) :
+    HeytingProves ((a₁ ⇒ b₁) ⇒ (a₂ ⇒ b₂)) :=
+  ha.elim fun da => hb.elim fun db =>
+    ⟨Derives.toProof <| Derives.deduction <| Derives.deduction <|
+      .mp (.ax db) (.mp (a := a₁) (.hyp (by simp)) (.mp (.ax da) (.hyp (by simp))))⟩
+
+/-- The Lindenbaum–Tarski algebra `Lindenbaum` carries a genuine Mathlib `HeytingAlgebra`
+structure, with `≤` given by provable implication, `⊓` by `⋏`, `⊔` by `⋎`, `⇨` by `⇒`, `⊥` by
+`bot`, `⊤` by `bot ⇒ bot`, and `ᶜ` by `∼`. -/
+instance : HeytingAlgebra Lindenbaum where
+  le := Quotient.lift₂ (fun a b => HeytingProves (a ⇒ b)) fun a₁ b₁ a₂ b₂ ha hb =>
+    propext
+      ⟨fun h => ha.2.elim fun d₁ => h.elim fun d₂ => hb.1.elim fun d₃ =>
+          ⟨Proof.impTrans d₁ (Proof.impTrans d₂ d₃)⟩,
+       fun h => ha.1.elim fun d₁ => h.elim fun d₂ => hb.2.elim fun d₃ =>
+          ⟨Proof.impTrans d₁ (Proof.impTrans d₂ d₃)⟩⟩
+  le_refl := Quotient.ind fun a => ⟨Proof.impSelf a⟩
+  le_trans := Quotient.ind fun _ => Quotient.ind fun _ => Quotient.ind fun _ h₁ h₂ =>
+    h₁.elim fun d₁ => h₂.elim fun d₂ => ⟨Proof.impTrans d₁ d₂⟩
+  le_antisymm := Quotient.ind fun _ => Quotient.ind fun _ h₁ h₂ =>
+    Quotient.sound ⟨h₁, h₂⟩
+  sup := Quotient.lift₂ (fun a b => Lindenbaum.mk (a ⋎ b)) fun _ _ _ _ ha hb =>
+    Quotient.sound ⟨heytingProves_or_congr ha.1 hb.1, heytingProves_or_congr ha.2 hb.2⟩
+  le_sup_left := Quotient.ind fun a => Quotient.ind fun b => ⟨.ax3_1 a b⟩
+  le_sup_right := Quotient.ind fun a => Quotient.ind fun b =>
+    ⟨Proof.impTrans (.ax3_1 b a) (.ax3_11 b a)⟩
+  sup_le := Quotient.ind fun a => Quotient.ind fun b => Quotient.ind fun c hac hbc =>
+    hac.elim fun dac => hbc.elim fun dbc => ⟨.mp (.ax3_12 a b c) (Proof.andIntro dac dbc)⟩
+  inf := Quotient.lift₂ (fun a b => Lindenbaum.mk (a ⋏ b)) fun _ _ _ _ ha hb =>
+    Quotient.sound ⟨heytingProves_and_congr ha.1 hb.1, heytingProves_and_congr ha.2 hb.2⟩
+  inf_le_left := Quotient.ind fun a => Quotient.ind fun b => ⟨Proof.andElimLeft a b⟩
+  inf_le_right := Quotient.ind fun a => Quotient.ind fun b => ⟨Proof.andElimRight a b⟩
+  le_inf := Quotient.ind fun _ => Quotient.ind fun _ => Quotient.ind fun _ ha hb =>
+    ha.elim fun da => hb.elim fun db => ⟨Proof.andPair da db⟩
+  top := Lindenbaum.mk (Form.bot ⇒ Form.bot)
+  le_top := Quotient.ind fun a => heytingProves_imp_top a
+  himp := Quotient.lift₂ (fun a b => Lindenbaum.mk (a ⇒ b)) fun _ _ _ _ ha hb =>
+    Quotient.sound ⟨heytingProves_imp_congr ha.2 hb.1, heytingProves_imp_congr ha.1 hb.2⟩
+  le_himp_iff := Quotient.ind fun _ => Quotient.ind fun _ => Quotient.ind fun _ =>
+    ⟨heytingProves_importation, fun h => h.elim fun d => ⟨Proof.exportation d⟩⟩
+  bot := Lindenbaum.mk Form.bot
+  bot_le := Quotient.ind fun a => heytingProves_bot_imp a
+  compl := Quotient.lift (fun a => Lindenbaum.mk (∼a)) fun _ _ ha =>
+    Quotient.sound
+      ⟨heytingProves_imp_congr ha.2 ⟨Proof.impSelf .bot⟩,
+       heytingProves_imp_congr ha.1 ⟨Proof.impSelf .bot⟩⟩
+  himp_bot := Quotient.ind fun _ => rfl
+
+/-- Evaluating any formula in the Lindenbaum–Tarski algebra under the canonical variable
+assignment `n ↦ ⟦var n⟧` recovers its own equivalence class `⟦φ⟧`. -/
+theorem evalHeyting_lindenbaum (φ : Form) :
+    evalHeyting (fun n => Lindenbaum.mk (Form.var n)) φ = Lindenbaum.mk φ := by
+  induction φ with
+  | var _ => rfl
+  | bot => rfl
+  | and _ _ iha ihb => simp only [evalHeyting, iha, ihb]; rfl
+  | or _ _ iha ihb => simp only [evalHeyting, iha, ihb]; rfl
+  | imp _ _ iha ihb => simp only [evalHeyting, iha, ihb]; rfl
+
+/-- **Algebraic completeness of Heyting's calculus:** if a propositional formula evaluates to `⊤`
+under every valuation in every Heyting algebra, then it is provable in Heyting's calculus. -/
+theorem heyting_complete_heytingAlgebra {φ : Form}
+    (h : ∀ (H : Type) [HeytingAlgebra H] (v : ℕ → H), evalHeyting v φ = ⊤) :
+    HeytingProves φ := by
+  have hv := h Lindenbaum (fun n => Lindenbaum.mk (Form.var n))
+  rw [evalHeyting_lindenbaum] at hv
+  have heq : HeytingEquiv φ (Form.bot ⇒ Form.bot) := Quotient.exact hv
+  exact heq.2.elim fun d => ⟨.mp d (Proof.impSelf .bot)⟩
+
+/-- **Algebraic soundness and completeness theorem:** a propositional formula is provable in
+Heyting's 1930 calculus if and only if it evaluates to `⊤` in every Heyting algebra. -/
+theorem heyting_iff_heytingAlgebra (φ : Form) :
+    HeytingProves φ ↔ ∀ (H : Type) [HeytingAlgebra H] (v : ℕ → H), evalHeyting v φ = ⊤ :=
+  ⟨fun h => heyting_sound_heytingAlgebra h, heyting_complete_heytingAlgebra⟩
+
+/-! ### 10. Quantified problems: intuitionistic predicate logic and BHK semantics (§ 1–§ 2) -/
+
+/-- First-order quantified problem schemes with `n` free individual variables (de Bruijn
+indexed): `m`-ary predicate variables `pred k m args`, the contradiction problem `bot`,
+conjunction, disjunction, implication, universal quantification `all`, and existential
+quantification `ex`. -/
+inductive QForm : ℕ → Type
+  | pred {n : ℕ} (k m : ℕ) (args : Fin m → Fin n) : QForm n
+  | bot {n : ℕ} : QForm n
+  | and {n : ℕ} : QForm n → QForm n → QForm n
+  | or {n : ℕ} : QForm n → QForm n → QForm n
+  | imp {n : ℕ} : QForm n → QForm n → QForm n
+  | all {n : ℕ} : QForm (n + 1) → QForm n
+  | ex {n : ℕ} : QForm (n + 1) → QForm n
+
+/-- Negation `¬a` on quantified problem schemes, defined as `a ⊃ ⊥`. -/
+def QForm.neg {n : ℕ} (a : QForm n) : QForm n :=
+  QForm.imp a QForm.bot
+
+/-- Biconditional `a ↔ b` on quantified problem schemes, defined as `(a ⊃ b) ∧ (b ⊃ a)`. -/
+def QForm.iff {n : ℕ} (a b : QForm n) : QForm n :=
+  QForm.and (QForm.imp a b) (QForm.imp b a)
+
+/-- Nullary atomic proposition `Q_k` (independent of individual variables). -/
+def QForm.prop {n : ℕ} (k : ℕ) : QForm n :=
+  QForm.pred k 0 Fin.elim0
+
+/-- Unary atomic predicate `P_k(x_i)`. -/
+def QForm.unary {n : ℕ} (k : ℕ) (i : Fin n) : QForm n :=
+  QForm.pred k 1 (fun _ => i)
+
+/-- Lift a variable renaming under a quantifier binder (`0 ↦ 0`, `i + 1 ↦ (f i) + 1`). -/
+def liftRen {n m : ℕ} (f : Fin n → Fin m) : Fin (n + 1) → Fin (m + 1) :=
+  Fin.cases 0 (fun i => (f i).succ)
+
+/-- Rename the free individual variables of a quantified problem scheme. -/
+def QForm.rename {n m : ℕ} (f : Fin n → Fin m) : QForm n → QForm m
+  | .pred k ar args => .pred k ar (f ∘ args)
+  | .bot => .bot
+  | .and a b => .and (a.rename f) (b.rename f)
+  | .or a b => .or (a.rename f) (b.rename f)
+  | .imp a b => .imp (a.rename f) (b.rename f)
+  | .all a => .all (a.rename (liftRen f))
+  | .ex a => .ex (a.rename (liftRen f))
+
+/-- Weaken a quantified problem scheme from `n` to `n + 1` free variables (variable `0` is not
+free in the weakened formula). -/
+def QForm.weaken {n : ℕ} (φ : QForm n) : QForm (n + 1) :=
+  φ.rename Fin.succ
+
+/-- Instantiate the bound variable `0` of `φ : QForm (n + 1)` with the free variable `t : Fin n`. -/
+def QForm.subst0 {n : ℕ} (t : Fin n) (φ : QForm (n + 1)) : QForm n :=
+  φ.rename (Fin.cases t id)
+
+/-- Prepend a domain element `x` to a variable assignment `env : Fin n → D`. -/
+def envCons {D : Type} {n : ℕ} (x : D) (env : Fin n → D) : Fin (n + 1) → D :=
+  Fin.cases x env
+
+theorem liftRen_id (n : ℕ) : liftRen (id : Fin n → Fin n) = id := by
+  funext i
+  refine Fin.cases ?_ ?_ i
+  · rfl
+  · intro j; rfl
+
+theorem liftRen_comp {n m k : ℕ} (f : Fin n → Fin m) (g : Fin m → Fin k) :
+    liftRen g ∘ liftRen f = liftRen (g ∘ f) := by
+  funext i
+  refine Fin.cases ?_ ?_ i
+  · rfl
+  · intro j; rfl
+
+theorem QForm.rename_id {n : ℕ} (φ : QForm n) : φ.rename id = φ := by
+  induction φ with
+  | pred _ _ _ => rfl
+  | bot => rfl
+  | and _ _ iha ihb => simp only [QForm.rename, iha, ihb]
+  | or _ _ iha ihb => simp only [QForm.rename, iha, ihb]
+  | imp _ _ iha ihb => simp only [QForm.rename, iha, ihb]
+  | all _ ih => simp only [QForm.rename, liftRen_id, ih]
+  | ex _ ih => simp only [QForm.rename, liftRen_id, ih]
+
+theorem QForm.rename_comp {n m k : ℕ} (f : Fin n → Fin m) (g : Fin m → Fin k)
+    (φ : QForm n) : (φ.rename f).rename g = φ.rename (g ∘ f) := by
+  induction φ generalizing m k with
+  | pred _ _ _ => rfl
+  | bot => rfl
+  | and _ _ iha ihb => simp only [QForm.rename, iha, ihb]
+  | or _ _ iha ihb => simp only [QForm.rename, iha, ihb]
+  | imp _ _ iha ihb => simp only [QForm.rename, iha, ihb]
+  | all _ ih => simp only [QForm.rename, ih, liftRen_comp]
+  | ex _ ih => simp only [QForm.rename, ih, liftRen_comp]
+
+theorem QForm.subst0_zero_lift_succ {n : ℕ} (φ : QForm (n + 1)) :
+    (φ.rename (liftRen Fin.succ)).subst0 (0 : Fin (n + 1)) = φ := by
+  unfold QForm.subst0
+  rw [QForm.rename_comp]
+  have h : Fin.cases (0 : Fin (n + 1)) id ∘ liftRen Fin.succ = id := by
+    funext i
+    refine Fin.cases ?_ ?_ i
+    · rfl
+    · intro j; rfl
+  rw [h, QForm.rename_id]
+
+theorem cons_comp_liftRen {D : Type} {n m : ℕ} (x : D) (env : Fin m → D)
+    (f : Fin n → Fin m) :
+    envCons x env ∘ liftRen f = envCons x (env ∘ f) := by
+  funext i
+  refine Fin.cases ?_ ?_ i
+  · rfl
+  · intro j; rfl
+
+theorem comp_cases_id {D : Type} {n : ℕ} (env : Fin n → D) (t : Fin n) :
+    env ∘ Fin.cases t id = envCons (env t) env := by
+  funext i
+  refine Fin.cases ?_ ?_ i
+  · rfl
+  · intro j; rfl
+
+/-- Type-valued Hilbert derivations in intuitionistic predicate logic: Heyting's propositional
+axioms `2.1`–`4.11` with modus ponens, extended by the Bernays–Heyting quantifier axioms and
+rules for `∀` and `∃`. -/
+inductive QProof : ∀ {n : ℕ}, QForm n → Type
+  /-- Heyting 2.1: `a ⊃ (a ∧ a)`. -/
+  | ax2_1 {n : ℕ} (a : QForm n) : QProof (a.imp (a.and a))
+  /-- Heyting 2.11: `(a ∧ b) ⊃ (b ∧ a)`. -/
+  | ax2_11 {n : ℕ} (a b : QForm n) : QProof ((a.and b).imp (b.and a))
+  /-- Heyting 2.12: `(a ⊃ b) ⊃ ((a ∧ c) ⊃ (b ∧ c))`. -/
+  | ax2_12 {n : ℕ} (a b c : QForm n) : QProof ((a.imp b).imp ((a.and c).imp (b.and c)))
+  /-- Heyting 2.13: `((a ⊃ b) ∧ (b ⊃ c)) ⊃ (a ⊃ c)`. -/
+  | ax2_13 {n : ℕ} (a b c : QForm n) : QProof (((a.imp b).and (b.imp c)).imp (a.imp c))
+  /-- Heyting 2.14: `b ⊃ (a ⊃ b)`. -/
+  | ax2_14 {n : ℕ} (a b : QForm n) : QProof (b.imp (a.imp b))
+  /-- Heyting 2.15: `(a ∧ (a ⊃ b)) ⊃ b`. -/
+  | ax2_15 {n : ℕ} (a b : QForm n) : QProof ((a.and (a.imp b)).imp b)
+  /-- Heyting 3.1: `a ⊃ (a ∨ b)`. -/
+  | ax3_1 {n : ℕ} (a b : QForm n) : QProof (a.imp (a.or b))
+  /-- Heyting 3.11: `(a ∨ b) ⊃ (b ∨ a)`. -/
+  | ax3_11 {n : ℕ} (a b : QForm n) : QProof ((a.or b).imp (b.or a))
+  /-- Heyting 3.12: `((a ⊃ c) ∧ (b ⊃ c)) ⊃ ((a ∨ b) ⊃ c)`. -/
+  | ax3_12 {n : ℕ} (a b c : QForm n) : QProof (((a.imp c).and (b.imp c)).imp ((a.or b).imp c))
+  /-- Heyting 4.1: `¬a ⊃ (a ⊃ b)`. -/
+  | ax4_1 {n : ℕ} (a b : QForm n) : QProof (a.neg.imp (a.imp b))
+  /-- Heyting 4.11: `((a ⊃ b) ∧ (a ⊃ ¬b)) ⊃ ¬a`. -/
+  | ax4_11 {n : ℕ} (a b : QForm n) : QProof (((a.imp b).and (a.imp b.neg)).imp a.neg)
+  /-- Modus ponens: from `a ⊃ b` and `a`, infer `b`. -/
+  | mp {n : ℕ} {a b : QForm n} : QProof (a.imp b) → QProof a → QProof b
+  /-- Universal instantiation: `(∀ x, φ(x)) ⊃ φ(t)`. -/
+  | allElim {n : ℕ} (φ : QForm (n + 1)) (t : Fin n) : QProof (φ.all.imp (φ.subst0 t))
+  /-- Universal generalization (Bernays rule): from `ψ ⊃ φ(x)` with `x` not free in `ψ`,
+  infer `ψ ⊃ ∀ x, φ(x)`. -/
+  | allIntro {n : ℕ} {ψ : QForm n} {φ : QForm (n + 1)} :
+      QProof (ψ.weaken.imp φ) → QProof (ψ.imp φ.all)
+  /-- Existential introduction: `φ(t) ⊃ ∃ x, φ(x)`. -/
+  | exIntro {n : ℕ} (φ : QForm (n + 1)) (t : Fin n) : QProof ((φ.subst0 t).imp φ.ex)
+  /-- Existential elimination (Bernays rule): from `φ(x) ⊃ ψ` with `x` not free in `ψ`,
+  infer `(∃ x, φ(x)) ⊃ ψ`. -/
+  | exElim {n : ℕ} {φ : QForm (n + 1)} {ψ : QForm n} :
+      QProof (φ.imp ψ.weaken) → QProof (φ.ex.imp ψ)
+
+/-- Provability in intuitionistic predicate logic. -/
+def QHeytingProves {n : ℕ} (φ : QForm n) : Prop := Nonempty (QProof φ)
+
+/-- **Kolmogorov's constructive BHK interpretation of quantified problems (§ 1–§ 2):** over a
+domain `D : Type`, a universal problem `∀ x, φ(x)` is the dependent product `(x : D) → evalQ ...`
+(a uniform method solving `φ(x)` for every `x : D`), and an existential problem `∃ x, φ(x)` is
+the dependent sum `Σ x : D, evalQ ...` (a witness `x : D` paired with a solution of `φ(x)`). -/
+def evalQ {D : Type} (I : (k m : ℕ) → (Fin m → D) → Type) :
+    ∀ {n : ℕ}, (Fin n → D) → QForm n → Type
+  | _, env, .pred k m args => I k m (env ∘ args)
+  | _, _, .bot => PEmpty
+  | _, env, .and a b => evalQ I env a × evalQ I env b
+  | _, env, .or a b => evalQ I env a ⊕ evalQ I env b
+  | _, env, .imp a b => evalQ I env a → evalQ I env b
+  | _, env, .all a => (x : D) → evalQ I (envCons x env) a
+  | _, env, .ex a => Σ x : D, evalQ I (envCons x env) a
+
+theorem evalQ_rename {D : Type} (I : (k m : ℕ) → (Fin m → D) → Type)
+    {n m : ℕ} (f : Fin n → Fin m) (env : Fin m → D) (φ : QForm n) :
+    evalQ I env (φ.rename f) = evalQ I (env ∘ f) φ := by
+  induction φ generalizing m with
+  | pred _ _ _ => rfl
+  | bot => rfl
+  | and _ _ iha ihb => simp only [QForm.rename, evalQ, iha, ihb]
+  | or _ _ iha ihb => simp only [QForm.rename, evalQ, iha, ihb]
+  | imp _ _ iha ihb => simp only [QForm.rename, evalQ, iha, ihb]
+  | all _ ih =>
+    simp only [QForm.rename, evalQ]
+    exact congrArg (fun P : D → Type => (x : D) → P x)
+      (funext fun x => by rw [ih, cons_comp_liftRen])
+  | ex _ ih =>
+    simp only [QForm.rename, evalQ]
+    congr 1
+    funext x
+    rw [ih, cons_comp_liftRen]
+
+theorem evalQ_weaken {D : Type} (I : (k m : ℕ) → (Fin m → D) → Type)
+    {n : ℕ} (env : Fin n → D) (x : D) (φ : QForm n) :
+    evalQ I (envCons x env) φ.weaken = evalQ I env φ := by
+  unfold QForm.weaken
+  rw [evalQ_rename]
+  rfl
+
+theorem evalQ_subst0 {D : Type} (I : (k m : ℕ) → (Fin m → D) → Type)
+    {n : ℕ} (env : Fin n → D) (t : Fin n) (φ : QForm (n + 1)) :
+    evalQ I env (φ.subst0 t) = evalQ I (envCons (env t) env) φ := by
+  unfold QForm.subst0
+  rw [evalQ_rename, comp_cases_id]
+
+/-- **Constructive BHK solution extractor for quantified problems:** every derivation in
+intuitionistic predicate logic compiles into a uniform dependent solution in `evalQ`. -/
+def solveQ {D : Type} (I : (k m : ℕ) → (Fin m → D) → Type)
+    {n : ℕ} {φ : QForm n} (d : QProof φ) (env : Fin n → D) : evalQ I env φ :=
+  match d with
+  | .ax2_1 _ => fun x => (x, x)
+  | .ax2_11 _ _ => fun ⟨x, y⟩ => (y, x)
+  | .ax2_12 _ _ _ => fun f ⟨x, z⟩ => (f x, z)
+  | .ax2_13 _ _ _ => fun ⟨f, g⟩ x => g (f x)
+  | .ax2_14 _ _ => fun y _ => y
+  | .ax2_15 _ _ => fun ⟨x, f⟩ => f x
+  | .ax3_1 _ _ => Sum.inl
+  | .ax3_11 _ _ => fun s => s.elim Sum.inr Sum.inl
+  | .ax3_12 _ _ _ => fun ⟨f, g⟩ s => s.elim f g
+  | .ax4_1 _ _ => fun hna ha => PEmpty.elim (hna ha)
+  | .ax4_11 _ _ => fun ⟨f, g⟩ ha => g ha (f ha)
+  | .mp d₁ d₂ => solveQ I d₁ env (solveQ I d₂ env)
+  | .allElim φ t => fun h => (evalQ_subst0 I env t φ).symm ▸ h (env t)
+  | .allIntro d => fun hψ x => solveQ I d (envCons x env) ((evalQ_weaken I env x _).symm ▸ hψ)
+  | .exIntro φ t => fun h => ⟨env t, (evalQ_subst0 I env t φ) ▸ h⟩
+  | .exElim d => fun ⟨x, hx⟩ => (evalQ_weaken I env x _) ▸ solveQ I d (envCons x env) hx
+
+/-- **Soundness of intuitionistic predicate logic for Kolmogorov's quantified problem semantics:**
+every theorem of `QHeytingProves` is uniformly solvable over every domain `D : Type` and predicate
+interpretation `I`. -/
+theorem soundnessQ {n : ℕ} {φ : QForm n} (h : QHeytingProves φ)
+    {D : Type} (I : (k m : ℕ) → (Fin m → D) → Type) (env : Fin n → D) :
+    Nonempty (evalQ I env φ) :=
+  h.elim fun d => ⟨solveQ I d env⟩
+
+namespace QProof
+
+/-- Adjunction rule for `QProof`. -/
+def andIntro {n : ℕ} {a b : QForm n} (ha : QProof a) (hb : QProof b) : QProof (a.and b) :=
+  .mp (.ax2_11 b a)
+    (.mp (.mp (.ax2_12 a b a) (.mp (.ax2_14 a b) hb)) (.mp (.ax2_1 a) ha))
+
+/-- Transitivity of implication for `QProof`. -/
+def impTrans {n : ℕ} {a b c : QForm n} (hab : QProof (a.imp b)) (hbc : QProof (b.imp c)) :
+    QProof (a.imp c) :=
+  .mp (.ax2_13 a b c) (andIntro hab hbc)
+
+/-- Right conjunction elimination for `QProof`. -/
+def andElimRight {n : ℕ} (a b : QForm n) : QProof ((a.and b).imp b) :=
+  impTrans (.ax2_11 a b)
+    (impTrans (.mp (.ax2_12 b (a.imp b) a) (.ax2_14 a b))
+      (impTrans (.ax2_11 (a.imp b) a) (.ax2_15 a b)))
+
+/-- Left conjunction elimination for `QProof`. -/
+def andElimLeft {n : ℕ} (a b : QForm n) : QProof ((a.and b).imp a) :=
+  impTrans (.ax2_11 a b) (andElimRight b a)
+
+/-- Pairing under an antecedent for `QProof`. -/
+def andPair {n : ℕ} {c a b : QForm n} (ha : QProof (c.imp a)) (hb : QProof (c.imp b)) :
+    QProof (c.imp (a.and b)) :=
+  impTrans (.ax2_1 c)
+    (impTrans (.mp (.ax2_12 c a c) ha)
+      (impTrans (.ax2_11 a c)
+        (impTrans (.mp (.ax2_12 c b a) hb) (.ax2_11 b a))))
+
+/-- Curried pairing for `QProof`. -/
+def curryPair {n : ℕ} (a b : QForm n) : QProof (a.imp (b.imp (a.and b))) :=
+  impTrans
+    (andPair
+      (.mp (.ax2_14 a (b.imp (b.and b))) (.ax2_1 b))
+      (impTrans (.ax2_14 b a) (.ax2_12 b a b)))
+    (.ax2_13 b (b.and b) (a.and b))
+
+/-- Exportation (currying) for `QProof`. -/
+def exportation {n : ℕ} {a b c : QForm n} (h : QProof ((a.and b).imp c)) :
+    QProof (a.imp (b.imp c)) :=
+  impTrans (andPair (curryPair a b) (.mp (.ax2_14 a ((a.and b).imp c)) h))
+    (.ax2_13 b (a.and b) c)
+
+/-- Swapping the two antecedents of a curried implication: `(a ⊃ (b ⊃ c)) → (b ⊃ (a ⊃ c))`. -/
+def impSwap {n : ℕ} {a b c : QForm n} (h : QProof (a.imp (b.imp c))) :
+    QProof (b.imp (a.imp c)) :=
+  exportation
+    (impTrans
+      (andPair (andElimLeft b a) (impTrans (andElimRight b a) h))
+      (.ax2_15 b c))
+
+/-- Instantiating a weakened universal quantifier with the fresh variable `0`:
+`weaken (∀ x, φ) ⊃ φ`. -/
+def weakenAllElim {n : ℕ} (φ : QForm (n + 1)) : QProof (φ.all.weaken.imp φ) :=
+  cast (congrArg (fun ψ => QProof (φ.all.weaken.imp ψ)) (QForm.subst0_zero_lift_succ φ))
+    (.allElim (φ.rename (liftRen Fin.succ)) (0 : Fin (n + 1)))
+
+/-- Introducing a weakened existential quantifier from the fresh variable `0`:
+`φ ⊃ weaken (∃ x, φ)`. -/
+def weakenExIntro {n : ℕ} (φ : QForm (n + 1)) : QProof (φ.imp φ.ex.weaken) :=
+  cast (congrArg (fun ψ => QProof (ψ.imp φ.ex.weaken)) (QForm.subst0_zero_lift_succ φ))
+    (.exIntro (φ.rename (liftRen Fin.succ)) (0 : Fin (n + 1)))
+
+end QProof
+
+/-- **Currying law for existential problems:** `((∃ x, P x) ⊃ Q) ↔ (∀ x, P x ⊃ Q)` (for `x` not
+free in `Q`) is provable in intuitionistic predicate logic. -/
+theorem qheyting_ex_imp_iff_all_imp {n : ℕ} (φ : QForm (n + 1)) (ψ : QForm n) :
+    QHeytingProves ((φ.ex.imp ψ).iff (φ.imp ψ.weaken).all) := by
+  refine ⟨QProof.andIntro ?_ ?_⟩
+  · refine .allIntro (QProof.impSwap ?_)
+    have h₁ : QProof (φ.imp φ.ex.weaken) := QProof.weakenExIntro φ
+    have h₂ : QProof ((φ.ex.weaken.imp ψ.weaken).imp (φ.imp ψ.weaken)) :=
+      QProof.impSwap
+        (QProof.exportation
+          (QProof.impTrans
+            (QProof.andPair
+              (QProof.impTrans (QProof.andElimLeft φ (φ.ex.weaken.imp ψ.weaken)) h₁)
+              (QProof.andElimRight φ (φ.ex.weaken.imp ψ.weaken)))
+            (.ax2_15 φ.ex.weaken ψ.weaken)))
+    exact QProof.impSwap h₂
+  · refine QProof.impSwap (.exElim (QProof.impSwap ?_))
+    exact QProof.weakenAllElim (φ.imp ψ.weaken)
+
+/-- **Intuitionistic De Morgan law for existential problems:** `¬(∃ x, P x) ↔ ∀ x, ¬P x` is
+provable in intuitionistic predicate logic. -/
+theorem qheyting_not_ex_iff_all_not {n : ℕ} (φ : QForm (n + 1)) :
+    QHeytingProves (φ.ex.neg.iff φ.neg.all) :=
+  qheyting_ex_imp_iff_all_imp φ .bot
+
+/-- **Constructive counterexample law:** `(∃ x, ¬P x) ⊃ ¬(∀ x, P x)` is provable in
+intuitionistic predicate logic. -/
+theorem qheyting_ex_not_imp_not_all {n : ℕ} (φ : QForm (n + 1)) :
+    QHeytingProves (φ.neg.ex.imp φ.all.neg) := by
+  refine ⟨.exElim ?_⟩
+  have h₁ : QProof (φ.all.weaken.imp φ) := QProof.weakenAllElim φ
+  exact QProof.exportation
+    (QProof.impTrans
+      (QProof.andPair
+        (QProof.impTrans (QProof.andElimRight φ.neg φ.all.weaken) h₁)
+        (QProof.andElimLeft φ.neg φ.all.weaken))
+      (.ax2_15 φ .bot))
+
+/-- Constant-domain Kripke model for intuitionistic predicate logic: a preordered set of worlds
+`W`, a domain `D`, and a monotone predicate interpretation `val`. -/
+structure KripkeModel : Type 1 where
+  W : Type
+  D : Type
+  le : W → W → Prop
+  le_refl : ∀ w, le w w
+  le_trans : ∀ w₁ w₂ w₃, le w₁ w₂ → le w₂ w₃ → le w₁ w₃
+  val : W → (k m : ℕ) → (Fin m → D) → Prop
+  val_mono : ∀ {w w' k m args}, le w w' → val w k m args → val w' k m args
+
+/-- Kripke forcing relation `w ⊩ φ[env]` for quantified problem schemes. -/
+def forces (M : KripkeModel) (w : M.W) : ∀ {n : ℕ}, (Fin n → M.D) → QForm n → Prop
+  | _, env, .pred k m args => M.val w k m (env ∘ args)
+  | _, _, .bot => False
+  | _, env, .and a b => forces M w env a ∧ forces M w env b
+  | _, env, .or a b => forces M w env a ∨ forces M w env b
+  | _, env, .imp a b => ∀ w', M.le w w' → forces M w' env a → forces M w' env b
+  | _, env, .all a => ∀ x : M.D, forces M w (envCons x env) a
+  | _, env, .ex a => ∃ x : M.D, forces M w (envCons x env) a
+
+theorem forces_mono (M : KripkeModel) {w w' : M.W} (hle : M.le w w')
+    {n : ℕ} (env : Fin n → M.D) (φ : QForm n) (h : forces M w env φ) :
+    forces M w' env φ := by
+  induction φ generalizing w w' with
+  | pred _ _ _ => exact M.val_mono hle h
+  | bot => exact h
+  | and _ _ iha ihb => exact ⟨iha hle env h.1, ihb hle env h.2⟩
+  | or _ _ iha ihb => exact h.elim (fun ha => Or.inl (iha hle env ha)) (fun hb => Or.inr (ihb hle env hb))
+  | imp _ _ _ _ => exact fun w'' hle' ha => h w'' (M.le_trans w w' w'' hle hle') ha
+  | all _ ih => exact fun x => ih hle (envCons x env) (h x)
+  | ex _ ih => exact h.elim fun x hx => ⟨x, ih hle (envCons x env) hx⟩
+
+theorem forces_rename (M : KripkeModel) (w : M.W)
+    {n m : ℕ} (f : Fin n → Fin m) (env : Fin m → M.D) (φ : QForm n) :
+    forces M w env (φ.rename f) ↔ forces M w (env ∘ f) φ := by
+  induction φ generalizing w m with
+  | pred _ _ _ => exact Iff.rfl
+  | bot => exact Iff.rfl
+  | and _ _ iha ihb => exact and_congr (iha w f env) (ihb w f env)
+  | or _ _ iha ihb => exact or_congr (iha w f env) (ihb w f env)
+  | imp _ _ iha ihb =>
+    exact forall_congr' fun w' => imp_congr_right fun _ =>
+      imp_congr (iha w' f env) (ihb w' f env)
+  | all _ ih =>
+    refine forall_congr' fun x => ?_
+    rw [ih, cons_comp_liftRen]
+  | ex _ ih =>
+    refine exists_congr fun x => ?_
+    rw [ih, cons_comp_liftRen]
+
+/-- **Kripke soundness of intuitionistic predicate logic:** every theorem of `QHeytingProves` is
+forced at every world and environment of every Kripke model. -/
+theorem sound_kripke {n : ℕ} {φ : QForm n} (h : QHeytingProves φ)
+    (M : KripkeModel) (w : M.W) (env : Fin n → M.D) :
+    forces M w env φ := by
+  obtain ⟨d⟩ := h
+  induction d generalizing w with
+  | ax2_1 _ => exact fun _ _ ha => ⟨ha, ha⟩
+  | ax2_11 _ _ => exact fun _ _ hab => ⟨hab.2, hab.1⟩
+  | ax2_12 _ _ _ =>
+    exact fun w₁ _ hab w₂ hle₂ hac => ⟨hab w₂ hle₂ hac.1, hac.2⟩
+  | ax2_13 _ _ _ =>
+    exact fun w₁ _ h w₂ hle₂ ha => h.2 w₂ hle₂ (h.1 w₂ hle₂ ha)
+  | ax2_14 _ _ =>
+    exact fun w₁ _ hb w₂ hle₂ _ => forces_mono M hle₂ env _ hb
+  | ax2_15 _ _ =>
+    exact fun w₁ _ h => h.2 w₁ (M.le_refl w₁) h.1
+  | ax3_1 _ _ => exact fun _ _ ha => Or.inl ha
+  | ax3_11 _ _ => exact fun _ _ h => h.elim Or.inr Or.inl
+  | ax3_12 _ _ _ =>
+    exact fun w₁ _ h w₂ hle₂ hab =>
+      hab.elim (fun ha => h.1 w₂ hle₂ ha) (fun hb => h.2 w₂ hle₂ hb)
+  | ax4_1 _ _ =>
+    exact fun w₁ _ hna w₂ hle₂ ha => False.elim (hna w₂ hle₂ ha)
+  | ax4_11 _ _ =>
+    exact fun w₁ _ h w₂ hle₂ ha => h.2 w₂ hle₂ ha w₂ (M.le_refl w₂) (h.1 w₂ hle₂ ha)
+  | mp _ _ ih₁ ih₂ =>
+    exact ih₁ w env w (M.le_refl w) (ih₂ w env)
+  | allElim φ t =>
+    intro w₁ _ hall
+    rw [QForm.subst0, forces_rename, comp_cases_id]
+    exact hall (env t)
+  | allIntro _ ih =>
+    intro w₁ _ hψ x
+    have hψ' : forces M w₁ (envCons x env) (QForm.weaken _) :=
+      (forces_rename M w₁ Fin.succ (envCons x env) _).mpr hψ
+    exact ih w₁ (envCons x env) w₁ (M.le_refl w₁) hψ'
+  | exIntro φ t =>
+    intro w₁ _ h
+    rw [QForm.subst0, forces_rename, comp_cases_id] at h
+    exact ⟨env t, h⟩
+  | exElim _ ih =>
+    intro w₁ _ hex
+    obtain ⟨x, hx⟩ := hex
+    have hψ' := ih w₁ (envCons x env) w₁ (M.le_refl w₁) hx
+    exact (forces_rename M w₁ Fin.succ (envCons x env) _).mp hψ'
+
+/-- **Failure of the classical De Morgan / drinker quantifier principle in intuitionistic
+predicate logic:** `¬(∀ x, P x) ⊃ ∃ x, ¬P x` is **not** provable in `QHeytingProves`.
+Refuted by the Kripke model over worlds `Option ℕ` (`none ≤ some n`) and domain `ℕ` where
+`P(k)` is forced at `some n` iff `k ≠ n` (and never at `none`). -/
+theorem not_qheyting_not_all_to_ex_not :
+    ¬ QHeytingProves ((QForm.unary (n := 1) 0 0).all.neg.imp (QForm.unary (n := 1) 0 0).neg.ex) := by
+  intro h
+  let M : KripkeModel :=
+    { W := Option ℕ
+      D := ℕ
+      le := fun w₁ w₂ => w₁ = none ∨ w₁ = w₂
+      le_refl := fun _ => Or.inr rfl
+      le_trans := fun _ _ _ h₁ h₂ => by
+        rcases h₁ with rfl | rfl
+        · exact Or.inl rfl
+        · exact h₂
+      val := fun w k m args =>
+        match w, k, m with
+        | some n, 0, 1 => args ⟨0, by decide⟩ ≠ n
+        | _, _, _ => False
+      val_mono := fun {w w' k m args} hle hv => by
+        cases w with
+        | none => cases hv
+        | some n =>
+          rcases hle with hnone | rfl
+          · cases hnone
+          · exact hv }
+  have hf := sound_kripke h M none Fin.elim0
+  have hnotall : forces M none Fin.elim0 (QForm.unary (n := 1) 0 0).all.neg := by
+    intro w' _ hall
+    cases w' with
+    | none => exact hall 0
+    | some n => exact hall n rfl
+  obtain ⟨k, hk⟩ := hf none (Or.inl rfl) hnotall
+  exact hk (some (k + 1)) (Or.inl rfl) (Nat.ne_of_lt (Nat.lt_succ_self k))
 
 end SovietLean.Kolmogorov1932

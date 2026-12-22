@@ -9,8 +9,9 @@ source: Mathematische Annalen 99 (1928), 309–319.
 summary: >
   Introduces Kolmogorov's maximal inequality and its reverse bound for uniformly bounded
   summands, and applies them to establish almost-sure convergence of random series
-  (Kolmogorov's one-series theorem) and the Strong Law of Large Numbers for independent
-  non-identically distributed random variables. All ten core results are proved in Lean.
+  (Kolmogorov's one-series and three-series theorems) and the Strong Law of Large Numbers
+  for independent non-identically distributed random variables. All thirteen core results
+  are proved in Lean.
 copyright:
   status: in-copyright
   note: Author died 1987. No translation is hosted here.
@@ -39,9 +40,13 @@ lean:
       decl: SovietLean.Kolmogorov1928.strong_law_of_summable_variance_div_sq
     - label: Strong Law of Large Numbers (uniformly bounded variances)
       decl: SovietLean.Kolmogorov1928.strong_law_of_bounded_variance
+    - label: Three-series theorem (sufficiency)
+      decl: SovietLean.Kolmogorov1928.three_series_sufficient
+    - label: Three-series theorem (necessity)
+      decl: SovietLean.Kolmogorov1928.three_series_necessary
+    - label: Kolmogorov's three-series theorem
+      decl: SovietLean.Kolmogorov1928.three_series_theorem
 contributors: [Michal Shavit]
 help_wanted: >
   Verify the exact section, page, and theorem numbers against a scan of the original
-  1928 Mathematische Annalen article (pp. 309–319) so the labels can cite them directly,
-  and formalize the full Three-Series Theorem (combining truncation with the reverse
-  maximal inequality already proved here).
+  1928 Mathematische Annalen article (pp. 309–319) so the labels can cite them directly.

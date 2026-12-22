@@ -71,9 +71,13 @@ Kolmogorov then explains why classical laws fail as general problem schemes:
 
 The Lean file `SovietLean/Logic/Kolmogorov1932.lean` formalizes Heyting's 1930 propositional
 calculus, Kolmogorov's problem interpretation directly inside Lean's type theory, the
-unprovability of classical principles, Glivenko's theorem, and the exact comparison with minimal
-logic and Kolmogorov (1925). Every listed result is proved constructively (using neither `sorry`
-nor `Classical.choice`).
+unprovability of classical principles, Glivenko's theorem, the exact comparison with minimal
+logic and Kolmogorov (1925), algebraic soundness and completeness of Heyting's propositional
+calculus with respect to Heyting algebras (via the Lindenbaum–Tarski quotient algebra), and
+Kolmogorov's remarks on quantified problems (intuitionistic predicate logic with dependent-type
+BHK semantics, core intuitionistic quantifier laws, and a Kripke countermodel refuting the
+classical principle $\neg(\forall x\, P(x)) \supset \exists x\, \neg P(x)$). Every listed result
+is proved constructively (using neither `sorry` nor `Classical.choice`).
 
 | Paper | Lean | Status |
 |---|---|---|
@@ -93,7 +97,10 @@ nor `Classical.choice`).
 | Glivenko's theorem fails in minimal logic ($\neg\neg(\neg\neg a \supset a)$ requires `4.1`) | `not_minimal_glivenko` | proved |
 | Kolmogorov's 1925 minimal logic $\mathfrak{B}$ embeds into Heyting without `4.1` | `kolmogorov1925_B_to_minimal` | proved |
 | Kolmogorov's 1925 classical logic $\mathfrak{H}$ embeds into classical propositional calculus | `kolmogorov1925_H_to_classical` | proved |
-| Quantified problems (predicate calculus) | — | open |
+| Algebraic soundness and completeness for Heyting algebras (via Lindenbaum–Tarski algebra) | `heyting_sound_heytingAlgebra`, `heyting_complete_heytingAlgebra`, `heyting_iff_heytingAlgebra` | proved |
+| § 1–§ 2: constructive BHK solution extractor & soundness for quantified problems ($\forall$ as $\Pi$, $\exists$ as $\Sigma$) | `solveQ`, `soundnessQ` | proved |
+| Intuitionistic quantifier laws ($(\exists x\,P x \supset Q) \leftrightarrow \forall x\,(P x \supset Q)$, $\neg\exists x\,P x \leftrightarrow \forall x\,\neg P x$, $\exists x\,\neg P x \supset \neg\forall x\,P x$) | `qheyting_ex_imp_iff_all_imp`, `qheyting_not_ex_iff_all_not`, `qheyting_ex_not_imp_not_all` | proved |
+| Kripke soundness and unprovability of $\neg(\forall x\, P x) \supset \exists x\, \neg P x$ | `sound_kripke`, `not_qheyting_not_all_to_ex_not` | proved |
 
 How the formal statements match the paper:
 
@@ -129,6 +136,29 @@ How the formal statements match the paper:
   Finally, `kolmogorov1925_B_to_minimal` and `kolmogorov1925_H_to_classical` formally embed the
   systems $\mathfrak{B}$ and $\mathfrak{H}$ of `SovietLean.Logic.Kolmogorov1925` into
   `MinimalProves` and `ClassicalProves`.
+- **Algebraic soundness and completeness for Heyting algebras.** `evalHeyting` evaluates
+  propositional formulas in any Mathlib `HeytingAlgebra H` (`bot ↦ ⊥`, `⋏ ↦ ⊓`, `⋎ ↦ ⊔`, `⇒ ↦ ⇨`),
+  and `heyting_sound_heytingAlgebra` proves that every theorem of `HeytingProves` evaluates to `⊤`.
+  Conversely, `Lindenbaum` quotients `Form` by provable equivalence
+  (`HeytingProves (a ⇒ b) ∧ HeytingProves (b ⇒ a)`) and equips the quotient with a genuine
+  `HeytingAlgebra Lindenbaum` instance. Evaluating any formula under the canonical valuation
+  `n ↦ ⟦var n⟧` yields its own equivalence class (`evalHeyting_lindenbaum`), giving completeness
+  (`heyting_complete_heytingAlgebra`) and the full equivalence `heyting_iff_heytingAlgebra`.
+- **Quantified problems and intuitionistic predicate logic.** `QForm n` represents first-order
+  problem schemes with `n` de Bruijn–indexed free individual variables, arbitrary-arity predicate
+  variables `pred k m args`, propositional connectives, and quantifiers `all` and `ex`.
+  `QProof` extends Heyting's 11 propositional axioms and modus ponens with the Bernays–Heyting
+  quantifier axioms and rules (`allElim`, `allIntro`, `exIntro`, `exElim`). Over any domain
+  `D : Type` and predicate interpretation `I`, `evalQ` interprets `all` as the dependent product
+  `(x : D) → evalQ ...` (a uniform method solving `P x` for every `x`) and `ex` as the dependent
+  sum `Σ x : D, evalQ ...` (a witness `x : D` paired with a solution of `P x`). `solveQ`
+  constructively compiles every `QProof` into a uniform dependent solution (`soundnessQ`). We
+  derive the core intuitionistic quantifier laws (`qheyting_ex_imp_iff_all_imp`,
+  `qheyting_not_ex_iff_all_not`, `qheyting_ex_not_imp_not_all`), prove soundness for constant-domain
+  Kripke models (`sound_kripke`), and refute the classical De Morgan / drinker principle
+  $\neg(\forall x\, P x) \supset \exists x\, \neg P x$ (`not_qheyting_not_all_to_ex_not`) using the
+  Kripke model over worlds `Option ℕ` (`none ≤ some n`) and domain `ℕ` where `P(k)` holds at
+  `some n` iff `k ≠ n`.
 
 ## Legacy
 
