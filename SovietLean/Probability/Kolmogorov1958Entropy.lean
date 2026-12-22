@@ -4,7 +4,9 @@ public import Mathlib.Analysis.Convex.Jensen
 public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 public import Mathlib.Analysis.Subadditive
 public import Mathlib.Dynamics.Ergodic.MeasurePreserving
+public import Mathlib.MeasureTheory.Constructions.Cylinders
 public import Mathlib.Probability.Independence.Basic
+public import Mathlib.Probability.Kernel.IonescuTulcea.Traj
 public import Mathlib.Probability.ProductMeasure
 
 /-!
@@ -48,13 +50,19 @@ $$h(T) = \sup_{\alpha} h(T, \alpha) \in [0, \infty].$$
 - Convergence of `dynEntropy μ T α n / n` uses Mathlib's Fekete lemma (`Subadditive.tendsto_lim`,
   by Sébastien Gouëzel). The two-sided Bernoulli shift uses Mathlib's infinite product measure
   `Measure.infinitePi` (`Mathlib.Probability.ProductMeasure`).
-- Beyond Kolmogorov's 1958 invariance theorem (`ksEntropy_eq_of_conjugate`), we prove the
-  **Kolmogorov–Sinai generator theorem** (`ksEntropy_eq_of_generator`), compute the exact
-  entropy of arbitrary finite-state two-sided Bernoulli shifts (`ksEntropy_bernoulliShift`) and
-  uniform $k$-shifts (`ksEntropy_uniformBernoulliShift`), and deduce Kolmogorov's resolution of
-  von Neumann's isomorphism problem (`not_conjugate_uniformBernoulliShift`): the uniform $k$-shift
-  and uniform $\ell$-shift are not metrically isomorphic whenever $k \ne \ell$ (in particular,
-  the 2-shift and 3-shift are non-isomorphic).
+- Beyond Kolmogorov's 1958 invariance theorem (`ksEntropy_eq_of_conjugate`), we prove:
+  - **Mod-0 (almost-everywhere) conjugacy invariance** (`ksEntropy_eq_of_modZeroConjugate`) and
+    factor monotonicity (`ksEntropy_le_of_modZeroSemiconjugate`);
+  - the **Kolmogorov–Sinai generator theorem** (`ksEntropy_eq_of_generator`);
+  - the exact entropy of arbitrary finite-state two-sided Bernoulli shifts
+    (`ksEntropy_bernoulliShift`) and uniform $k$-shifts (`ksEntropy_uniformBernoulliShift`),
+    deducing that the uniform $k$-shift and uniform $\ell$-shift ($k \ne \ell$) are not even
+    mod-0 conjugate (`not_modZeroConjugate_uniformBernoulliShift`);
+  - the exact $n$-step entropy (`dynEntropy_markov`), dynamical entropy rate
+    (`dynEntropyRate_markov`), and full Kolmogorov–Sinai metric entropy (`ksEntropy_markovShift`,
+    `ksEntropy_twoSidedMarkovShift`) of stationary finite-state Markov shifts, including an explicit
+    construction of the two-sided stationary Markov measure `markovMeasure` on `ℤ → ι` via the
+    Ionescu–Tulcea theorem (`ProbabilityTheory.Kernel.traj`).
 -/
 
 @[expose] public section
@@ -295,6 +303,16 @@ lemma partEntropy_comp_measurableEquiv {μ : Measure X} {ν : Measure Y} (φ : X
   unfold partEntropy
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [Set.preimage_comp, Measure.real, Measure.real, ← hφ.map_eq, φ.map_apply]
+
+/-- Partition entropy depends only on the almost-everywhere equivalence class of a partition. -/
+lemma partEntropy_congr_ae {μ : Measure X} [Fintype ι] {α β : X → ι} (h : α =ᵐ[μ] β) :
+    partEntropy μ α = partEntropy μ β := by
+  unfold partEntropy
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  have hset : (α ⁻¹' {i} : Set X) =ᵐ[μ] β ⁻¹' {i} := by
+    filter_upwards [h] with x hx
+    simp [hx]
+  rw [Measure.real, Measure.real, measure_congr hset]
 
 /-- Monotonicity under refinement: if `β` refines `α` (i.e. `α = g ∘ β`), then `H(α) ≤ H(β)`. -/
 theorem partEntropy_comp_le (μ : Measure X) [IsFiniteMeasure μ] [Fintype ι] [Fintype κ]
@@ -999,6 +1017,86 @@ theorem ksEntropy_eq_of_conjugate {μ : Measure X} {ν : Measure Y}
   exact le_antisymm (ksEntropy_le_of_conjugate φ.symm (hφ.symm φ) hconj_symm)
     (ksEntropy_le_of_conjugate φ hφ hconj)
 
+/-- Two measure-preserving systems `(X, μ, T)` and `(Y, ν, S)` are **mod-0 conjugate**
+(almost-everywhere metrically isomorphic) if there exist measure-preserving maps `φ : X → Y`
+and `ψ : Y → X` that are almost-everywhere mutual inverses and intertwine `T` and `S` almost
+everywhere. -/
+def IsModZeroConjugate (μ : Measure X) (T : X → X) (ν : Measure Y) (S : Y → Y) : Prop :=
+  ∃ (φ : X → Y) (ψ : Y → X),
+    MeasurePreserving φ μ ν ∧
+    MeasurePreserving ψ ν μ ∧
+    ψ ∘ φ =ᵐ[μ] id ∧
+    φ ∘ ψ =ᵐ[ν] id ∧
+    φ ∘ T =ᵐ[μ] S ∘ φ ∧
+    ψ ∘ S =ᵐ[ν] T ∘ ψ
+
+lemma IsModZeroConjugate.symm {μ : Measure X} {T : X → X} {ν : Measure Y} {S : Y → Y}
+    (h : IsModZeroConjugate μ T ν S) : IsModZeroConjugate ν S μ T := by
+  rcases h with ⟨φ, ψ, hφ, hψ, hψφ, hφψ, hφT, hψS⟩
+  exact ⟨ψ, φ, hψ, hφ, hφψ, hψφ, hψS, hφT⟩
+
+lemma IsModZeroConjugate.of_measurableEquiv {μ : Measure X} {ν : Measure Y}
+    {T : X → X} {S : Y → Y} (φ : X ≃ᵐ Y) (hφ : MeasurePreserving φ μ ν)
+    (hconj : ∀ x, φ (T x) = S (φ x)) :
+    IsModZeroConjugate μ T ν S := by
+  refine ⟨φ, φ.symm, hφ, hφ.symm φ,
+    Filter.Eventually.of_forall fun x ↦ by simp,
+    Filter.Eventually.of_forall fun y ↦ by simp,
+    Filter.Eventually.of_forall fun x ↦ hconj x,
+    Filter.Eventually.of_forall fun y ↦ ?_⟩
+  apply φ.injective
+  simp [hconj]
+
+/-- **Factor monotonicity of Kolmogorov–Sinai entropy (mod-0 semiconjugacy).**
+If `φ : (X, μ, T) → (Y, ν, S)` is a measure-preserving map intertwining `T` and `S` almost
+everywhere (`φ ∘ T =ᵐ[μ] S ∘ φ`), where `T` is measure-preserving and `S` is measurable, then
+`h_ν(S) ≤ h_μ(T)`. -/
+theorem ksEntropy_le_of_modZeroSemiconjugate {μ : Measure X} {ν : Measure Y}
+    {T : X → X} {S : Y → Y} {φ : X → Y}
+    (hT : MeasurePreserving T μ μ) (hS : Measurable S)
+    (hφ : MeasurePreserving φ μ ν) (hconj : φ ∘ T =ᵐ[μ] S ∘ φ) :
+    ksEntropy ν S ≤ ksEntropy μ T := by
+  have hiter : ∀ n : ℕ, φ ∘ T^[n] =ᵐ[μ] S^[n] ∘ φ := by
+    intro n
+    induction n with
+    | zero => exact Filter.EventuallyEq.rfl
+    | succ n ih =>
+      have hshift : (φ ∘ T^[n]) ∘ T =ᵐ[μ] (S^[n] ∘ φ) ∘ T :=
+        hT.quasiMeasurePreserving.ae_eq_comp ih
+      filter_upwards [hshift, hconj] with x hx1 hx2
+      simp only [Function.comp_apply, Function.iterate_succ_apply] at hx1 hx2 ⊢
+      rw [hx1, hx2]
+  refine iSup_le fun k ↦ iSup_le fun β ↦ iSup_le fun hβ ↦ ?_
+  have hpart_eq : ∀ n : ℕ, dynEntropy μ T (β ∘ φ) n = dynEntropy ν S β n := fun n ↦ by
+    unfold dynEntropy
+    have hdyn_ae : dynJoin T (β ∘ φ) n =ᵐ[μ] dynJoin S β n ∘ φ := by
+      have hall : ∀ᵐ x ∂μ, ∀ j : Fin n, φ (T^[j.1] x) = S^[j.1] (φ x) :=
+        ae_all_iff.mpr fun j ↦ hiter j.1
+      filter_upwards [hall] with x hx
+      ext j
+      simp [dynJoin, hx j]
+    rw [partEntropy_congr_ae hdyn_ae]
+    exact partEntropy_comp_measurePreserving hφ (hβ.dynJoin hS n)
+  have hrate_eq : dynEntropyRate μ T (β ∘ φ) = dynEntropyRate ν S β := by
+    unfold dynEntropyRate
+    simp_rw [hpart_eq]
+  rw [← hrate_eq]
+  exact le_iSup_of_le k (le_iSup_of_le (β ∘ φ)
+    (le_iSup_of_le (hβ.comp_measurable hφ.measurable) le_rfl))
+
+/-- **Mod-0 (Almost-Everywhere) Conjugacy Invariance of Kolmogorov–Sinai Entropy.**
+If `(X, μ, T)` and `(Y, ν, S)` are mod-0 conjugate measure-preserving systems, then their
+Kolmogorov–Sinai entropies coincide: `h_μ(T) = h_ν(S)`. -/
+theorem ksEntropy_eq_of_modZeroConjugate {μ : Measure X} {ν : Measure Y}
+    {T : X → X} {S : Y → Y}
+    (hT : MeasurePreserving T μ μ) (hS : MeasurePreserving S ν ν)
+    (hconj : IsModZeroConjugate μ T ν S) :
+    ksEntropy μ T = ksEntropy ν S := by
+  rcases hconj with ⟨φ, ψ, hφ, hψ, _, _, hφT, hψS⟩
+  exact le_antisymm
+    (ksEntropy_le_of_modZeroSemiconjugate hS hT.measurable hψ hψS)
+    (ksEntropy_le_of_modZeroSemiconjugate hT hS.measurable hφ hφT)
+
 end DynamicalEntropy
 
 /-! ### Section 4: The Kolmogorov–Sinai Generator Theorem -/
@@ -1695,6 +1793,1006 @@ theorem not_conjugate_two_three_shift :
         ∀ ω, φ (bernoulliShift (Fin 2) ω) = bernoulliShift (Fin 3) (φ ω) :=
   not_conjugate_uniformBernoulliShift (by decide : (2 : ℕ) ≠ 3)
 
+/-- **Mod-0 Non-Isomorphism of Uniform Bernoulli Shifts (Kolmogorov 1958).**
+For any `k ≠ l` (`k, l ≥ 1`), the uniform `k`-shift and uniform `l`-shift are not even
+mod-0 (almost-everywhere) conjugate. -/
+theorem not_modZeroConjugate_uniformBernoulliShift {k l : ℕ} [NeZero k] [NeZero l]
+    (hkl : k ≠ l) :
+    ¬ IsModZeroConjugate
+        (bernoulliMeasure (uniformMeasure k)) (bernoulliShift (Fin k))
+        (bernoulliMeasure (uniformMeasure l)) (bernoulliShift (Fin l)) := by
+  intro hconj
+  have hent := ksEntropy_eq_of_modZeroConjugate
+    (measurePreserving_bernoulliShift (uniformMeasure k))
+    (measurePreserving_bernoulliShift (uniformMeasure l)) hconj
+  rw [ksEntropy_uniformBernoulliShift k, ksEntropy_uniformBernoulliShift l] at hent
+  have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast NeZero.pos k
+  have hl1 : (1 : ℝ) ≤ l := by exact_mod_cast NeZero.pos l
+  have hlog : Real.log k = Real.log l :=
+    (ENNReal.ofReal_eq_ofReal_iff (Real.log_nonneg hk1) (Real.log_nonneg hl1)).mp hent
+  have hcast : (k : ℝ) = (l : ℝ) :=
+    Real.log_injOn_pos (Set.mem_Ioi.mpr (Nat.cast_pos.mpr (NeZero.pos k)))
+      (Set.mem_Ioi.mpr (Nat.cast_pos.mpr (NeZero.pos l))) hlog
+  exact hkl (Nat.cast_injective hcast)
+
+/-- **Mod-0 non-isomorphism of the uniform 2-shift and 3-shift (Kolmogorov 1958).** -/
+theorem not_modZeroConjugate_two_three_shift :
+    ¬ IsModZeroConjugate
+        (bernoulliMeasure (uniformMeasure 2)) (bernoulliShift (Fin 2))
+        (bernoulliMeasure (uniformMeasure 3)) (bernoulliShift (Fin 3)) :=
+  not_modZeroConjugate_uniformBernoulliShift (by decide : (2 : ℕ) ≠ 3)
+
 end BernoulliShifts
+
+/-! ### Section 6: Finite-state Markov shifts and their exact metric entropy -/
+
+section MarkovShifts
+
+variable {X : Type*} [MeasurableSpace X] {ι : Type*}
+
+/-- A transition matrix `P : ι → ι → ℝ≥0∞` on a finite state space is **stochastic** if every
+row sums to `1`. -/
+def IsStochasticMatrix [Fintype ι] (P : ι → ι → ℝ≥0∞) : Prop :=
+  ∀ i : ι, ∑ j : ι, P i j = 1
+
+/-- A distribution `π : ι → ℝ≥0∞` is **stationary** for `P` if `∑ i, π i = 1` and
+`∑ i, π i * P i j = π j` for every state `j`. -/
+def IsStationaryDist [Fintype ι] (π : ι → ℝ≥0∞) (P : ι → ι → ℝ≥0∞) : Prop :=
+  (∑ i : ι, π i = 1) ∧ ∀ j : ι, ∑ i : ι, π i * P i j = π j
+
+lemma IsStochasticMatrix.le_one [Fintype ι] {P : ι → ι → ℝ≥0∞}
+    (hP : IsStochasticMatrix P) (i j : ι) : P i j ≤ 1 := by
+  rw [← hP i]
+  exact Finset.single_le_sum (fun _ _ ↦ bot_le) (Finset.mem_univ j)
+
+lemma IsStochasticMatrix.ne_top [Fintype ι] {P : ι → ι → ℝ≥0∞}
+    (hP : IsStochasticMatrix P) (i j : ι) : P i j ≠ ⊤ :=
+  ne_top_of_le_ne_top ENNReal.one_ne_top (hP.le_one i j)
+
+lemma IsStochasticMatrix.sum_toReal [Fintype ι] {P : ι → ι → ℝ≥0∞}
+    (hP : IsStochasticMatrix P) (i : ι) : ∑ j : ι, (P i j).toReal = 1 := by
+  rw [← ENNReal.toReal_sum (fun j _ ↦ hP.ne_top i j), hP i, ENNReal.toReal_one]
+
+lemma IsStationaryDist.le_one [Fintype ι] {π : ι → ℝ≥0∞} {P : ι → ι → ℝ≥0∞}
+    (hπ : IsStationaryDist π P) (i : ι) : π i ≤ 1 := by
+  rw [← hπ.1]
+  exact Finset.single_le_sum (fun _ _ ↦ bot_le) (Finset.mem_univ i)
+
+lemma IsStationaryDist.ne_top [Fintype ι] {π : ι → ℝ≥0∞} {P : ι → ι → ℝ≥0∞}
+    (hπ : IsStationaryDist π P) (i : ι) : π i ≠ ⊤ :=
+  ne_top_of_le_ne_top ENNReal.one_ne_top (hπ.le_one i)
+
+lemma IsStationaryDist.sum_toReal [Fintype ι] {π : ι → ℝ≥0∞} {P : ι → ι → ℝ≥0∞}
+    (hπ : IsStationaryDist π P) : ∑ i : ι, (π i).toReal = 1 := by
+  rw [← ENNReal.toReal_sum (fun i _ ↦ hπ.ne_top i), hπ.1, ENNReal.toReal_one]
+
+/-- The Shannon–Markov entropy rate `h(π, P) = -∑_{i, j} π_i P_{ij} log P_{ij}` of a stationary
+Markov chain with stationary distribution `π` and transition matrix `P`. -/
+noncomputable def markovEntropyRate [Fintype ι] (π : ι → ℝ≥0∞) (P : ι → ι → ℝ≥0∞) : ℝ :=
+  ∑ i : ι, ∑ j : ι, (π i).toReal * Real.negMulLog (P i j).toReal
+
+/-- Nonnegativity of the Markov entropy rate: `0 ≤ h(π, P)`. -/
+theorem markovEntropyRate_nonneg [Fintype ι] {π : ι → ℝ≥0∞} {P : ι → ι → ℝ≥0∞}
+    (hP : IsStochasticMatrix P) :
+    0 ≤ markovEntropyRate π P := by
+  refine Finset.sum_nonneg fun i _ ↦ Finset.sum_nonneg fun j _ ↦
+    mul_nonneg ENNReal.toReal_nonneg (Real.negMulLog_nonneg ENNReal.toReal_nonneg ?_)
+  exact (ENNReal.toReal_le_toReal (hP.ne_top i j) ENNReal.one_ne_top).mpr (hP.le_one i j)
+
+/-- Upper bound on the Markov entropy rate: `h(π, P) ≤ log |ι|`. -/
+theorem markovEntropyRate_le_log_card [Fintype ι] {π : ι → ℝ≥0∞} {P : ι → ι → ℝ≥0∞}
+    (hP : IsStochasticMatrix P) (hπ : IsStationaryDist π P) :
+    markovEntropyRate π P ≤ Real.log (Fintype.card ι) := by
+  have huniv_ne : (Finset.univ : Finset ι).Nonempty := by
+    by_contra h
+    rw [Finset.not_nonempty_iff_eq_empty] at h
+    have h1 := hπ.1
+    rw [h, Finset.sum_empty] at h1
+    exact zero_ne_one h1
+  unfold markovEntropyRate
+  calc ∑ i : ι, ∑ j : ι, (π i).toReal * Real.negMulLog (P i j).toReal
+      = ∑ i : ι, (π i).toReal * ∑ j : ι, Real.negMulLog (P i j).toReal := by
+        refine Finset.sum_congr rfl fun i _ ↦ (Finset.mul_sum _ _ _).symm
+    _ ≤ ∑ i : ι, (π i).toReal * Real.log (Fintype.card ι) := by
+        refine Finset.sum_le_sum fun i _ ↦ mul_le_mul_of_nonneg_left ?_ ENNReal.toReal_nonneg
+        simpa [Finset.card_univ] using
+          sum_negMulLog_le_log_card (Finset.univ : Finset ι) huniv_ne
+            (fun j _ ↦ ENNReal.toReal_nonneg) (hP.sum_toReal i)
+    _ = (∑ i : ι, (π i).toReal) * Real.log (Fintype.card ι) := (Finset.sum_mul _ _ _).symm
+    _ = Real.log (Fintype.card ι) := by rw [hπ.sum_toReal, one_mul]
+
+/-- Bernoulli shifts are the special case of Markov shifts with state-independent rows
+`P i j = p j`: `markovEntropyRate π (fun _ j ↦ p j) = ∑ j, η(p j)`. -/
+theorem markovEntropyRate_bernoulli [Fintype ι] {π p : ι → ℝ≥0∞} (hπ1 : ∑ i : ι, π i = 1) :
+    markovEntropyRate π (fun _ j ↦ p j) = ∑ j : ι, Real.negMulLog (p j).toReal := by
+  have hne : ∀ i : ι, π i ≠ ⊤ := fun i ↦
+    ne_top_of_le_ne_top ENNReal.one_ne_top <| by
+      rw [← hπ1]
+      exact Finset.single_le_sum (fun _ _ ↦ bot_le) (Finset.mem_univ i)
+  have hsum : ∑ i : ι, (π i).toReal = 1 := by
+    rw [← ENNReal.toReal_sum (fun i _ ↦ hne i), hπ1, ENNReal.toReal_one]
+  unfold markovEntropyRate
+  simp_rw [← Finset.mul_sum, ← Finset.sum_mul, hsum, one_mul]
+
+/-- Markov cylinder weight `π(w 0) * ∏_{m < n} P(w m, w (m + 1))` of a length-`n + 1` word. -/
+noncomputable def markovWordProb (π : ι → ℝ≥0∞) (P : ι → ι → ℝ≥0∞) {n : ℕ}
+    (w : Fin (n + 1) → ι) : ℝ≥0∞ :=
+  π (w 0) * ∏ m : Fin n, P (w m.castSucc) (w m.succ)
+
+lemma markovWordProb_snoc (π : ι → ℝ≥0∞) (P : ι → ι → ℝ≥0∞) {n : ℕ}
+    (w : Fin (n + 1) → ι) (a : ι) :
+    markovWordProb π P (Fin.snoc (α := fun _ : Fin (n + 2) ↦ ι) w a) =
+      markovWordProb π P w * P (w (Fin.last n)) a := by
+  unfold markovWordProb
+  have h0 : Fin.snoc (α := fun _ : Fin (n + 2) ↦ ι) w a 0 = w 0 := by
+    have h : (0 : Fin (n + 2)) = (0 : Fin (n + 1)).castSucc := rfl
+    rw [h, Fin.snoc_castSucc]
+  rw [h0, Fin.prod_univ_castSucc, mul_assoc]
+  congr 1
+  congr 1
+  · refine Finset.prod_congr rfl fun m _ ↦ ?_
+    have h2 : (m.castSucc : Fin (n + 1)).succ = m.succ.castSucc := by ext; simp
+    rw [Fin.snoc_castSucc, h2, Fin.snoc_castSucc]
+  · have hlast : (Fin.last n).succ = Fin.last (n + 1) := by ext; simp
+    rw [Fin.snoc_castSucc, hlast, Fin.snoc_last]
+
+lemma markovWordProb_cons (π : ι → ℝ≥0∞) (P : ι → ι → ℝ≥0∞) {n : ℕ}
+    (a : ι) (w : Fin (n + 1) → ι) :
+    markovWordProb π P (Fin.cons (α := fun _ : Fin (n + 2) ↦ ι) a w) =
+      π a * P a (w 0) * ∏ m : Fin n, P (w m.castSucc) (w m.succ) := by
+  unfold markovWordProb
+  rw [Fin.cons_zero, Fin.prod_univ_succ, ← mul_assoc]
+  have h0 : (0 : Fin (n + 1)).castSucc = 0 := rfl
+  rw [h0, Fin.cons_zero, Fin.cons_succ]
+  congr 1
+
+lemma markovWordProb_ne_top [Fintype ι] {π : ι → ℝ≥0∞} {P : ι → ι → ℝ≥0∞}
+    (hP : IsStochasticMatrix P) (hπ : IsStationaryDist π P) {n : ℕ}
+    (w : Fin (n + 1) → ι) : markovWordProb π P w ≠ ⊤ := by
+  unfold markovWordProb
+  exact ENNReal.mul_ne_top (hπ.ne_top _) (ENNReal.prod_ne_top fun m _ ↦ hP.ne_top _ _)
+
+lemma sum_markovWordProb_snoc [Fintype ι] {π : ι → ℝ≥0∞} {P : ι → ι → ℝ≥0∞}
+    (hP : IsStochasticMatrix P) {n : ℕ} (w : Fin (n + 1) → ι) :
+    ∑ a : ι, markovWordProb π P (Fin.snoc (α := fun _ : Fin (n + 2) ↦ ι) w a) =
+      markovWordProb π P w := by
+  simp_rw [markovWordProb_snoc, ← Finset.mul_sum]
+  rw [hP (w (Fin.last n)), mul_one]
+
+lemma sum_markovWordProb_cons [Fintype ι] {π : ι → ℝ≥0∞} {P : ι → ι → ℝ≥0∞}
+    (hπ : IsStationaryDist π P) {n : ℕ} (w : Fin (n + 1) → ι) :
+    ∑ a : ι, markovWordProb π P (Fin.cons (α := fun _ : Fin (n + 2) ↦ ι) a w) =
+      markovWordProb π P w := by
+  simp_rw [markovWordProb_cons, ← Finset.sum_mul, hπ.2]
+  rfl
+
+lemma sum_markovWordProb_last_ennreal [Fintype ι] [DecidableEq ι]
+    {π : ι → ℝ≥0∞} {P : ι → ι → ℝ≥0∞} (hπ : IsStationaryDist π P) :
+    ∀ (n : ℕ) (i : ι),
+      ∑ w : Fin (n + 1) → ι, (if w (Fin.last n) = i then markovWordProb π P w else 0) = π i
+  | 0, i => by
+    rw [← (Equiv.funUnique (Fin 1) ι).symm.sum_comp]
+    simp [markovWordProb]
+  | n + 1, i => by
+    have ih := sum_markovWordProb_last_ennreal hπ n
+    rw [← (Fin.snocEquiv (fun _ : Fin (n + 2) ↦ ι)).sum_comp, Fintype.sum_prod_type]
+    have hstep : ∀ (a : ι) (w : Fin (n + 1) → ι),
+        (if Fin.snocEquiv (fun _ : Fin (n + 2) ↦ ι) (a, w) (Fin.last (n + 1)) = i
+          then markovWordProb π P (Fin.snocEquiv (fun _ : Fin (n + 2) ↦ ι) (a, w)) else 0) =
+        (if a = i then markovWordProb π P w * P (w (Fin.last n)) a else 0) := fun a w ↦ by
+      change (if Fin.snoc (α := fun _ : Fin (n + 2) ↦ ι) w a (Fin.last (n + 1)) = i
+        then markovWordProb π P (Fin.snoc (α := fun _ : Fin (n + 2) ↦ ι) w a) else 0) = _
+      rw [Fin.snoc_last, markovWordProb_snoc]
+    simp_rw [hstep]
+    rw [Finset.sum_comm]
+    simp only [Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+    calc ∑ w : Fin (n + 1) → ι, markovWordProb π P w * P (w (Fin.last n)) i
+        = ∑ w : Fin (n + 1) → ι,
+            ∑ k : ι, (if w (Fin.last n) = k then markovWordProb π P w * P k i else 0) := by
+          refine Finset.sum_congr rfl fun w _ ↦ ?_
+          rw [Finset.sum_ite_eq (b := fun k ↦ markovWordProb π P w * P k i)]
+          simp
+      _ = ∑ k : ι, ∑ w : Fin (n + 1) → ι,
+            (if w (Fin.last n) = k then markovWordProb π P w else 0) * P k i := by
+          rw [Finset.sum_comm]
+          refine Finset.sum_congr rfl fun k _ ↦ Finset.sum_congr rfl fun w _ ↦ ?_
+          split_ifs <;> simp
+      _ = ∑ k : ι, π k * P k i := by
+          refine Finset.sum_congr rfl fun k _ ↦ ?_
+          rw [← Finset.sum_mul, ih k]
+      _ = π i := hπ.2 i
+
+lemma sum_negMulLog_markovWordProb [Fintype ι] {π : ι → ℝ≥0∞} {P : ι → ι → ℝ≥0∞}
+    (hP : IsStochasticMatrix P) (hπ : IsStationaryDist π P) :
+    ∀ n : ℕ,
+      ∑ w : Fin (n + 1) → ι, Real.negMulLog (markovWordProb π P w).toReal =
+        (∑ i : ι, Real.negMulLog (π i).toReal) + (n : ℝ) * markovEntropyRate π P
+  | 0 => by
+    rw [← (Equiv.funUnique (Fin 1) ι).symm.sum_comp]
+    simp [markovWordProb]
+  | n + 1 => by
+    classical
+    have ih := sum_negMulLog_markovWordProb hP hπ n
+    rw [← (Fin.snocEquiv (fun _ : Fin (n + 2) ↦ ι)).sum_comp, Fintype.sum_prod_type,
+      Finset.sum_comm]
+    have hstep : ∀ (w : Fin (n + 1) → ι) (a : ι),
+        Real.negMulLog
+          (markovWordProb π P (Fin.snocEquiv (fun _ : Fin (n + 2) ↦ ι) (a, w))).toReal =
+        (P (w (Fin.last n)) a).toReal * Real.negMulLog (markovWordProb π P w).toReal +
+          (markovWordProb π P w).toReal * Real.negMulLog (P (w (Fin.last n)) a).toReal := by
+      intro w a
+      change Real.negMulLog
+        (markovWordProb π P (Fin.snoc (α := fun _ : Fin (n + 2) ↦ ι) w a)).toReal = _
+      rw [markovWordProb_snoc, ENNReal.toReal_mul, Real.negMulLog_mul]
+    simp_rw [hstep, Finset.sum_add_distrib, ← Finset.sum_mul, hP.sum_toReal, one_mul,
+      ← Finset.mul_sum, ih]
+    have hsecond :
+        ∑ w : Fin (n + 1) → ι,
+          (markovWordProb π P w).toReal * ∑ a : ι, Real.negMulLog (P (w (Fin.last n)) a).toReal =
+        markovEntropyRate π P := by
+      calc ∑ w : Fin (n + 1) → ι,
+              (markovWordProb π P w).toReal *
+                ∑ a : ι, Real.negMulLog (P (w (Fin.last n)) a).toReal
+          = ∑ w : Fin (n + 1) → ι, ∑ k : ι,
+              (if w (Fin.last n) = k
+                then (markovWordProb π P w).toReal * ∑ a : ι, Real.negMulLog (P k a).toReal
+                else 0) := by
+            refine Finset.sum_congr rfl fun w _ ↦ by simp
+        _ = ∑ k : ι, (∑ w : Fin (n + 1) → ι,
+              (if w (Fin.last n) = k then markovWordProb π P w else 0).toReal) *
+              ∑ a : ι, Real.negMulLog (P k a).toReal := by
+            rw [Finset.sum_comm]
+            refine Finset.sum_congr rfl fun k _ ↦ ?_
+            rw [Finset.sum_mul]
+            refine Finset.sum_congr rfl fun w _ ↦ ?_
+            split_ifs <;> simp
+        _ = ∑ k : ι, (π k).toReal * ∑ a : ι, Real.negMulLog (P k a).toReal := by
+            refine Finset.sum_congr rfl fun k _ ↦ ?_
+            congr 1
+            rw [← ENNReal.toReal_sum (fun w _ ↦ by
+              split_ifs
+              · exact markovWordProb_ne_top hP hπ w
+              · exact ENNReal.zero_ne_top),
+              sum_markovWordProb_last_ennreal hπ n k]
+        _ = markovEntropyRate π P := by
+            unfold markovEntropyRate
+            refine Finset.sum_congr rfl fun k _ ↦ Finset.mul_sum _ _ _
+    rw [hsecond]
+    push_cast
+    ring
+
+/-- A finite partition `α : X → ι` has stationary Markov finite-dimensional distributions with
+stationary law `π` and transition matrix `P` under `T` if every `(n + 1)`-step dynamical cylinder
+has measure `π(w 0) * ∏_{m < n} P(w m, w (m + 1))`. -/
+def IsMarkovPartition (μ : Measure X) (T : X → X) (α : X → ι)
+    (π : ι → ℝ≥0∞) (P : ι → ι → ℝ≥0∞) : Prop :=
+  ∀ (n : ℕ) (w : Fin (n + 1) → ι),
+    μ (dynJoin T α (n + 1) ⁻¹' {w}) = markovWordProb π P w
+
+/-- **Exact `n`-step dynamical partition entropy of a finite-state Markov shift.**
+For every `n ≥ 1`,
+`H_μ(⋁_{k < n} T⁻ᵏ α) = H(π) + (n - 1) * h(π, P)`. -/
+theorem dynEntropy_markov {μ : Measure X} {T : X → X} [Fintype ι]
+    {α : X → ι} {π : ι → ℝ≥0∞} {P : ι → ι → ℝ≥0∞}
+    (hP : IsStochasticMatrix P) (hπ : IsStationaryDist π P)
+    (hM : IsMarkovPartition μ T α π P) {n : ℕ} (hn : 1 ≤ n) :
+    dynEntropy μ T α n =
+      (∑ i : ι, Real.negMulLog (π i).toReal) + ((n : ℝ) - 1) * markovEntropyRate π P := by
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
+  unfold dynEntropy partEntropy
+  simp_rw [Measure.real, hM m]
+  rw [sum_negMulLog_markovWordProb hP hπ m]
+  push_cast
+  ring
+
+/-- **Dynamical entropy rate of a finite-state Markov shift.**
+`h_μ(T, α) = -∑_{i, j} π_i P_{ij} log P_{ij}`. -/
+theorem dynEntropyRate_markov {μ : Measure X} [IsProbabilityMeasure μ] {T : X → X}
+    (hT : MeasurePreserving T μ μ) [Fintype ι] {α : X → ι} (hα : IsMeasurablePartition α)
+    {π : ι → ℝ≥0∞} {P : ι → ι → ℝ≥0∞}
+    (hP : IsStochasticMatrix P) (hπ : IsStationaryDist π P)
+    (hM : IsMarkovPartition μ T α π P) :
+    dynEntropyRate μ T α = markovEntropyRate π P := by
+  let Hπ : ℝ := ∑ i : ι, Real.negMulLog (π i).toReal
+  let hR : ℝ := markovEntropyRate π P
+  have htend : Tendsto (fun n : ℕ ↦ (Hπ - hR) / (n : ℝ) + hR) atTop (𝓝 (0 + hR)) :=
+    (tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop).add tendsto_const_nhds
+  rw [zero_add] at htend
+  have hcongr : ∀ᶠ n : ℕ in atTop,
+      dynEntropy μ T α n / (n : ℝ) = (Hπ - hR) / (n : ℝ) + hR := by
+    filter_upwards [eventually_ge_atTop 1] with n hn
+    have hn_ne : (n : ℝ) ≠ 0 := (Nat.cast_pos.mpr hn).ne'
+    rw [dynEntropy_markov hP hπ hM hn]
+    change (Hπ + ((n : ℝ) - 1) * hR) / (n : ℝ) = (Hπ - hR) / (n : ℝ) + hR
+    field_simp [hn_ne]
+    ring
+  exact tendsto_nhds_unique (tendsto_dynEntropy_div hT hα) (htend.congr' (hcongr.mono fun _ h ↦ h.symm))
+
+/-- **Kolmogorov–Sinai metric entropy of a finite-state Markov shift with generator `α`.**
+If `T : X ≃ᵐ X` is invertible and measure-preserving and `α` is a generating stationary Markov
+partition with stationary law `π` and transition matrix `P`, then
+`h_μ(T) = ENNReal.ofReal (markovEntropyRate π P)`. -/
+theorem ksEntropy_markovShift {μ : Measure X} [IsProbabilityMeasure μ]
+    (T : X ≃ᵐ X) (hT : MeasurePreserving T μ μ) [Fintype ι] {α : X → ι}
+    (hα : IsMeasurablePartition α) (hgen : IsGenerator T α)
+    {π : ι → ℝ≥0∞} {P : ι → ι → ℝ≥0∞}
+    (hP : IsStochasticMatrix P) (hπ : IsStationaryDist π P)
+    (hM : IsMarkovPartition μ T α π P) :
+    ksEntropy μ T = ENNReal.ofReal (markovEntropyRate π P) := by
+  rw [ksEntropy_eq_of_generator T hT hα hgen, dynEntropyRate_markov hT hα hP hπ hM]
+
+/-! #### Explicit construction of the two-sided stationary finite-state Markov shift -/
+
+section TwoSidedMarkovConstruction
+
+variable [Fintype ι] [MeasurableSpace ι] [DiscreteMeasurableSpace ι]
+
+/-- One-step Markov kernel on finite prefixes `Finset.Iic n → ι`, reading the last coordinate. -/
+noncomputable def markovStepKernel (P : ι → ι → ℝ≥0∞) (n : ℕ) :
+    ProbabilityTheory.Kernel ((i : Finset.Iic n) → ι) ι where
+  toFun x := ∑ j : ι, P (x ⟨n, Finset.mem_Iic.mpr le_rfl⟩) j • Measure.dirac j
+  measurable' := Measurable.of_discrete
+
+lemma isMarkovKernel_markovStepKernel {P : ι → ι → ℝ≥0∞}
+    (hP : IsStochasticMatrix P) (n : ℕ) :
+    ProbabilityTheory.IsMarkovKernel (markovStepKernel P n) where
+  isProbabilityMeasure x := ⟨by
+    change (∑ j : ι, P (x ⟨n, Finset.mem_Iic.mpr le_rfl⟩) j • Measure.dirac j) Set.univ = 1
+    simp only [Measure.finsetSum_apply, Measure.smul_apply, smul_eq_mul, measure_univ, mul_one]
+    exact hP _⟩
+
+/-- One-sided Markov trajectory measure on `ℕ → ι` starting from state `a : ι`, constructed via
+the Ionescu–Tulcea theorem (`ProbabilityTheory.Kernel.traj`). -/
+noncomputable def oneSidedMarkovMeasure (P : ι → ι → ℝ≥0∞)
+    (hP : IsStochasticMatrix P) (a : ι) : Measure (ℕ → ι) :=
+  letI := fun n ↦ isMarkovKernel_markovStepKernel hP n
+  ProbabilityTheory.Kernel.traj (X := fun _ : ℕ ↦ ι) (markovStepKernel P) 0 (fun _ ↦ a)
+
+private lemma isProbabilityMeasure_oneSidedMarkovMeasure (P : ι → ι → ℝ≥0∞)
+    (hP : IsStochasticMatrix P) (a : ι) :
+    IsProbabilityMeasure (oneSidedMarkovMeasure P hP a) := by
+  unfold oneSidedMarkovMeasure
+  let _ := fun n ↦ isMarkovKernel_markovStepKernel hP n
+  infer_instance
+
+private lemma partialTraj_markovStepKernel_singleton [DecidableEq ι]
+    {P : ι → ι → ℝ≥0∞} (hP : IsStochasticMatrix P) (a : ι) :
+    ∀ (n : ℕ) (v : (i : Finset.Iic n) → ι),
+      ProbabilityTheory.Kernel.partialTraj (X := fun _ : ℕ ↦ ι)
+          (markovStepKernel P) 0 n (fun _ ↦ a) {v} =
+        (if v ⟨0, Finset.mem_Iic.mpr (Nat.zero_le n)⟩ = a then 1 else 0) *
+          ∏ m : Fin n, P (v ⟨m.1, Finset.mem_Iic.mpr (by omega)⟩)
+                         (v ⟨m.1 + 1, Finset.mem_Iic.mpr (by omega)⟩)
+  | 0, v => by
+    rw [ProbabilityTheory.Kernel.partialTraj_self, ProbabilityTheory.Kernel.id_apply,
+      Measure.dirac_apply' _ (measurableSet_singleton v)]
+    simp only [Finset.univ_eq_empty, Finset.prod_empty, mul_one, Set.indicator_apply,
+      Set.mem_singleton_iff]
+    have hiff : (fun _ : Finset.Iic 0 ↦ a) = v ↔ v ⟨0, Finset.mem_Iic.mpr le_rfl⟩ = a := by
+      constructor
+      · intro h
+        exact (congrFun h ⟨0, Finset.mem_Iic.mpr le_rfl⟩).symm
+      · intro h
+        ext ⟨k, hk⟩
+        have hk0 : k = 0 := Nat.le_zero.mp (Finset.mem_Iic.mp hk)
+        subst hk0
+        exact h.symm
+    by_cases hv : v ⟨0, Finset.mem_Iic.mpr le_rfl⟩ = a
+    · simp [hv, hiff.mpr hv]
+    · simp [hv, mt hiff.mp hv]
+  | n + 1, v => by
+    let _ := fun k ↦ isMarkovKernel_markovStepKernel hP k
+    have ih := partialTraj_markovStepKernel_singleton hP a n
+    rw [← ProbabilityTheory.Kernel.partialTraj_comp_partialTraj (X := fun _ : ℕ ↦ ι)
+          (Nat.zero_le n) (Nat.le_succ n),
+      ProbabilityTheory.Kernel.comp_apply,
+      Measure.bind_apply (measurableSet_singleton v)
+        (ProbabilityTheory.Kernel.measurable _).aemeasurable,
+      lintegral_fintype]
+    let vpre : (i : Finset.Iic n) → ι := fun i ↦ v ⟨i.1, Finset.mem_Iic.mpr (by
+      have := Finset.mem_Iic.mp i.2; omega)⟩
+    let vlast : ι := v ⟨n + 1, Finset.mem_Iic.mpr le_rfl⟩
+    have hstep : ∀ y : (i : Finset.Iic n) → ι,
+        ProbabilityTheory.Kernel.partialTraj (X := fun _ : ℕ ↦ ι)
+            (markovStepKernel P) n (n + 1) y {v} =
+          (if y = vpre then P (v ⟨n, Finset.mem_Iic.mpr (by omega)⟩) vlast else 0) := by
+      intro y
+      rw [ProbabilityTheory.Kernel.partialTraj_succ_self (X := fun _ : ℕ ↦ ι),
+        ProbabilityTheory.Kernel.map_apply _ (measurable_IicProdIoc (X := fun _ : ℕ ↦ ι)),
+        Measure.map_apply (measurable_IicProdIoc (X := fun _ : ℕ ↦ ι)) (measurableSet_singleton v),
+        ProbabilityTheory.Kernel.prod_apply, ProbabilityTheory.Kernel.id_apply]
+      have hpre : IicProdIoc (X := fun _ : ℕ ↦ ι) n (n + 1) ⁻¹' {v} =
+          ({vpre} : Set ((i : Finset.Iic n) → ι)) ×ˢ
+            ({MeasurableEquiv.piSingleton (X := fun _ : ℕ ↦ ι) n vlast} :
+              Set ((i : Finset.Ioc n (n + 1)) → ι)) := by
+        ext ⟨p, q⟩
+        simp only [Set.mem_preimage, Set.mem_singleton_iff, Set.mem_prod, funext_iff]
+        constructor
+        · intro h
+          refine ⟨fun i ↦ ?_, fun j ↦ ?_⟩
+          · have hi := h ⟨i.1, Finset.mem_Iic.mpr (by have := Finset.mem_Iic.mp i.2; omega)⟩
+            rw [IicProdIoc_def] at hi
+            have hle : i.1 ≤ n := Finset.mem_Iic.mp i.2
+            simpa [hle, vpre] using hi
+          · have hj_mem := Finset.mem_Ioc.mp j.2
+            have hj_eq : j.1 = n + 1 := by omega
+            have hj := h ⟨j.1, Finset.mem_Iic.mpr (by omega)⟩
+            rw [IicProdIoc_def] at hj
+            have hnotle : ¬ j.1 ≤ n := by omega
+            have hq : q j = v ⟨j.1, Finset.mem_Iic.mpr (by omega)⟩ := by simpa [hnotle] using hj
+            rw [hq]
+            have hsing : MeasurableEquiv.piSingleton (X := fun _ : ℕ ↦ ι) n vlast j = vlast := by
+              simp [MeasurableEquiv.piSingleton]
+            rw [hsing]
+            congr 1
+            exact Subtype.ext hj_eq
+        · rintro ⟨hp, hq⟩ ⟨k, hk⟩
+          rw [IicProdIoc_def]
+          by_cases hkn : k ≤ n
+          · simpa [hkn, vpre] using hp ⟨k, Finset.mem_Iic.mpr hkn⟩
+          · have hk_mem := Finset.mem_Iic.mp hk
+            have hk_eq : k = n + 1 := by omega
+            have hq' := hq ⟨k, Finset.mem_Ioc.mpr ⟨by omega, by omega⟩⟩
+            have hsing : MeasurableEquiv.piSingleton (X := fun _ : ℕ ↦ ι) n vlast
+                ⟨k, Finset.mem_Ioc.mpr ⟨by omega, by omega⟩⟩ = vlast := by
+              simp [MeasurableEquiv.piSingleton]
+            simp only [hkn, ↓reduceDIte]
+            rw [hq', hsing]
+            exact congrArg v (Subtype.ext hk_eq.symm)
+      rw [hpre, Measure.prod_prod, Measure.dirac_apply' _ (measurableSet_singleton vpre),
+        ProbabilityTheory.Kernel.map_apply _
+          (MeasurableEquiv.piSingleton (X := fun _ : ℕ ↦ ι) n).measurable,
+        Measure.map_apply (MeasurableEquiv.piSingleton (X := fun _ : ℕ ↦ ι) n).measurable
+          (measurableSet_singleton _)]
+      have hsing_pre : (MeasurableEquiv.piSingleton (X := fun _ : ℕ ↦ ι) n) ⁻¹'
+          {MeasurableEquiv.piSingleton (X := fun _ : ℕ ↦ ι) n vlast} = {vlast} := by
+        ext x
+        simp
+      rw [hsing_pre]
+      simp only [Set.indicator_apply, Set.mem_singleton_iff]
+      by_cases hyv : y = vpre
+      · subst hyv
+        simp only [↓reduceIte, Pi.one_apply, one_mul]
+        change (∑ j : ι, P (vpre ⟨n, Finset.mem_Iic.mpr le_rfl⟩) j • Measure.dirac j) {vlast} = _
+        simp only [Measure.finsetSum_apply, Measure.smul_apply, smul_eq_mul,
+          Measure.dirac_apply' _ (measurableSet_singleton vlast), Set.indicator_apply,
+          Set.mem_singleton_iff, Pi.one_apply, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq',
+          Finset.mem_univ, ↓reduceIte, vpre]
+      · simp [hyv]
+    simp_rw [hstep]
+    simp only [ite_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+    have hmul_comm :
+        ProbabilityTheory.Kernel.partialTraj (X := fun _ : ℕ ↦ ι)
+            (markovStepKernel P) 0 n (fun _ ↦ a) {vpre} *
+          P (v ⟨n, Finset.mem_Iic.mpr (by omega)⟩) vlast =
+        (if v ⟨0, Finset.mem_Iic.mpr (Nat.zero_le (n + 1))⟩ = a then 1 else 0) *
+          ∏ m : Fin (n + 1), P (v ⟨m.1, Finset.mem_Iic.mpr (by omega)⟩)
+                               (v ⟨m.1 + 1, Finset.mem_Iic.mpr (by omega)⟩) := by
+      rw [ih vpre, mul_assoc, Fin.prod_univ_castSucc]
+      rfl
+    rw [mul_comm]
+    simpa [ite_mul] using hmul_comm
+
+private lemma oneSidedMarkovMeasure_prefix [DecidableEq ι] {P : ι → ι → ℝ≥0∞}
+    (hP : IsStochasticMatrix P) (a : ι) (n : ℕ) (w : Fin (n + 1) → ι) :
+    oneSidedMarkovMeasure P hP a {f : ℕ → ι | ∀ k : Fin (n + 1), f k = w k} =
+      (if w 0 = a then 1 else 0) * ∏ m : Fin n, P (w m.castSucc) (w m.succ) := by
+  let _ := fun k ↦ isMarkovKernel_markovStepKernel hP k
+  let v : (i : Finset.Iic n) → ι := fun i ↦ w ⟨i.1, Nat.lt_succ_of_le (Finset.mem_Iic.mp i.2)⟩
+  have hpre : {f : ℕ → ι | ∀ k : Fin (n + 1), f k = w k} =
+      Preorder.frestrictLe n ⁻¹' ({v} : Set ((i : Finset.Iic n) → ι)) := by
+    ext f
+    simp only [Set.mem_ofPred_eq, Set.mem_preimage, Set.mem_singleton_iff, funext_iff,
+      Preorder.frestrictLe]
+    constructor
+    · intro h i
+      exact h ⟨i.1, Nat.lt_succ_of_le (Finset.mem_Iic.mp i.2)⟩
+    · intro h k
+      exact h ⟨k.1, Finset.mem_Iic.mpr (Nat.le_of_lt_succ k.isLt)⟩
+  rw [hpre]
+  have hmap := ProbabilityTheory.Kernel.traj_map_frestrictLe (X := fun _ : ℕ ↦ ι)
+    (κ := markovStepKernel P) 0 n
+  have hmap_apply := congrArg (fun K ↦ K (fun _ : Finset.Iic 0 ↦ a) {v}) hmap
+  rw [ProbabilityTheory.Kernel.map_apply _ (Preorder.measurable_frestrictLe n),
+    Measure.map_apply (Preorder.measurable_frestrictLe n) (measurableSet_singleton v)] at hmap_apply
+  unfold oneSidedMarkovMeasure
+  rw [hmap_apply, partialTraj_markovStepKernel_singleton hP a n v]
+  rfl
+
+/-- Time-reversed transition matrix `P*(i, j) = π(j) P(j, i) / π(i)` (with fallback `P i j` when
+`π i = 0`). -/
+noncomputable def revMatrix (π : ι → ℝ≥0∞) (P : ι → ι → ℝ≥0∞) (i j : ι) : ℝ≥0∞ :=
+  if π i = 0 then P i j else π j * P j i / π i
+
+omit [MeasurableSpace ι] [DiscreteMeasurableSpace ι] in
+lemma isStochasticMatrix_revMatrix {π : ι → ℝ≥0∞} {P : ι → ι → ℝ≥0∞}
+    (hP : IsStochasticMatrix P) (hπ : IsStationaryDist π P) :
+    IsStochasticMatrix (revMatrix π P) := by
+  intro i
+  unfold revMatrix
+  by_cases hi : π i = 0
+  · simp [hi, hP i]
+  · simp only [hi, ↓reduceIte, div_eq_mul_inv]
+    rw [← Finset.sum_mul, hπ.2 i, ← div_eq_mul_inv]
+    exact ENNReal.div_self hi (hπ.ne_top i)
+
+omit [MeasurableSpace ι] [DiscreteMeasurableSpace ι] in
+private lemma mul_revMatrix {π : ι → ℝ≥0∞} {P : ι → ι → ℝ≥0∞}
+    (hπ : IsStationaryDist π P) (i j : ι) :
+    π i * revMatrix π P i j = π j * P j i := by
+  unfold revMatrix
+  by_cases hi : π i = 0
+  · simp only [hi, ↓reduceIte, zero_mul]
+    have hle : π j * P j i ≤ ∑ k : ι, π k * P k i :=
+      Finset.single_le_sum (f := fun k ↦ π k * P k i) (fun _ _ ↦ bot_le) (Finset.mem_univ j)
+    rw [hπ.2 i, hi] at hle
+    exact (le_antisymm hle bot_le).symm
+  · simp only [hi, ↓reduceIte]
+    exact ENNReal.mul_div_cancel hi (hπ.ne_top i)
+
+/-- Gluing a forward trajectory `ℕ → ι` and a backward trajectory `ℕ → ι` into a two-sided
+sequence `ℤ → ι`. -/
+def glueTwoSided (p : (ℕ → ι) × (ℕ → ι)) : ℤ → ι :=
+  fun z ↦ if 0 ≤ z then p.1 z.toNat else p.2 (-z).toNat
+
+omit [Fintype ι] [DiscreteMeasurableSpace ι] in
+private lemma measurable_glueTwoSided : Measurable (glueTwoSided (ι := ι)) := by
+  refine measurable_pi_iff.mpr fun z ↦ ?_
+  by_cases hz : 0 ≤ z
+  · have h : (fun p : (ℕ → ι) × (ℕ → ι) ↦ glueTwoSided p z) = fun p ↦ p.1 z.toNat := by
+      ext p; simp [glueTwoSided, hz]
+    rw [h]
+    exact (measurable_pi_apply z.toNat).comp measurable_fst
+  · have h : (fun p : (ℕ → ι) × (ℕ → ι) ↦ glueTwoSided p z) = fun p ↦ p.2 (-z).toNat := by
+      ext p; simp [glueTwoSided, hz]
+    rw [h]
+    exact (measurable_pi_apply (-z).toNat).comp measurable_snd
+
+/-- The stationary two-sided Markov measure on `ℤ → ι` with stationary law `π` and transition
+matrix `P`, constructed by gluing forward (`P`) and time-reversed (`revMatrix π P`) Ionescu–Tulcea
+trajectories conditioned on the time-0 state. -/
+noncomputable def markovMeasure (π : ι → ℝ≥0∞) (P : ι → ι → ℝ≥0∞)
+    (hP : IsStochasticMatrix P) (hπ : IsStationaryDist π P) : Measure (ℤ → ι) :=
+  ∑ a : ι, π a •
+    ((oneSidedMarkovMeasure P hP a).prod
+      (oneSidedMarkovMeasure (revMatrix π P) (isStochasticMatrix_revMatrix hP hπ) a)).map
+      glueTwoSided
+
+instance instIsProbabilityMeasure_markovMeasure (π : ι → ℝ≥0∞) (P : ι → ι → ℝ≥0∞)
+    (hP : IsStochasticMatrix P) (hπ : IsStationaryDist π P) :
+    IsProbabilityMeasure (markovMeasure π P hP hπ) where
+  measure_univ := by
+    unfold markovMeasure
+    simp only [Measure.finsetSum_apply, Measure.smul_apply, smul_eq_mul]
+    have h1 : ∀ a : ι,
+        (((oneSidedMarkovMeasure P hP a).prod
+          (oneSidedMarkovMeasure (revMatrix π P) (isStochasticMatrix_revMatrix hP hπ) a)).map
+          glueTwoSided) Set.univ = 1 := fun a ↦ by
+      have := isProbabilityMeasure_oneSidedMarkovMeasure P hP a
+      have := isProbabilityMeasure_oneSidedMarkovMeasure (revMatrix π P)
+        (isStochasticMatrix_revMatrix hP hπ) a
+      rw [Measure.map_apply measurable_glueTwoSided MeasurableSet.univ, Set.preimage_univ,
+        measure_univ]
+    simp_rw [h1, mul_one]
+    exact hπ.1
+
+/-- Contiguous integer block cylinder `{ω : ℤ → ι | ∀ k : Fin (n + 1), ω (a + k) = w k}`. -/
+private def intBlock (a : ℤ) (n : ℕ) (w : Fin (n + 1) → ι) : Set (ℤ → ι) :=
+  {ω | ∀ k : Fin (n + 1), ω (a + k) = w k}
+
+private lemma measurableSet_intBlock (a : ℤ) (n : ℕ) (w : Fin (n + 1) → ι) :
+    MeasurableSet (intBlock a n w) := by
+  have h : intBlock a n w = ⋂ k : Fin (n + 1), (fun ω : ℤ → ι ↦ ω (a + k)) ⁻¹' {w k} := by
+    ext ω; simp [intBlock]
+  rw [h]
+  exact MeasurableSet.iInter fun k ↦ (measurable_pi_apply (a + k)) (measurableSet_singleton _)
+
+omit [MeasurableSpace ι] [DiscreteMeasurableSpace ι] in
+private lemma telescope_revMatrix {π : ι → ℝ≥0∞} {P : ι → ι → ℝ≥0∞}
+    (hπ : IsStationaryDist π P) :
+    ∀ (L : ℕ) (u : Fin (L + 1) → ι),
+      π (u (Fin.last L)) *
+          ∏ m : Fin L, revMatrix π P (u ⟨L - m.1, by omega⟩) (u ⟨L - (m.1 + 1), by omega⟩) =
+        π (u 0) * ∏ m : Fin L, P (u m.castSucc) (u m.succ)
+  | 0, u => by simp
+  | L + 1, u => by
+    let u' : Fin (L + 1) → ι := fun k ↦ u k.castSucc
+    have ih := telescope_revMatrix hπ L u'
+    rw [Fin.prod_univ_succ, ← mul_assoc]
+    have h0 : (⟨L + 1 - (0 : Fin (L + 1)).1, by omega⟩ : Fin (L + 2)) = Fin.last (L + 1) := by
+      ext; simp
+    have h1 : (⟨L + 1 - ((0 : Fin (L + 1)).1 + 1), by omega⟩ : Fin (L + 2)) =
+        (Fin.last L).castSucc := by
+      ext; simp
+    rw [h0, h1, mul_revMatrix hπ]
+    have htail :
+        ∏ m : Fin L, revMatrix π P (u ⟨L + 1 - m.succ.1, by omega⟩)
+          (u ⟨L + 1 - (m.succ.1 + 1), by omega⟩) =
+        ∏ m : Fin L, revMatrix π P (u' ⟨L - m.1, by omega⟩)
+          (u' ⟨L - (m.1 + 1), by omega⟩) := by
+      refine Finset.prod_congr rfl fun m _ ↦ ?_
+      congr 1 <;> (simp only [u', Fin.castSucc]; congr 1; ext; dsimp; omega)
+    rw [htail]
+    calc (π (u (Fin.last L).castSucc) * P (u (Fin.last L).castSucc) (u (Fin.last (L + 1)))) *
+            ∏ m : Fin L, revMatrix π P (u' ⟨L - m.1, by omega⟩) (u' ⟨L - (m.1 + 1), by omega⟩)
+        = (π (u' (Fin.last L)) *
+            ∏ m : Fin L, revMatrix π P (u' ⟨L - m.1, by omega⟩) (u' ⟨L - (m.1 + 1), by omega⟩)) *
+            P (u (Fin.last L).castSucc) (u (Fin.last (L + 1))) := by
+          simp only [u']; ring
+      _ = (π (u' 0) * ∏ m : Fin L, P (u' m.castSucc) (u' m.succ)) *
+            P (u (Fin.last L).castSucc) (u (Fin.last (L + 1))) := by rw [ih]
+      _ = π (u 0) * ∏ m : Fin (L + 1), P (u m.castSucc) (u m.succ) := by
+          rw [mul_assoc, Fin.prod_univ_castSucc]
+          rfl
+
+private lemma markovMeasure_block_containing_zero [DecidableEq ι]
+    {π : ι → ℝ≥0∞} {P : ι → ι → ℝ≥0∞}
+    (hP : IsStochasticMatrix P) (hπ : IsStationaryDist π P)
+    (L R n : ℕ) (hLR : L + R = n) (w : Fin (n + 1) → ι) :
+    markovMeasure π P hP hπ (intBlock (-(L : ℤ)) n w) = markovWordProb π P w := by
+  subst hLR
+  let wf : Fin (R + 1) → ι := fun k ↦ w ⟨L + k.1, by omega⟩
+  let Af : Set (ℕ → ι) := {f | ∀ k : Fin (R + 1), f k = wf k}
+  let Bb : Set (ℕ → ι) := {g | ∀ k : Fin L, g (k.1 + 1) = w ⟨L - (k.1 + 1), by omega⟩}
+  have hpre : glueTwoSided ⁻¹' intBlock (-(L : ℤ)) (L + R) w = Af ×ˢ Bb := by
+    ext ⟨f, g⟩
+    simp only [Set.mem_preimage, intBlock, Set.mem_ofPred_eq, Set.mem_prod, Af, Bb, wf]
+    constructor
+    · intro h
+      refine ⟨fun k ↦ ?_, fun k ↦ ?_⟩
+      · have hk := h ⟨L + k.1, by omega⟩
+        have hz : 0 ≤ -(L : ℤ) + ((L + k.1 : ℕ) : ℤ) := by omega
+        have hnat : (-(L : ℤ) + ((L + k.1 : ℕ) : ℤ)).toNat = k.1 := by omega
+        dsimp only [glueTwoSided] at hk
+        simp only [hz, ↓reduceIte, hnat] at hk
+        exact hk
+      · have hk := h ⟨L - (k.1 + 1), by omega⟩
+        have hz : ¬ (0 ≤ -(L : ℤ) + ((L - (k.1 + 1) : ℕ) : ℤ)) := by omega
+        have hnat : (-(-(L : ℤ) + ((L - (k.1 + 1) : ℕ) : ℤ))).toNat = k.1 + 1 := by omega
+        dsimp only [glueTwoSided] at hk
+        simp only [hz, ↓reduceIte, hnat] at hk
+        exact hk
+    · rintro ⟨hf, hg⟩ k
+      by_cases hkL : L ≤ k.1
+      · have hz : 0 ≤ -(L : ℤ) + (k.1 : ℤ) := by omega
+        have hnat : (-(L : ℤ) + (k.1 : ℤ)).toNat = k.1 - L := by omega
+        dsimp only [glueTwoSided]
+        simp only [hz, ↓reduceIte, hnat]
+        have := hf ⟨k.1 - L, by omega⟩
+        convert this using 2
+        ext; dsimp; omega
+      · have hz : ¬ (0 ≤ -(L : ℤ) + (k.1 : ℤ)) := by omega
+        have hnat : (-(-(L : ℤ) + (k.1 : ℤ))).toNat = (L - k.1 - 1) + 1 := by omega
+        dsimp only [glueTwoSided]
+        simp only [hz, ↓reduceIte, hnat]
+        have := hg ⟨L - k.1 - 1, by omega⟩
+        convert this using 2
+        ext; dsimp; omega
+  have hBb_meas : ∀ a : ι,
+      oneSidedMarkovMeasure (revMatrix π P) (isStochasticMatrix_revMatrix hP hπ) a Bb =
+        ∏ m : Fin L, revMatrix π P
+          (if m.1 = 0 then a else w ⟨L - m.1, by omega⟩)
+          (w ⟨L - (m.1 + 1), by omega⟩) := by
+    intro a
+    let wb : ι → Fin (L + 1) → ι := fun b k ↦
+      if k.1 = 0 then b else w ⟨L - k.1, by omega⟩
+    have hsplit : Bb = ⋃ b : ι, {g : ℕ → ι | ∀ k : Fin (L + 1), g k = wb b k} := by
+      ext g
+      simp only [Bb, Set.mem_ofPred_eq, Set.mem_iUnion, wb]
+      constructor
+      · intro hg
+        refine ⟨g 0, fun k ↦ ?_⟩
+        by_cases hk0 : k.1 = 0
+        · simp [hk0]
+        · simp only [hk0, ↓reduceIte]
+          have hk1 : (k.1 - 1) + 1 = k.1 := by omega
+          have hgw := hg ⟨k.1 - 1, by omega⟩
+          have hidx : (⟨L - ((k.1 - 1) + 1), by omega⟩ : Fin (L + R + 1)) =
+              ⟨L - k.1, by omega⟩ := Fin.ext (by simp [hk1])
+          exact (congrArg g hk1.symm).trans (hgw.trans (congrArg w hidx))
+      · rintro ⟨b, hb⟩ k
+        have := hb ⟨k.1 + 1, by omega⟩
+        simpa using this
+    have hdisj : Pairwise (Disjoint on fun b : ι ↦
+        {g : ℕ → ι | ∀ k : Fin (L + 1), g k = wb b k}) := by
+      intro b₁ b₂ hne
+      refine Set.disjoint_left.mpr fun g h₁ h₂ ↦ hne ?_
+      have e1 := h₁ 0
+      have e2 := h₂ 0
+      simp only [wb, Fin.val_zero, ↓reduceIte] at e1 e2
+      exact e1.symm.trans e2
+    have hmeas_b : ∀ b : ι, MeasurableSet {g : ℕ → ι | ∀ k : Fin (L + 1), g k = wb b k} :=
+      fun b ↦ by
+        have h : {g : ℕ → ι | ∀ k : Fin (L + 1), g k = wb b k} =
+            ⋂ k : Fin (L + 1), (fun g : ℕ → ι ↦ g k) ⁻¹' {wb b k} := by
+          ext g; simp
+        rw [h]
+        exact MeasurableSet.iInter fun k ↦ (measurable_pi_apply _) (measurableSet_singleton _)
+    rw [hsplit, measure_iUnion hdisj hmeas_b, tsum_fintype]
+    simp_rw [oneSidedMarkovMeasure_prefix]
+    have hwb0 : ∀ b : ι, wb b 0 = b := fun b ↦ by simp [wb]
+    simp_rw [hwb0]
+    simp only [ite_mul, one_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+    refine Finset.prod_congr rfl fun m _ ↦ ?_
+    simp only [wb, Fin.val_castSucc, Fin.val_succ, Nat.add_eq_zero_iff, one_ne_zero, and_false,
+      ↓reduceIte]
+  unfold markovMeasure
+  simp only [Measure.finsetSum_apply, Measure.smul_apply, smul_eq_mul]
+  have hterm : ∀ a : ι,
+      π a * (((oneSidedMarkovMeasure P hP a).prod
+        (oneSidedMarkovMeasure (revMatrix π P) (isStochasticMatrix_revMatrix hP hπ) a)).map
+        glueTwoSided) (intBlock (-(L : ℤ)) (L + R) w) =
+      if w ⟨L, by omega⟩ = a then
+        π (w ⟨L, by omega⟩) *
+          (∏ m : Fin R, P (wf m.castSucc) (wf m.succ)) *
+          (∏ m : Fin L, revMatrix π P (w ⟨L - m.1, by omega⟩) (w ⟨L - (m.1 + 1), by omega⟩))
+      else 0 := by
+    intro a
+    have := isProbabilityMeasure_oneSidedMarkovMeasure P hP a
+    have := isProbabilityMeasure_oneSidedMarkovMeasure (revMatrix π P)
+      (isStochasticMatrix_revMatrix hP hπ) a
+    rw [Measure.map_apply measurable_glueTwoSided (measurableSet_intBlock _ _ _),
+      hpre, Measure.prod_prod, oneSidedMarkovMeasure_prefix hP a R wf, hBb_meas a]
+    have hwf0 : wf 0 = w ⟨L, by omega⟩ := by simp [wf]
+    rw [hwf0]
+    by_cases ha : w ⟨L, by omega⟩ = a
+    · subst ha
+      simp only [↓reduceIte, one_mul, mul_assoc]
+      congr 2
+      refine Finset.prod_congr rfl fun m _ ↦ ?_
+      split_ifs with hm0
+      · simp [hm0]
+      · rfl
+    · simp [ha]
+  simp_rw [hterm]
+  simp only [Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
+  let u : Fin (L + 1) → ι := fun k ↦ w ⟨k.1, by omega⟩
+  have htel := telescope_revMatrix hπ L u
+  have hmul :
+      π (w ⟨L, by omega⟩) * (∏ m : Fin R, P (wf m.castSucc) (wf m.succ)) *
+          (∏ m : Fin L, revMatrix π P (w ⟨L - m.1, by omega⟩) (w ⟨L - (m.1 + 1), by omega⟩)) =
+        (π (u (Fin.last L)) *
+          ∏ m : Fin L, revMatrix π P (u ⟨L - m.1, by omega⟩) (u ⟨L - (m.1 + 1), by omega⟩)) *
+          ∏ m : Fin R, P (wf m.castSucc) (wf m.succ) := by
+    simp only [u, Fin.last]
+    ring
+  rw [hmul, htel, mul_assoc]
+  unfold markovWordProb
+  congr 1
+  rw [Fin.prod_univ_add (a := L) (b := R) (fun m : Fin (L + R) ↦ P (w m.castSucc) (w m.succ))]
+  rfl
+
+private lemma markovMeasure_block_strip_left {π : ι → ℝ≥0∞} {P : ι → ι → ℝ≥0∞}
+    (hP : IsStochasticMatrix P) (hπ : IsStationaryDist π P) {a : ℤ} {n : ℕ}
+    (hprev : ∀ v : Fin (n + 2) → ι,
+      markovMeasure π P hP hπ (intBlock (a - 1) (n + 1) v) = markovWordProb π P v)
+    (w : Fin (n + 1) → ι) :
+    markovMeasure π P hP hπ (intBlock a n w) = markovWordProb π P w := by
+  have hunion : intBlock a n w =
+      ⋃ b : ι, intBlock (a - 1) (n + 1) (Fin.cons (α := fun _ : Fin (n + 2) ↦ ι) b w) := by
+    ext ω
+    simp only [intBlock, Set.mem_ofPred_eq, Set.mem_iUnion]
+    constructor
+    · intro h
+      refine ⟨ω (a - 1), fun k ↦ ?_⟩
+      refine Fin.cases ?_ (fun j ↦ ?_) k
+      · simp
+      · have hj : a - 1 + ((j.succ : Fin (n + 2)) : ℤ) = a + (j : ℤ) := by
+          simp only [Fin.val_succ]; push_cast; ring
+        rw [hj, Fin.cons_succ]
+        exact h j
+    · rintro ⟨b, hb⟩ j
+      have hj := hb j.succ
+      have hidx : a - 1 + ((j.succ : Fin (n + 2)) : ℤ) = a + (j : ℤ) := by
+        simp only [Fin.val_succ]; push_cast; ring
+      rwa [hidx, Fin.cons_succ] at hj
+  have hdisj : Pairwise (Disjoint on fun b : ι ↦
+      intBlock (a - 1) (n + 1) (Fin.cons (α := fun _ : Fin (n + 2) ↦ ι) b w)) := by
+    intro b₁ b₂ hne
+    refine Set.disjoint_left.mpr fun ω h₁ h₂ ↦ hne ?_
+    have e1 := h₁ 0
+    have e2 := h₂ 0
+    simp only [Fin.val_zero, Nat.cast_zero, add_zero, Fin.cons_zero] at e1 e2
+    exact e1.symm.trans e2
+  rw [hunion, measure_iUnion hdisj (fun b ↦ measurableSet_intBlock _ _ _), tsum_fintype]
+  simp_rw [hprev]
+  exact sum_markovWordProb_cons hπ w
+
+private lemma markovMeasure_block_strip_right {π : ι → ℝ≥0∞} {P : ι → ι → ℝ≥0∞}
+    (hP : IsStochasticMatrix P) (hπ : IsStationaryDist π P) {a : ℤ} {n : ℕ}
+    (hprev : ∀ v : Fin (n + 2) → ι,
+      markovMeasure π P hP hπ (intBlock a (n + 1) v) = markovWordProb π P v)
+    (w : Fin (n + 1) → ι) :
+    markovMeasure π P hP hπ (intBlock a n w) = markovWordProb π P w := by
+  have hunion : intBlock a n w =
+      ⋃ b : ι, intBlock a (n + 1) (Fin.snoc (α := fun _ : Fin (n + 2) ↦ ι) w b) := by
+    ext ω
+    simp only [intBlock, Set.mem_ofPred_eq, Set.mem_iUnion]
+    constructor
+    · intro h
+      refine ⟨ω (a + (n + 1 : ℕ)), fun k ↦ ?_⟩
+      refine Fin.lastCases ?_ (fun j ↦ ?_) k
+      · simp
+      · simp only [Fin.val_castSucc, Fin.snoc_castSucc]
+        exact h j
+    · rintro ⟨b, hb⟩ j
+      have hj := hb j.castSucc
+      simpa [Fin.snoc_castSucc] using hj
+  have hdisj : Pairwise (Disjoint on fun b : ι ↦
+      intBlock a (n + 1) (Fin.snoc (α := fun _ : Fin (n + 2) ↦ ι) w b)) := by
+    intro b₁ b₂ hne
+    refine Set.disjoint_left.mpr fun ω h₁ h₂ ↦ hne ?_
+    have e1 := h₁ (Fin.last (n + 1))
+    have e2 := h₂ (Fin.last (n + 1))
+    simp only [Fin.snoc_last] at e1 e2
+    exact e1.symm.trans e2
+  rw [hunion, measure_iUnion hdisj (fun b ↦ measurableSet_intBlock _ _ _), tsum_fintype]
+  simp_rw [hprev]
+  exact sum_markovWordProb_snoc hP w
+
+/-- Exact finite-dimensional cylinder formula for `markovMeasure` on every contiguous block
+`[a, a + n]` in `ℤ` (independent of the starting index `a`). -/
+theorem markovMeasure_block {π : ι → ℝ≥0∞} {P : ι → ι → ℝ≥0∞}
+    (hP : IsStochasticMatrix P) (hπ : IsStationaryDist π P)
+    (a : ℤ) (n : ℕ) (w : Fin (n + 1) → ι) :
+    markovMeasure π P hP hπ {ω | ∀ k : Fin (n + 1), ω (a + k) = w k} = markovWordProb π P w := by
+  classical
+  change markovMeasure π P hP hπ (intBlock a n w) = markovWordProb π P w
+  by_cases ha0 : 0 ≤ a
+  · have hstep : ∀ (m : ℕ) (k : ℕ) (v : Fin (k + 1) → ι),
+        markovMeasure π P hP hπ (intBlock (m : ℤ) k v) = markovWordProb π P v := by
+      intro m
+      induction m with
+      | zero =>
+        intro k v
+        simpa using markovMeasure_block_containing_zero hP hπ 0 k k (zero_add k) v
+      | succ m ih =>
+        intro k v
+        apply markovMeasure_block_strip_left hP hπ (fun u ↦ ?_) v
+        have hsub : ((m + 1 : ℕ) : ℤ) - 1 = (m : ℤ) := by push_cast; ring
+        rw [hsub]
+        exact ih (k + 1) u
+    have ha_eq : (a.toNat : ℤ) = a := Int.toNat_of_nonneg ha0
+    rw [← ha_eq]
+    exact hstep a.toNat n w
+  · by_cases han : 0 ≤ a + (n : ℤ)
+    · let L : ℕ := (-a).toNat
+      let R : ℕ := (a + (n : ℤ)).toNat
+      have hL : -(L : ℤ) = a := by omega
+      have hLR : L + R = n := by omega
+      rw [← hL]
+      exact markovMeasure_block_containing_zero hP hπ L R n hLR w
+    · have hstep : ∀ (d : ℕ) (k : ℕ) (hd : a + ((k + d : ℕ) : ℤ) = 0) (v : Fin (k + 1) → ι),
+          markovMeasure π P hP hπ (intBlock a k v) = markovWordProb π P v := by
+        intro d
+        induction d with
+        | zero =>
+          intro k hd v
+          have hL : -(k : ℤ) = a := by omega
+          rw [← hL]
+          exact markovMeasure_block_containing_zero hP hπ k 0 k (add_zero k) v
+        | succ d ih =>
+          intro k hd v
+          apply markovMeasure_block_strip_right hP hπ (fun u ↦ ?_) v
+          exact ih (k + 1) (by omega) u
+      exact hstep (-(a + (n : ℤ))).toNat n (by omega) w
+
+/-- The two-sided shift `bernoulliShift ι` preserves the stationary Markov measure
+`markovMeasure π P hP hπ`. -/
+theorem measurePreserving_bernoulliShift_markovMeasure {π : ι → ℝ≥0∞} {P : ι → ι → ℝ≥0∞}
+    (hP : IsStochasticMatrix P) (hπ : IsStationaryDist π P) :
+    MeasurePreserving (bernoulliShift ι) (markovMeasure π P hP hπ) (markovMeasure π P hP hπ) where
+  measurable := (bernoulliShift ι).measurable
+  map_eq := by
+    classical
+    refine Measure.ext_of_generateFrom_of_iUnion
+      (measurableCylinders (fun _ : ℤ ↦ ι))
+      (fun _ ↦ Set.univ)
+      generateFrom_measurableCylinders.symm
+      isPiSystem_measurableCylinders
+      (Set.iUnion_const Set.univ)
+      (fun _ ↦ univ_mem_measurableCylinders _)
+      (fun _ ↦ measure_ne_top _ _)
+      fun S hS ↦ ?_
+    rw [mem_measurableCylinders] at hS
+    rcases hS with ⟨J, E, _, rfl⟩
+    let M : ℕ := J.sup Int.natAbs
+    have hJM : ∀ z ∈ J, -(M : ℤ) ≤ z ∧ z ≤ (M : ℤ) := fun z hz ↦ by
+      have hle : z.natAbs ≤ M := Finset.le_sup hz
+      omega
+    let res : (Fin (2 * M + 1) → ι) → ((j : J) → ι) := fun w j ↦
+      w ⟨(j.1 + (M : ℤ)).toNat, by have := hJM j.1 j.2; omega⟩
+    let W : Finset (Fin (2 * M + 1) → ι) := Finset.univ.filter (fun w ↦ res w ∈ E)
+    have hcyl_eq : cylinder (α := fun _ : ℤ ↦ ι) J E =
+        ⋃ w ∈ W, intBlock (-(M : ℤ)) (2 * M) w := by
+      ext ω
+      simp only [cylinder, Set.mem_preimage, Set.mem_iUnion, W, Finset.mem_filter,
+        Finset.mem_univ, true_and, intBlock, Set.mem_ofPred_eq]
+      constructor
+      · intro hω
+        let w : Fin (2 * M + 1) → ι := fun k ↦ ω (-(M : ℤ) + k)
+        refine ⟨w, ?_, fun _ ↦ rfl⟩
+        have hres : res w = J.restrict ω := by
+          ext j
+          have := hJM j.1 j.2
+          have hidx : -(M : ℤ) + (((j.1 + (M : ℤ)).toNat : ℕ) : ℤ) = j.1 := by omega
+          change ω (-(M : ℤ) + (((j.1 + (M : ℤ)).toNat : ℕ) : ℤ)) = ω j.1
+          rw [hidx]
+        rwa [hres]
+      · rintro ⟨w, hwE, hω⟩
+        have hres : J.restrict ω = res w := by
+          ext j
+          have := hJM j.1 j.2
+          have hidx : -(M : ℤ) + (((j.1 + (M : ℤ)).toNat : ℕ) : ℤ) = j.1 := by omega
+          have hwj := hω ⟨(j.1 + (M : ℤ)).toNat, by omega⟩
+          change ω j.1 = w ⟨(j.1 + (M : ℤ)).toNat, by omega⟩
+          exact (congrArg ω hidx.symm).trans hwj
+        rwa [hres]
+    have hdisj : Pairwise (Disjoint on fun w : Fin (2 * M + 1) → ι ↦
+        intBlock (-(M : ℤ)) (2 * M) w) := by
+      intro w₁ w₂ hne
+      refine Set.disjoint_left.mpr fun ω h₁ h₂ ↦ hne ?_
+      ext k
+      exact (h₁ k).symm.trans (h₂ k)
+    have hmeas_cyl : MeasurableSet (cylinder (α := fun _ : ℤ ↦ ι) J E) := by
+      rw [hcyl_eq]
+      exact Finset.measurableSet_biUnion W fun w _ ↦ measurableSet_intBlock _ _ _
+    rw [Measure.map_apply (bernoulliShift ι).measurable hmeas_cyl, hcyl_eq, Set.preimage_iUnion₂]
+    have hshift_block : ∀ w : Fin (2 * M + 1) → ι,
+        bernoulliShift ι ⁻¹' intBlock (-(M : ℤ)) (2 * M) w =
+          intBlock (-(M : ℤ) + 1) (2 * M) w := fun w ↦ by
+      ext ω
+      simp only [Set.mem_preimage, intBlock, Set.mem_ofPred_eq, bernoulliShift_apply]
+      refine forall_congr' fun k ↦ ?_
+      have hidx : -(M : ℤ) + (k : ℤ) + 1 = -(M : ℤ) + 1 + (k : ℤ) := by ring
+      rw [hidx]
+    simp_rw [hshift_block]
+    have hdisj' : Pairwise (Disjoint on fun w : Fin (2 * M + 1) → ι ↦
+        intBlock (-(M : ℤ) + 1) (2 * M) w) := by
+      intro w₁ w₂ hne
+      refine Set.disjoint_left.mpr fun ω h₁ h₂ ↦ hne ?_
+      ext k
+      exact (h₁ k).symm.trans (h₂ k)
+    rw [measure_biUnion_finset (fun w₁ _ w₂ _ hne ↦ hdisj' hne)
+          (fun w _ ↦ measurableSet_intBlock _ _ _),
+        measure_biUnion_finset (fun w₁ _ w₂ _ hne ↦ hdisj hne)
+          (fun w _ ↦ measurableSet_intBlock _ _ _)]
+    refine Finset.sum_congr rfl fun w _ ↦ ?_
+    change markovMeasure π P hP hπ {ω | ∀ k : Fin (2 * M + 1), ω (-(M : ℤ) + 1 + k) = w k} =
+      markovMeasure π P hP hπ {ω | ∀ k : Fin (2 * M + 1), ω (-(M : ℤ) + k) = w k}
+    rw [markovMeasure_block hP hπ, markovMeasure_block hP hπ]
+
+/-- The time-zero coordinate partition `bernoulliCoord ι` on `(ℤ → ι, markovMeasure π P hP hπ)`
+satisfies the Markov cylinder formula `IsMarkovPartition`. -/
+theorem isMarkovPartition_bernoulliCoord_markovMeasure {π : ι → ℝ≥0∞} {P : ι → ι → ℝ≥0∞}
+    (hP : IsStochasticMatrix P) (hπ : IsStationaryDist π P) :
+    IsMarkovPartition (markovMeasure π P hP hπ) (bernoulliShift ι) (bernoulliCoord ι) π P := by
+  intro n w
+  have hpre : dynJoin (bernoulliShift ι) (bernoulliCoord ι) (n + 1) ⁻¹' {w} =
+      {ω : ℤ → ι | ∀ k : Fin (n + 1), ω (0 + k) = w k} := by
+    ext ω
+    simp [dynJoin, bernoulliCoord, bernoulliShift_iterate_apply, funext_iff]
+  rw [hpre]
+  exact markovMeasure_block hP hπ 0 n w
+
+/-- **Exact Kolmogorov–Sinai Metric Entropy of a Finite-State Two-Sided Markov Shift.**
+For any stochastic transition matrix `P` and stationary distribution `π` on a finite discrete
+measurable space `ι`, the two-sided stationary Markov shift
+`(ℤ → ι, markovMeasure π P hP hπ, bernoulliShift ι)` has Kolmogorov–Sinai metric entropy
+`h(T) = -∑_{i, j} π_i P_{ij} log P_{ij}`. -/
+theorem ksEntropy_twoSidedMarkovShift {π : ι → ℝ≥0∞} {P : ι → ι → ℝ≥0∞}
+    (hP : IsStochasticMatrix P) (hπ : IsStationaryDist π P) :
+    ksEntropy (markovMeasure π P hP hπ) (bernoulliShift ι) =
+      ENNReal.ofReal (markovEntropyRate π P) :=
+  ksEntropy_markovShift (bernoulliShift ι)
+    (measurePreserving_bernoulliShift_markovMeasure hP hπ)
+    (IsMeasurablePartition.of_measurable (measurable_pi_apply 0))
+    (isGenerator_bernoulliCoord ι)
+    hP hπ
+    (isMarkovPartition_bernoulliCoord_markovMeasure hP hπ)
+
+end TwoSidedMarkovConstruction
+
+end MarkovShifts
 
 end SovietLean.Kolmogorov1958

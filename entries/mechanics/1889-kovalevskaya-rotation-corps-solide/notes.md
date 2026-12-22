@@ -73,6 +73,12 @@ The translated opening sections (§1–§2, pp. 177–191) proceed in two stages
 | §2, Eq. (4) — elimination formulas for $r^2$, $c_0 r\gamma''$, $c_0^2 \gamma''^2$ | `eq4_r_sq`, `eq4_c₀_r_γ''`, `eq4_c₀_sq_γ''_sq` | proved |
 | §2, Eqs. (5') and (6) — quartic $R(x)$, bivariate $R_1(x_1, x_2)$ and $R(x_1, x_2)$ identities | `eq5'_relation`, `eq6_identity` | proved |
 | §2, Eq. (14) — $-4(dx_1/dt)^2 = R(x_1) + (x_1 - x_2)^2\xi_1$ and companions | `eq14_dx₁_sq`, `eq14_dx₂_sq`, `eq14_dx₁_mul_dx₂` | proved |
+| §2, Eqs. (7)–(10) — discriminant $W^2$, $\xi_1, \xi_2$, separation quadratic and Vieta relations for $s_1, s_2$ | `eq7_Wsq_factor`, `eq8_xi_roots`, `eq9_sepQuad_roots`, `sepQuad_vieta`, `eq10_Wsq_eq` | proved |
+| §2, Eqs. (12)–(13) — cubic resolvent $S(s) = 4s^3 - g_2 s - g_3$ and Euler differential relations for $s_1, s_2$ | `eq12_phi3_s₁`, `eq12_phi3_s₂`, `eq13_euler_diff_s₁`, `eq13_euler_diff_s₂`, `eq13_div_form` | proved |
+| §2, Eq. (15) — separated genus-2 hyperelliptic ODEs $(s_1 - s_2)^2(ds_i/dt)^2 = \Phi_5(s_i)$ and Rosenhain Abel–Jacobi system | `eq15_separated_odes`, `eq15_rosenhain_abel_jacobi`, `eq15_rosenhain_div` | proved |
+| §1, Eqs. (3)–(5) & p. 180 — Laurent leading-order balance system, $3\times 3$ determinant $2(4 + p_0^2 + q_0^2 + r_0^2)$, and inertia relation | `LeadingBalance`, `leadingGammaMatrix_det`, `LeadingBalance.omega_sq`, `LeadingBalance.eq4`, `LeadingBalance.eq5`, `LeadingBalance.inertia_sq` | proved |
+| §1, p. 182 — symmetric top ($A = B$) leading balances I & II, one-parameter Kovalevskaya family, and $A = 2C \Rightarrow z_0 = 0$ | `LeadingBalance.symmetric_r₀_mul_g₂`, `leadingBalance_sol1_general`, `leadingBalance_kovalevskaya_family`, `leadingBalance_kovalevskaya_forces_z₀_eq_zero`, `leadingBalance_sol2` | proved |
+| §1, p. 183 — $6\times 6$ Kowalevski resonance matrix determinant for general $A = B$, Kovalevskaya $A = B = 2C$, Solution II, and exponent classification | `kowalevskiMatrix`, `kowalevskiMatrix_det_sol1_general`, `kowalevskiMatrix_det_kovalevskaya`, `kowalevskiMatrix_det_kovalevskaya_roots`, `kowalevskiMatrix_det_sol2_z₀_zero`, `kowalevski_exponents_classification` | proved |
 
 How the formal statements match the paper:
 
@@ -103,10 +109,29 @@ How the formal statements match the paper:
   as $k^2$ with $k$ real. `ξ₁_mul_ξ₂_eq` and `kovalevskayaIntegral_nonneg` verify that for real
   states $(p, q, \gamma, \gamma')$, the complex product $\xi_1 \xi_2$ equals the sum of two real
   squares and is therefore nonnegative.
-- **What is not yet formalized.** The Painlevé/Laurent-series classification of §1 (showing that
-  five arbitrary constants force Euler, Lagrange, or Kovalevskaya), the introduction of the
-  separation variables $s_1, s_2$ and the differential transformation (13) → (15), and the
-  hyperelliptic / Rosenhain theta-function integration of §3 onwards are not formalized.
+- **Separation of variables (7)–(15) without branch cuts.** The algebraic and differential
+  reduction from `eq14_dx₁_sq` / `eq14_dx₂_sq` / `eq14_dx₁_mul_dx₂` to the genus-2 hyperelliptic
+  equations (15) is carried out via the separation quadratic `sepQuad`, the cubic resolvent
+  `phi3` ($S(s) = 4s^3 - g_2 s - g_3$), and the quintic `phi5` ($\Phi_5(s) = -S(s)(s - k_1)(s - k_2)$).
+  `eq15_separated_odes` proves $(s_1 - s_2)^2(ds_1/dt)^2 = \Phi_5(s_1)$ and
+  $(s_1 - s_2)^2(ds_2/dt)^2 = \Phi_5(s_2)$ directly from `KovalevskayaAt`, the four integrals, and
+  `sepQuad = 0` without assuming $R(x_i) \neq 0$ or $S(s_i) \neq 0$; `eq15_rosenhain_abel_jacobi`
+  and `eq15_rosenhain_div` then give Kovalevskaya's Rosenhain / Abel–Jacobi form (15).
+- **§1 Laurent-series / Kowalevski exponent analysis.** `LeadingBalance` formalizes §1 Eq. (3)
+  with `Mg` retained explicitly. `kowalevskiMatrix` formalizes the $6\times 6$ linearized
+  recurrence matrix on p. 183 (with the sign erratum in the $x_0, y_0, z_0$ terms of the first
+  three rows corrected). At Solution I for a symmetric body ($A = B, y_0 = z_0 = 0$), its
+  determinant factors as
+  $$C(m + 1)(m - 2)(m - 3)(m - 4)(Am - 2A + 2C)(Am + A - 2C),$$
+  whose two non-universal roots $2 - 2C/A$ and $2C/A - 1$ are both nonnegative integers if and only
+  if $A = 2C$ (Kovalevskaya) or $A = C$ (spherical), as proved in
+  `kowalevski_exponents_classification`. At $A = 2C$, `leadingBalance_kovalevskaya_forces_z₀_eq_zero`
+  proves that Solution I forces $z_0 = 0$ and frees $p_0 = c, q_0 = \varepsilon i c$, along which
+  `kowalevskiMatrix_det_kovalevskaya` yields $4C^3 m(m + 1)(m - 1)(m - 2)(m - 3)(m - 4)$ with exact
+  roots $\{-1, 0, 1, 2, 3, 4\}$.
+- **What is not yet formalized.** The explicit integration of (15) via Weierstrass elliptic
+  functions and Rosenhain two-variable theta functions in §3 and the remaining sections
+  (pp. 191–232) is not yet translated or formalized.
 
 ## Remarks on the text
 

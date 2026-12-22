@@ -39,6 +39,10 @@ lean:
       decl: SovietLean.Kolmogorov1958.tendsto_dynEntropy_div
     - label: Metric isomorphism invariance of Kolmogorov–Sinai entropy
       decl: SovietLean.Kolmogorov1958.ksEntropy_eq_of_conjugate
+    - label: Factor monotonicity of Kolmogorov–Sinai entropy (mod-0 semiconjugacy)
+      decl: SovietLean.Kolmogorov1958.ksEntropy_le_of_modZeroSemiconjugate
+    - label: Mod-0 (almost-everywhere) conjugacy invariance of Kolmogorov–Sinai entropy
+      decl: SovietLean.Kolmogorov1958.ksEntropy_eq_of_modZeroConjugate
     - label: Kolmogorov–Sinai generator theorem
       decl: SovietLean.Kolmogorov1958.ksEntropy_eq_of_generator
     - label: Exact entropy of a finite-state two-sided Bernoulli shift
@@ -49,8 +53,22 @@ lean:
       decl: SovietLean.Kolmogorov1958.not_conjugate_uniformBernoulliShift
     - label: Non-isomorphism of the uniform 2-shift and 3-shift
       decl: SovietLean.Kolmogorov1958.not_conjugate_two_three_shift
+    - label: Mod-0 non-isomorphism of uniform k-shifts and l-shifts (k ≠ l)
+      decl: SovietLean.Kolmogorov1958.not_modZeroConjugate_uniformBernoulliShift
+    - label: Mod-0 non-isomorphism of the uniform 2-shift and 3-shift
+      decl: SovietLean.Kolmogorov1958.not_modZeroConjugate_two_three_shift
+    - label: Upper bound h(π, P) ≤ log |ι| on the Markov entropy rate
+      decl: SovietLean.Kolmogorov1958.markovEntropyRate_le_log_card
+    - label: Reduction of Markov entropy rate to Bernoulli entropy
+      decl: SovietLean.Kolmogorov1958.markovEntropyRate_bernoulli
+    - label: Exact n-step dynamical entropy of a finite-state Markov shift
+      decl: SovietLean.Kolmogorov1958.dynEntropy_markov
+    - label: Dynamical entropy rate of a finite-state Markov shift
+      decl: SovietLean.Kolmogorov1958.dynEntropyRate_markov
+    - label: Kolmogorov–Sinai entropy of a finite-state Markov shift with generator
+      decl: SovietLean.Kolmogorov1958.ksEntropy_markovShift
+    - label: Exact Kolmogorov–Sinai entropy of the two-sided finite-state Markov shift
+      decl: SovietLean.Kolmogorov1958.ksEntropy_twoSidedMarkovShift
 contributors: [Michal Shavit]
 help_wanted: >
-  Extend isomorphism invariance to mod-0 (almost-everywhere) conjugacies of Lebesgue spaces,
-  compute the metric entropy of finite-state Markov shifts, and record the exact theorem and
-  section numbering from the 1958 Doklady scan in the Lean labels.
+  Record the exact theorem and section numbering from the 1958 Doklady scan in the Lean labels.

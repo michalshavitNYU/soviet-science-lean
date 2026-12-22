@@ -5,6 +5,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Mathlib.Analysis.Calculus.MeanValue
 public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 /-!
 # Kovalevskaya (1889), *Sur le problème de la rotation d'un corps solide autour d'un point fixe*
@@ -90,6 +91,16 @@ that lead to the separation of variables into genus-2 hyperelliptic (Rosenhain) 
 | §2, Eq. (4) — eliminate `r`, `γ''` | `eq4_r_sq`, `eq4_c₀_r_γ''`, `eq4_c₀_sq_γ''_sq` | proved |
 | §2, Eqs. (5'), (6) — `R`, `R₁` identities | `eq5'_relation`, `eq6_identity` | proved |
 | §2, Eq. (14) — `-4 (dx₁/dt)²` etc. | `eq14_dx₁_sq`, `eq14_dx₂_sq`, `eq14_dx₁_mul_dx₂` | proved |
+| §2, Eqs. (7)–(10) — `W²`, `ξ`, `s₁, s₂` | `eq7_Wsq_factor`, `eq8_xi_roots`, `eq9_sepQuad_roots` | proved |
+| §2, Eq. (10) — `W²` via `s₁, s₂` | `sepQuad_vieta`, `eq10_Wsq_eq` | proved |
+| §2, Eqs. (12)–(13) — `Φ₃`, Euler diff. | `eq12_phi3_s₁`, `eq13_euler_diff_s₁`, `eq13_div_form` | proved |
+| §2, Eq. (15) — hyperelliptic ODEs | `eq15_separated_odes`, `eq15_rosenhain_abel_jacobi` | proved |
+| §1, Eqs. (3)–(5) — leading balance | `LeadingBalance`, `LeadingBalance.omega_sq`, `LeadingBalance.eq4` | proved |
+| §1, p. 180 — inertia relation | `LeadingBalance.inertia_sq`, `LeadingBalance.symmetric_r₀_mul_g₂` | proved |
+| §1, p. 182 — symmetric top balances | `leadingBalance_sol1_general`, `leadingBalance_kovalevskaya_family` | proved |
+| §1, p. 182 — `z₀ = 0` & Sol. II | `leadingBalance_kovalevskaya_forces_z₀_eq_zero`, `leadingBalance_sol2` | proved |
+| §1, p. 183 — 6×6 Kowalevski det. | `kowalevskiMatrix_det_sol1_general`, `kowalevskiMatrix_det_kovalevskaya` | proved |
+| §1, p. 183 — exponent classification | `kowalevskiMatrix_det_kovalevskaya_roots`, `kowalevski_exponents_classification` | proved |
 
 Notes on matching the source:
 * In §1 Eq. (1) we combine `M * g` into a single real constant `Mg` (as Kovalevskaya herself writes
@@ -674,5 +685,962 @@ theorem eq14_dx₁_mul_dx₂ {c₀ l l₁ k : ℝ} {p q r γ γ' γ'' : ℝ → 
       -((r t : ℂ) * x₁ p q t + (c₀ : ℂ) * (γ'' t : ℂ)) *
         ((r t : ℂ) * x₂ p q t + (c₀ : ℂ) * (γ'' t : ℂ)) * hI2 +
       x₁ p q t * x₂ p q t * h1 + (x₁ p q t + x₂ p q t) * h2 + h3
+
+/-! ### §2, Eqs. (7)–(15): Separation of variables into genus-2 hyperelliptic equations -/
+
+/-- Derivative `R'(x) = -4 x³ + 12 l₁ x + 4 l c₀` of Kovalevskaya's quartic `R(x)` (§2, p. 189). -/
+def RpolyDeriv (c₀ l l₁ x : ℂ) : ℂ :=
+  -4 * x ^ 3 + 12 * l₁ * x + 4 * l * c₀
+
+/-- `RpolyDeriv` is the complex derivative of `Rpoly`. -/
+theorem hasDerivAt_Rpoly (c₀ l l₁ k x : ℂ) :
+    HasDerivAt (Rpoly c₀ l l₁ k) (RpolyDeriv c₀ l l₁ x) x := by
+  have h := (((((hasDerivAt_id x).pow 4).neg).add
+    (((hasDerivAt_id x).pow 2).const_mul (6 * l₁))).add
+    ((hasDerivAt_id x).const_mul (4 * l * c₀))).add (hasDerivAt_const x (c₀ ^ 2)) |>.sub
+    (hasDerivAt_const x (k ^ 2))
+  have hfun : Rpoly c₀ l l₁ k =
+      ((((-id ^ 4 + fun y ↦ 6 * l₁ * (id ^ 2) y) + fun y ↦ 4 * l * c₀ * id y) +
+        fun _ ↦ c₀ ^ 2) - fun _ ↦ k ^ 2) := rfl
+  rw [hfun]
+  convert h using 1
+  unfold RpolyDeriv
+  simp only [id_eq, Nat.cast_ofNat]
+  norm_num
+  ring
+
+/-- The discriminant expression `W² = (R₁(x₁, x₂) + k² (x₁ - x₂)²)² - 4 k² R(x₁) R(x₂)`
+(§2, Eq. (7), p. 187). -/
+def Wsq (c₀ l l₁ k x₁ x₂ : ℂ) : ℂ :=
+  (R1poly c₀ l l₁ k x₁ x₂ + k ^ 2 * (x₁ - x₂) ^ 2) ^ 2 -
+    4 * k ^ 2 * Rpoly c₀ l l₁ k x₁ * Rpoly c₀ l l₁ k x₂
+
+/-- §2, Eq. (7) (p. 187): factorization of `W²` via identity (6):
+`W² = (R₁ - k²(x₁ - x₂)² - 2 k R(x₁, x₂))(R₁ - k²(x₁ - x₂)² + 2 k R(x₁, x₂))`. -/
+theorem eq7_Wsq_factor (c₀ l l₁ k x₁ x₂ : ℂ) :
+    Wsq c₀ l l₁ k x₁ x₂ =
+      (R1poly c₀ l l₁ k x₁ x₂ - k ^ 2 * (x₁ - x₂) ^ 2 - 2 * k * R2poly c₀ l l₁ k x₁ x₂) *
+      (R1poly c₀ l l₁ k x₁ x₂ - k ^ 2 * (x₁ - x₂) ^ 2 + 2 * k * R2poly c₀ l l₁ k x₁ x₂) := by
+  unfold Wsq
+  linear_combination -4 * k ^ 2 * eq6_identity c₀ l l₁ k x₁ x₂
+
+/-- §2, Eq. (8) (p. 187): solving the quadratic system (5') for `ξ₁` and `ξ₂` in terms of
+`W = R(x₁) ξ₂ - R(x₂) ξ₁`. -/
+theorem eq8_xi_roots {c₀ l l₁ k x₁ x₂ ξ₁ ξ₂ : ℂ}
+    (hξ : ξ₁ * ξ₂ = k ^ 2)
+    (h5' : Rpoly c₀ l l₁ k x₂ * ξ₁ + Rpoly c₀ l l₁ k x₁ * ξ₂ +
+      R1poly c₀ l l₁ k x₁ x₂ + k ^ 2 * (x₁ - x₂) ^ 2 = 0) :
+    let W := Rpoly c₀ l l₁ k x₂ * ξ₁ - Rpoly c₀ l l₁ k x₁ * ξ₂
+    W ^ 2 = Wsq c₀ l l₁ k x₁ x₂ ∧
+    2 * Rpoly c₀ l l₁ k x₂ * ξ₁ = -(R1poly c₀ l l₁ k x₁ x₂ + k ^ 2 * (x₁ - x₂) ^ 2 - W) ∧
+    2 * Rpoly c₀ l l₁ k x₁ * ξ₂ = -(R1poly c₀ l l₁ k x₁ x₂ + k ^ 2 * (x₁ - x₂) ^ 2 + W) := by
+  dsimp only
+  unfold Wsq
+  refine ⟨?_, ?_, ?_⟩
+  · linear_combination
+      (Rpoly c₀ l l₁ k x₂ * ξ₁ + Rpoly c₀ l l₁ k x₁ * ξ₂ -
+        R1poly c₀ l l₁ k x₁ x₂ - k ^ 2 * (x₁ - x₂) ^ 2) * h5' -
+      4 * Rpoly c₀ l l₁ k x₁ * Rpoly c₀ l l₁ k x₂ * hξ
+  · linear_combination h5'
+  · linear_combination h5'
+
+/-- Kovalevskaya's separation quadratic in `s` (§2, p. 188):
+`(x₁ - x₂)² (s - l₁ / 2)² - R(x₁, x₂) (s - l₁ / 2) - R₁(x₁, x₂) / 4`. -/
+noncomputable def sepQuad (c₀ l l₁ k x₁ x₂ s : ℂ) : ℂ :=
+  (x₁ - x₂) ^ 2 * (s - l₁ / 2) ^ 2 - R2poly c₀ l l₁ k x₁ x₂ * (s - l₁ / 2) -
+    R1poly c₀ l l₁ k x₁ x₂ / 4
+
+/-- §2, Eq. (9) (p. 188): Kovalevskaya's separation variables `s₁, s₂` defined by
+`s₁,₂ = (R(x₁, x₂) ∓ r₁ r₂) / (2 (x₁ - x₂)²) + l₁ / 2` (with `r₁² = R(x₁)`, `r₂² = R(x₂)`)
+are the two roots of `sepQuad`, and satisfy Vieta's relations and `(x₁ - x₂)² (s₂ - s₁) = r₁ r₂`. -/
+theorem eq9_sepQuad_roots {c₀ l l₁ k x₁ x₂ r₁ r₂ s₁ s₂ : ℂ}
+    (hr₁ : r₁ ^ 2 = Rpoly c₀ l l₁ k x₁) (hr₂ : r₂ ^ 2 = Rpoly c₀ l l₁ k x₂)
+    (hx : x₁ ≠ x₂)
+    (hs₁ : s₁ = (R2poly c₀ l l₁ k x₁ x₂ - r₁ * r₂) / (2 * (x₁ - x₂) ^ 2) + l₁ / 2)
+    (hs₂ : s₂ = (R2poly c₀ l l₁ k x₁ x₂ + r₁ * r₂) / (2 * (x₁ - x₂) ^ 2) + l₁ / 2) :
+    sepQuad c₀ l l₁ k x₁ x₂ s₁ = 0 ∧
+    sepQuad c₀ l l₁ k x₁ x₂ s₂ = 0 ∧
+    (x₁ - x₂) ^ 2 * (s₁ + s₂ - l₁) = R2poly c₀ l l₁ k x₁ x₂ ∧
+    4 * (x₁ - x₂) ^ 2 * (s₁ - l₁ / 2) * (s₂ - l₁ / 2) = -R1poly c₀ l l₁ k x₁ x₂ ∧
+    (x₁ - x₂) ^ 2 * (s₂ - s₁) = r₁ * r₂ := by
+  have hx0 : x₁ - x₂ ≠ 0 := sub_ne_zero.mpr hx
+  have h6 := eq6_identity c₀ l l₁ k x₁ x₂
+  have hrr : (r₁ * r₂) ^ 2 = Rpoly c₀ l l₁ k x₁ * Rpoly c₀ l l₁ k x₂ := by
+    linear_combination r₂ ^ 2 * hr₁ + Rpoly c₀ l l₁ k x₁ * hr₂
+  have hu1 : s₁ - l₁ / 2 = (R2poly c₀ l l₁ k x₁ x₂ - r₁ * r₂) / (2 * (x₁ - x₂) ^ 2) := by
+    linear_combination hs₁
+  have hu2 : s₂ - l₁ / 2 = (R2poly c₀ l l₁ k x₁ x₂ + r₁ * r₂) / (2 * (x₁ - x₂) ^ 2) := by
+    linear_combination hs₂
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · unfold sepQuad
+    rw [hu1]
+    field_simp [hx0]
+    linear_combination 4 * hrr + 4 * h6
+  · unfold sepQuad
+    rw [hu2]
+    field_simp [hx0]
+    linear_combination 4 * hrr + 4 * h6
+  · rw [hs₁, hs₂]
+    field_simp [hx0]
+    ring
+  · rw [hu1, hu2]
+    field_simp [hx0]
+    linear_combination -4 * hrr - 4 * h6
+  · rw [hs₁, hs₂]
+    field_simp [hx0]
+    ring
+
+/-- Vieta's formulas for any two distinct roots `s₁ ≠ s₂` of `sepQuad c₀ l l₁ k x₁ x₂ s = 0`. -/
+theorem sepQuad_vieta {c₀ l l₁ k x₁ x₂ s₁ s₂ : ℂ}
+    (h₁ : sepQuad c₀ l l₁ k x₁ x₂ s₁ = 0) (h₂ : sepQuad c₀ l l₁ k x₁ x₂ s₂ = 0)
+    (hne : s₁ ≠ s₂) :
+    (x₁ - x₂) ^ 2 * (s₁ + s₂ - l₁) = R2poly c₀ l l₁ k x₁ x₂ ∧
+    4 * (x₁ - x₂) ^ 2 * (s₁ - l₁ / 2) * (s₂ - l₁ / 2) = -R1poly c₀ l l₁ k x₁ x₂ ∧
+    ((x₁ - x₂) ^ 2 * (s₂ - s₁)) ^ 2 = Rpoly c₀ l l₁ k x₁ * Rpoly c₀ l l₁ k x₂ := by
+  unfold sepQuad at h₁ h₂
+  have hdiff : (s₁ - s₂) * ((x₁ - x₂) ^ 2 * (s₁ + s₂ - l₁) - R2poly c₀ l l₁ k x₁ x₂) = 0 := by
+    linear_combination h₁ - h₂
+  have hsum : (x₁ - x₂) ^ 2 * (s₁ + s₂ - l₁) = R2poly c₀ l l₁ k x₁ x₂ :=
+    sub_eq_zero.mp ((mul_eq_zero.mp hdiff).resolve_left (sub_ne_zero.mpr hne))
+  have hprod : 4 * (x₁ - x₂) ^ 2 * (s₁ - l₁ / 2) * (s₂ - l₁ / 2) = -R1poly c₀ l l₁ k x₁ x₂ := by
+    linear_combination -4 * h₁ + (4 * s₁ - 2 * l₁) * hsum
+  have hdisc : ((x₁ - x₂) ^ 2 * (s₂ - s₁)) ^ 2 =
+      Rpoly c₀ l l₁ k x₁ * Rpoly c₀ l l₁ k x₂ := by
+    have h6 := eq6_identity c₀ l l₁ k x₁ x₂
+    linear_combination
+      -h6 + ((x₁ - x₂) ^ 2 * (s₁ + s₂ - l₁) + R2poly c₀ l l₁ k x₁ x₂) * hsum -
+      (x₁ - x₂) ^ 2 * hprod
+  exact ⟨hsum, hprod, hdisc⟩
+
+/-- §2, Eq. (10) (p. 188): factorization of `W²` in terms of `s₁, s₂` and `k₁ = (l₁ + k)/2`,
+`k₂ = (l₁ - k)/2`:
+`W² = 16 (x₁ - x₂)⁴ (s₁ - k₁)(s₂ - k₁)(s₁ - k₂)(s₂ - k₂)`. -/
+theorem eq10_Wsq_eq {c₀ l l₁ k x₁ x₂ s₁ s₂ : ℂ}
+    (hsum : (x₁ - x₂) ^ 2 * (s₁ + s₂ - l₁) = R2poly c₀ l l₁ k x₁ x₂)
+    (hprod : 4 * (x₁ - x₂) ^ 2 * (s₁ - l₁ / 2) * (s₂ - l₁ / 2) = -R1poly c₀ l l₁ k x₁ x₂) :
+    Wsq c₀ l l₁ k x₁ x₂ =
+      16 * (x₁ - x₂) ^ 4 * (s₁ - (l₁ + k) / 2) * (s₂ - (l₁ + k) / 2) *
+        (s₁ - (l₁ - k) / 2) * (s₂ - (l₁ - k) / 2) := by
+  rw [eq7_Wsq_factor]
+  have hf1 : R1poly c₀ l l₁ k x₁ x₂ - k ^ 2 * (x₁ - x₂) ^ 2 - 2 * k * R2poly c₀ l l₁ k x₁ x₂ =
+      -4 * (x₁ - x₂) ^ 2 * (s₁ - (l₁ - k) / 2) * (s₂ - (l₁ - k) / 2) := by
+    linear_combination hprod + 2 * k * hsum
+  have hf2 : R1poly c₀ l l₁ k x₁ x₂ - k ^ 2 * (x₁ - x₂) ^ 2 + 2 * k * R2poly c₀ l l₁ k x₁ x₂ =
+      -4 * (x₁ - x₂) ^ 2 * (s₁ - (l₁ + k) / 2) * (s₂ - (l₁ + k) / 2) := by
+    linear_combination hprod - 2 * k * hsum
+  rw [hf1, hf2]
+  ring
+
+/-- Weierstrass invariant `g₂ = k² - c₀² + 3 l₁²` of the quartic `R(x)` (§2, Eq. (12), p. 188). -/
+def weierstrassG2 (c₀ l₁ k : ℂ) : ℂ :=
+  k ^ 2 - c₀ ^ 2 + 3 * l₁ ^ 2
+
+/-- Weierstrass invariant `g₃ = l₁ (k² - c₀² - l₁²) + l² c₀²` of the quartic `R(x)`
+(§2, Eq. (12), p. 188). -/
+def weierstrassG3 (c₀ l l₁ k : ℂ) : ℂ :=
+  l₁ * (k ^ 2 - c₀ ^ 2 - l₁ ^ 2) + l ^ 2 * c₀ ^ 2
+
+/-- Kovalevskaya's cubic resolvent polynomial `S(s) = 4 s³ - g₂ s - g₃` (§2, Eq. (12), p. 188). -/
+def phi3 (c₀ l l₁ k s : ℂ) : ℂ :=
+  4 * s ^ 3 - weierstrassG2 c₀ l₁ k * s - weierstrassG3 c₀ l l₁ k
+
+/-- Kovalevskaya's genus-2 hyperelliptic quintic polynomial
+`Φ₅(s) = -S(s)(s - k₁)(s - k₂)` with `k₁ = (l₁ + k)/2`, `k₂ = (l₁ - k)/2`
+(denoted `R₁(s)` on p. 190 of §2). -/
+noncomputable def phi5 (c₀ l l₁ k s : ℂ) : ℂ :=
+  -phi3 c₀ l l₁ k s * (s - (l₁ + k) / 2) * (s - (l₁ - k) / 2)
+
+/-- Numerator `R(x₁) - (x₁ - x₂) R'(x₁) / 4` in Euler's addition formula (§2, p. 189). -/
+noncomputable def eulerCoeffA (c₀ l l₁ k x₁ x₂ : ℂ) : ℂ :=
+  Rpoly c₀ l l₁ k x₁ - (x₁ - x₂) * RpolyDeriv c₀ l l₁ x₁ / 4
+
+/-- Numerator `R(x₂) + (x₁ - x₂) R'(x₂) / 4` in Euler's addition formula (§2, p. 189). -/
+noncomputable def eulerCoeffB (c₀ l l₁ k x₁ x₂ : ℂ) : ℂ :=
+  Rpoly c₀ l l₁ k x₂ + (x₁ - x₂) * RpolyDeriv c₀ l l₁ x₂ / 4
+
+/-- §2, p. 189 (Euler–Weierstrass cubic identity for `s₁`): if `r₁² = R(x₁)`, `r₂² = R(x₂)`, and
+`2 (x₁ - x₂)² (s₁ - l₁ / 2) = R(x₁, x₂) - r₁ r₂`, then
+`(A_R r₂ - B_R r₁)² = (x₁ - x₂)⁶ S(s₁)`. -/
+theorem eq12_phi3_s₁ {c₀ l l₁ k x₁ x₂ r₁ r₂ s₁ : ℂ}
+    (hr₁ : r₁ ^ 2 = Rpoly c₀ l l₁ k x₁) (hr₂ : r₂ ^ 2 = Rpoly c₀ l l₁ k x₂)
+    (hs₁ : 2 * (x₁ - x₂) ^ 2 * (s₁ - l₁ / 2) = R2poly c₀ l l₁ k x₁ x₂ - r₁ * r₂) :
+    (eulerCoeffA c₀ l l₁ k x₁ x₂ * r₂ - eulerCoeffB c₀ l l₁ k x₁ x₂ * r₁) ^ 2 =
+      (x₁ - x₂) ^ 6 * phi3 c₀ l l₁ k s₁ := by
+  set d := x₁ - x₂
+  set A := eulerCoeffA c₀ l l₁ k x₁ x₂
+  set B := eulerCoeffB c₀ l l₁ k x₁ x₂
+  set Q₁ := Rpoly c₀ l l₁ k x₁
+  set Q₂ := Rpoly c₀ l l₁ k x₂
+  set P := R2poly c₀ l l₁ k x₁ x₂ + l₁ * d ^ 2
+  set g₂ := weierstrassG2 c₀ l₁ k
+  set g₃ := weierstrassG3 c₀ l l₁ k
+  have h2s : 2 * d ^ 2 * s₁ = P - r₁ * r₂ := by linear_combination hs₁
+  have hconst : 2 * (A ^ 2 * Q₂ + B ^ 2 * Q₁) =
+      P ^ 3 + 3 * P * Q₁ * Q₂ - g₂ * d ^ 4 * P - 2 * g₃ * d ^ 6 := by
+    dsimp only [d, A, B, Q₁, Q₂, P, g₂, g₃]
+    unfold eulerCoeffA eulerCoeffB Rpoly RpolyDeriv R2poly weierstrassG2 weierstrassG3
+    ring
+  have hlin : -4 * A * B = -3 * P ^ 2 - Q₁ * Q₂ + g₂ * d ^ 4 := by
+    dsimp only [d, A, B, Q₁, Q₂, P, g₂]
+    unfold eulerCoeffA eulerCoeffB Rpoly RpolyDeriv R2poly weierstrassG2
+    ring
+  have hphi : 2 * (d ^ 6 * phi3 c₀ l l₁ k s₁) =
+      (2 * d ^ 2 * s₁) ^ 3 - g₂ * d ^ 4 * (2 * d ^ 2 * s₁) - 2 * g₃ * d ^ 6 := by
+    unfold phi3; dsimp only [g₂, g₃]; ring
+  have h2 : 2 * (A * r₂ - B * r₁) ^ 2 = 2 * (d ^ 6 * phi3 c₀ l l₁ k s₁) := by
+    rw [hphi, h2s]
+    linear_combination
+      hconst + (r₁ * r₂) * hlin +
+      (2 * B ^ 2 - 3 * P * r₂ ^ 2 + r₁ * r₂ ^ 3) * hr₁ +
+      (2 * A ^ 2 - 3 * P * Q₁ + r₁ * r₂ * Q₁) * hr₂
+  linear_combination h2 / 2
+
+/-- §2, p. 189 (Euler–Weierstrass cubic identity for `s₂`): companion of `eq12_phi3_s₁` with
+`2 (x₁ - x₂)² (s₂ - l₁ / 2) = R(x₁, x₂) + r₁ r₂`, giving
+`(A_R r₂ + B_R r₁)² = (x₁ - x₂)⁶ S(s₂)`. -/
+theorem eq12_phi3_s₂ {c₀ l l₁ k x₁ x₂ r₁ r₂ s₂ : ℂ}
+    (hr₁ : r₁ ^ 2 = Rpoly c₀ l l₁ k x₁) (hr₂ : r₂ ^ 2 = Rpoly c₀ l l₁ k x₂)
+    (hs₂ : 2 * (x₁ - x₂) ^ 2 * (s₂ - l₁ / 2) = R2poly c₀ l l₁ k x₁ x₂ + r₁ * r₂) :
+    (eulerCoeffA c₀ l l₁ k x₁ x₂ * r₂ + eulerCoeffB c₀ l l₁ k x₁ x₂ * r₁) ^ 2 =
+      (x₁ - x₂) ^ 6 * phi3 c₀ l l₁ k s₂ := by
+  have hr₁' : (-r₁) ^ 2 = Rpoly c₀ l l₁ k x₁ := by linear_combination hr₁
+  have hs₂' : 2 * (x₁ - x₂) ^ 2 * (s₂ - l₁ / 2) = R2poly c₀ l l₁ k x₁ x₂ - (-r₁) * r₂ := by
+    linear_combination hs₂
+  have h := eq12_phi3_s₁ hr₁' hr₂ hs₂'
+  linear_combination h
+
+/-- Helper: total derivative of `sepQuad c₀ l l₁ k (x₁ u) (x₂ u) (s u)` at `t`. -/
+private theorem hasDerivAt_sepQuad {c₀ l l₁ k : ℂ} {x₁ x₂ s : ℝ → ℂ} {dx₁ dx₂ ds : ℂ} {t : ℝ}
+    (hx₁ : HasDerivAt x₁ dx₁ t) (hx₂ : HasDerivAt x₂ dx₂ t) (hs : HasDerivAt s ds t) :
+    HasDerivAt (fun u ↦ sepQuad c₀ l l₁ k (x₁ u) (x₂ u) (s u))
+      ((2 * (x₁ t - x₂ t) ^ 2 * (s t - l₁ / 2) - R2poly c₀ l l₁ k (x₁ t) (x₂ t)) * ds +
+        (2 * (x₁ t - x₂ t) * (s t - l₁ / 2) ^ 2 -
+          (-2 * x₁ t * x₂ t ^ 2 + 6 * l₁ * x₂ t + 2 * l * c₀) * (s t - l₁ / 2) -
+          (-12 * l₁ * x₁ t * x₂ t ^ 2 - 2 * (c₀ ^ 2 - k ^ 2) * (x₁ t + x₂ t) -
+            4 * l * c₀ * (2 * x₁ t * x₂ t + x₂ t ^ 2)) / 4) * dx₁ +
+        (-2 * (x₁ t - x₂ t) * (s t - l₁ / 2) ^ 2 -
+          (-2 * x₁ t ^ 2 * x₂ t + 6 * l₁ * x₁ t + 2 * l * c₀) * (s t - l₁ / 2) -
+          (-12 * l₁ * x₁ t ^ 2 * x₂ t - 2 * (c₀ ^ 2 - k ^ 2) * (x₁ t + x₂ t) -
+            4 * l * c₀ * (x₁ t ^ 2 + 2 * x₁ t * x₂ t)) / 4) * dx₂) t := by
+  have hd_diff := (hx₁.sub hx₂).pow 2
+  have hd_s := hs.sub (hasDerivAt_const t (l₁ / 2))
+  have hd_t1 := hd_diff.mul (hd_s.pow 2)
+  have hd_R2 : HasDerivAt (fun u ↦ R2poly c₀ l l₁ k (x₁ u) (x₂ u))
+      ((-2 * x₁ t * x₂ t ^ 2 + 6 * l₁ * x₂ t + 2 * l * c₀) * dx₁ +
+        (-2 * x₁ t ^ 2 * x₂ t + 6 * l₁ * x₁ t + 2 * l * c₀) * dx₂) t := by
+    have h := ((((((hx₁.pow 2).mul (hx₂.pow 2)).neg).add
+      (((hx₁.mul hx₂).const_mul (6 * l₁)))).add
+      (((hx₁.add hx₂).const_mul (2 * l * c₀)))).add
+      (hasDerivAt_const t (c₀ ^ 2))).sub (hasDerivAt_const t (k ^ 2))
+    have hfun : (fun u ↦ R2poly c₀ l l₁ k (x₁ u) (x₂ u)) =
+        ((((-(x₁ ^ 2 * x₂ ^ 2) + fun y ↦ 6 * l₁ * (x₁ * x₂) y) +
+          fun y ↦ 2 * l * c₀ * (x₁ + x₂) y) + fun _ ↦ c₀ ^ 2) - fun _ ↦ k ^ 2) := by
+      funext u
+      unfold R2poly
+      simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.neg_apply]
+      ring
+    rw [hfun]
+    convert h using 1
+    simp only [Pi.pow_apply, Nat.cast_ofNat, Nat.add_one_sub_one, pow_one]
+    ring
+  have hd_R1 : HasDerivAt (fun u ↦ R1poly c₀ l l₁ k (x₁ u) (x₂ u))
+      ((-12 * l₁ * x₁ t * x₂ t ^ 2 - 2 * (c₀ ^ 2 - k ^ 2) * (x₁ t + x₂ t) -
+          4 * l * c₀ * (2 * x₁ t * x₂ t + x₂ t ^ 2)) * dx₁ +
+        (-12 * l₁ * x₁ t ^ 2 * x₂ t - 2 * (c₀ ^ 2 - k ^ 2) * (x₁ t + x₂ t) -
+          4 * l * c₀ * (x₁ t ^ 2 + 2 * x₁ t * x₂ t)) * dx₂) t := by
+    have h := (((((((hx₁.pow 2).mul (hx₂.pow 2)).const_mul (-6 * l₁)).sub
+      (((hx₁.add hx₂).pow 2).const_mul (c₀ ^ 2 - k ^ 2))).sub
+      ((((hx₁.add hx₂).mul hx₁).mul hx₂).const_mul (4 * l * c₀))).add
+      (hasDerivAt_const t (6 * l₁ * (c₀ ^ 2 - k ^ 2)))).sub
+      (hasDerivAt_const t (4 * l ^ 2 * c₀ ^ 2)))
+    have hfun : (fun u ↦ R1poly c₀ l l₁ k (x₁ u) (x₂ u)) =
+        ((((((fun y ↦ -6 * l₁ * (x₁ ^ 2 * x₂ ^ 2) y) -
+            fun y ↦ (c₀ ^ 2 - k ^ 2) * ((x₁ + x₂) ^ 2) y) -
+          fun y ↦ 4 * l * c₀ * ((x₁ + x₂) * x₁ * x₂) y) +
+          fun _ ↦ 6 * l₁ * (c₀ ^ 2 - k ^ 2)) - fun _ ↦ 4 * l ^ 2 * c₀ ^ 2)) := by
+      funext u
+      unfold R1poly
+      simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply]
+      ring
+    rw [hfun]
+    convert h using 1
+    simp only [Pi.add_apply, Pi.mul_apply, Pi.pow_apply,
+      Nat.cast_ofNat, Nat.add_one_sub_one, pow_one]
+    ring
+  have hd_all := (hd_t1.sub (hd_R2.mul hd_s)).sub (hd_R1.div_const 4)
+  unfold sepQuad
+  convert hd_all using 1
+  simp only [Pi.sub_apply, Pi.pow_apply, Nat.cast_ofNat, Nat.add_one_sub_one, pow_one]
+  ring
+
+/-- §2, Eq. (13), first line (p. 189, polynomial form): differentiating `sepQuad = 0` along
+`(x₁(t), x₂(t), s₁(t))` yields Euler's differential relation
+`(x₁ - x₂)³ r₁ r₂ (ds₁/dt) = (A_R r₂ - B_R r₁) (r₂ dx₁/dt + r₁ dx₂/dt)`. -/
+theorem eq13_euler_diff_s₁ {c₀ l l₁ k : ℂ} {x₁ x₂ s₁ : ℝ → ℂ} {dx₁ dx₂ ds₁ r₁ r₂ : ℂ} {t : ℝ}
+    (hx₁ : HasDerivAt x₁ dx₁ t) (hx₂ : HasDerivAt x₂ dx₂ t) (hs₁ : HasDerivAt s₁ ds₁ t)
+    (hquad : ∀ u, sepQuad c₀ l l₁ k (x₁ u) (x₂ u) (s₁ u) = 0)
+    (hr₁ : r₁ ^ 2 = Rpoly c₀ l l₁ k (x₁ t)) (hr₂ : r₂ ^ 2 = Rpoly c₀ l l₁ k (x₂ t))
+    (hroot : 2 * (x₁ t - x₂ t) ^ 2 * (s₁ t - l₁ / 2) = R2poly c₀ l l₁ k (x₁ t) (x₂ t) - r₁ * r₂)
+    (hne : x₁ t ≠ x₂ t) :
+    (x₁ t - x₂ t) ^ 3 * (r₁ * r₂ * ds₁) =
+      (eulerCoeffA c₀ l l₁ k (x₁ t) (x₂ t) * r₂ - eulerCoeffB c₀ l l₁ k (x₁ t) (x₂ t) * r₁) *
+        (r₂ * dx₁ + r₁ * dx₂) := by
+  have hzero : HasDerivAt (fun u ↦ sepQuad c₀ l l₁ k (x₁ u) (x₂ u) (s₁ u)) 0 t := by
+    have hfun : (fun u ↦ sepQuad c₀ l l₁ k (x₁ u) (x₂ u) (s₁ u)) = fun _ ↦ (0 : ℂ) :=
+      funext hquad
+    rw [hfun]
+    exact hasDerivAt_const t (0 : ℂ)
+  have hd := (hasDerivAt_sepQuad hx₁ hx₂ hs₁).unique hzero
+  set a := x₁ t
+  set b := x₂ t
+  set u := s₁ t - l₁ / 2
+  set U := R2poly c₀ l l₁ k a b - r₁ * r₂
+  have hU : 2 * (a - b) ^ 2 * u = U := hroot
+  -- Clear denominators by multiplying `hd` by `4 * (a - b) ^ 4`
+  have hclear : 4 * (a - b) ^ 4 * (2 * (a - b) ^ 2 * u - R2poly c₀ l l₁ k a b) * ds₁ +
+      (2 * (a - b) * U ^ 2 -
+        2 * (a - b) ^ 2 * (-2 * a * b ^ 2 + 6 * l₁ * b + 2 * l * c₀) * U -
+        (a - b) ^ 4 * (-12 * l₁ * a * b ^ 2 - 2 * (c₀ ^ 2 - k ^ 2) * (a + b) -
+          4 * l * c₀ * (2 * a * b + b ^ 2))) * dx₁ +
+      (-2 * (a - b) * U ^ 2 -
+        2 * (a - b) ^ 2 * (-2 * a ^ 2 * b + 6 * l₁ * a + 2 * l * c₀) * U -
+        (a - b) ^ 4 * (-12 * l₁ * a ^ 2 * b - 2 * (c₀ ^ 2 - k ^ 2) * (a + b) -
+          4 * l * c₀ * (a ^ 2 + 2 * a * b))) * dx₂ = 0 := by
+    linear_combination
+      4 * (a - b) ^ 4 * hd +
+      (-(2 * (a - b) * (2 * (a - b) ^ 2 * u + U) -
+          2 * (a - b) ^ 2 * (-2 * a * b ^ 2 + 6 * l₁ * b + 2 * l * c₀)) * dx₁ +
+        (2 * (a - b) * (2 * (a - b) ^ 2 * u + U) +
+          2 * (a - b) ^ 2 * (-2 * a ^ 2 * b + 6 * l₁ * a + 2 * l * c₀)) * dx₂) * hU
+  have hcoeff1 : 2 * (a - b) * U ^ 2 -
+      2 * (a - b) ^ 2 * (-2 * a * b ^ 2 + 6 * l₁ * b + 2 * l * c₀) * U -
+      (a - b) ^ 4 * (-12 * l₁ * a * b ^ 2 - 2 * (c₀ ^ 2 - k ^ 2) * (a + b) -
+        4 * l * c₀ * (2 * a * b + b ^ 2)) =
+      4 * (a - b) * (eulerCoeffA c₀ l l₁ k a b * r₂ - eulerCoeffB c₀ l l₁ k a b * r₁) * r₂ := by
+    dsimp only [U]
+    unfold Rpoly at hr₁ hr₂
+    unfold eulerCoeffA eulerCoeffB Rpoly RpolyDeriv R2poly
+    ring_nf
+    simp only [hr₁, hr₂]
+    ring
+  have hcoeff2 : -2 * (a - b) * U ^ 2 -
+      2 * (a - b) ^ 2 * (-2 * a ^ 2 * b + 6 * l₁ * a + 2 * l * c₀) * U -
+      (a - b) ^ 4 * (-12 * l₁ * a ^ 2 * b - 2 * (c₀ ^ 2 - k ^ 2) * (a + b) -
+        4 * l * c₀ * (a ^ 2 + 2 * a * b)) =
+      4 * (a - b) * (eulerCoeffA c₀ l l₁ k a b * r₂ - eulerCoeffB c₀ l l₁ k a b * r₁) * r₁ := by
+    dsimp only [U]
+    unfold Rpoly at hr₁ hr₂
+    unfold eulerCoeffA eulerCoeffB Rpoly RpolyDeriv R2poly
+    ring_nf
+    simp only [hr₁, hr₂]
+    ring
+  have hds : 2 * (a - b) ^ 2 * u - R2poly c₀ l l₁ k a b = -(r₁ * r₂) := by
+    linear_combination hroot
+  have hfac : 4 * (a - b) * ((a - b) ^ 3 * (r₁ * r₂ * ds₁) -
+      (eulerCoeffA c₀ l l₁ k a b * r₂ - eulerCoeffB c₀ l l₁ k a b * r₁) *
+        (r₂ * dx₁ + r₁ * dx₂)) = 0 := by
+    linear_combination -hclear + 4 * (a - b) ^ 4 * ds₁ * hds + dx₁ * hcoeff1 + dx₂ * hcoeff2
+  have hne4 : (4 : ℂ) * (a - b) ≠ 0 :=
+    mul_ne_zero (by norm_num) (sub_ne_zero.mpr hne)
+  exact sub_eq_zero.mp ((mul_eq_zero.mp hfac).resolve_left hne4)
+
+/-- §2, Eq. (13), second line (p. 189, polynomial form): companion of `eq13_euler_diff_s₁` for `s₂`,
+giving `(x₁ - x₂)³ r₁ r₂ (ds₂/dt) = (A_R r₂ + B_R r₁) (-r₂ dx₁/dt + r₁ dx₂/dt)`. -/
+theorem eq13_euler_diff_s₂ {c₀ l l₁ k : ℂ} {x₁ x₂ s₂ : ℝ → ℂ} {dx₁ dx₂ ds₂ r₁ r₂ : ℂ} {t : ℝ}
+    (hx₁ : HasDerivAt x₁ dx₁ t) (hx₂ : HasDerivAt x₂ dx₂ t) (hs₂ : HasDerivAt s₂ ds₂ t)
+    (hquad : ∀ u, sepQuad c₀ l l₁ k (x₁ u) (x₂ u) (s₂ u) = 0)
+    (hr₁ : r₁ ^ 2 = Rpoly c₀ l l₁ k (x₁ t)) (hr₂ : r₂ ^ 2 = Rpoly c₀ l l₁ k (x₂ t))
+    (hroot : 2 * (x₁ t - x₂ t) ^ 2 * (s₂ t - l₁ / 2) = R2poly c₀ l l₁ k (x₁ t) (x₂ t) + r₁ * r₂)
+    (hne : x₁ t ≠ x₂ t) :
+    (x₁ t - x₂ t) ^ 3 * (r₁ * r₂ * ds₂) =
+      (eulerCoeffA c₀ l l₁ k (x₁ t) (x₂ t) * r₂ + eulerCoeffB c₀ l l₁ k (x₁ t) (x₂ t) * r₁) *
+        (-r₂ * dx₁ + r₁ * dx₂) := by
+  have hr₁' : (-r₁) ^ 2 = Rpoly c₀ l l₁ k (x₁ t) := by linear_combination hr₁
+  have hroot' : 2 * (x₁ t - x₂ t) ^ 2 * (s₂ t - l₁ / 2) =
+      R2poly c₀ l l₁ k (x₁ t) (x₂ t) - (-r₁) * r₂ := by linear_combination hroot
+  have h := eq13_euler_diff_s₁ hx₁ hx₂ hs₂ hquad hr₁' hr₂ hroot' hne
+  linear_combination -h
+
+/-- §2, Eq. (13) (p. 189, divided form):
+`ds₁ / σ₁ = dx₁ / r₁ + dx₂ / r₂` and `ds₂ / σ₂ = -dx₁ / r₁ + dx₂ / r₂`, where
+`σ₁ = (A_R r₂ - B_R r₁) / (x₁ - x₂)³` and `σ₂ = (A_R r₂ + B_R r₁) / (x₁ - x₂)³`
+satisfy `σ₁² = S(s₁)` and `σ₂² = S(s₂)`. -/
+theorem eq13_div_form {c₀ l l₁ k : ℂ} {x₁ x₂ s₁ s₂ : ℝ → ℂ} {dx₁ dx₂ ds₁ ds₂ r₁ r₂ : ℂ} {t : ℝ}
+    (hx₁ : HasDerivAt x₁ dx₁ t) (hx₂ : HasDerivAt x₂ dx₂ t)
+    (hs₁ : HasDerivAt s₁ ds₁ t) (hs₂ : HasDerivAt s₂ ds₂ t)
+    (hq₁ : ∀ u, sepQuad c₀ l l₁ k (x₁ u) (x₂ u) (s₁ u) = 0)
+    (hq₂ : ∀ u, sepQuad c₀ l l₁ k (x₁ u) (x₂ u) (s₂ u) = 0)
+    (hr₁ : r₁ ^ 2 = Rpoly c₀ l l₁ k (x₁ t)) (hr₂ : r₂ ^ 2 = Rpoly c₀ l l₁ k (x₂ t))
+    (hroot₁ : 2 * (x₁ t - x₂ t) ^ 2 * (s₁ t - l₁ / 2) = R2poly c₀ l l₁ k (x₁ t) (x₂ t) - r₁ * r₂)
+    (hroot₂ : 2 * (x₁ t - x₂ t) ^ 2 * (s₂ t - l₁ / 2) = R2poly c₀ l l₁ k (x₁ t) (x₂ t) + r₁ * r₂)
+    (hne : x₁ t ≠ x₂ t) (hr₁0 : r₁ ≠ 0) (hr₂0 : r₂ ≠ 0) :
+    let σ₁ := (eulerCoeffA c₀ l l₁ k (x₁ t) (x₂ t) * r₂ -
+      eulerCoeffB c₀ l l₁ k (x₁ t) (x₂ t) * r₁) / (x₁ t - x₂ t) ^ 3
+    let σ₂ := (eulerCoeffA c₀ l l₁ k (x₁ t) (x₂ t) * r₂ +
+      eulerCoeffB c₀ l l₁ k (x₁ t) (x₂ t) * r₁) / (x₁ t - x₂ t) ^ 3
+    σ₁ ^ 2 = phi3 c₀ l l₁ k (s₁ t) ∧
+    σ₂ ^ 2 = phi3 c₀ l l₁ k (s₂ t) ∧
+    (σ₁ ≠ 0 → ds₁ / σ₁ = dx₁ / r₁ + dx₂ / r₂) ∧
+    (σ₂ ≠ 0 → ds₂ / σ₂ = -dx₁ / r₁ + dx₂ / r₂) := by
+  have hx0 : x₁ t - x₂ t ≠ 0 := sub_ne_zero.mpr hne
+  have h12₁ := eq12_phi3_s₁ hr₁ hr₂ hroot₁
+  have h12₂ := eq12_phi3_s₂ hr₁ hr₂ hroot₂
+  have h13₁ := eq13_euler_diff_s₁ hx₁ hx₂ hs₁ hq₁ hr₁ hr₂ hroot₁ hne
+  have h13₂ := eq13_euler_diff_s₂ hx₁ hx₂ hs₂ hq₂ hr₁ hr₂ hroot₂ hne
+  dsimp only
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · field_simp [hx0]
+    exact h12₁
+  · field_simp [hx0]
+    exact h12₂
+  · intro hσ₁
+    have hnum₁ : eulerCoeffA c₀ l l₁ k (x₁ t) (x₂ t) * r₂ -
+        eulerCoeffB c₀ l l₁ k (x₁ t) (x₂ t) * r₁ ≠ 0 := by
+      intro h0
+      apply hσ₁
+      simp [h0]
+    field_simp [hx0, hr₁0, hr₂0, hnum₁]
+    linear_combination h13₁
+  · intro hσ₂
+    have hnum₂ : eulerCoeffA c₀ l l₁ k (x₁ t) (x₂ t) * r₂ +
+        eulerCoeffB c₀ l l₁ k (x₁ t) (x₂ t) * r₁ ≠ 0 := by
+      intro h0
+      apply hσ₂
+      simp [h0]
+    field_simp [hx0, hr₁0, hr₂0, hnum₂]
+    linear_combination h13₂
+
+/-- Helper: every complex number has a square root in `ℂ` (elementary proof via `Real.sqrt`). -/
+private lemma complex_exists_sq_eq (z : ℂ) : ∃ w : ℂ, w ^ 2 = z := by
+  set a := z.re
+  set b := z.im
+  set r := Real.sqrt (a ^ 2 + b ^ 2)
+  have hr_nonneg : 0 ≤ r := Real.sqrt_nonneg _
+  have hr_sq : r ^ 2 = a ^ 2 + b ^ 2 := Real.sq_sqrt (by positivity)
+  have ha_le : |a| ≤ r := by
+    have : a ^ 2 ≤ r ^ 2 := by nlinarith
+    exact abs_le_of_sq_le_sq this hr_nonneg
+  have hpa : 0 ≤ (r + a) / 2 := by linarith [neg_abs_le a]
+  have hma : 0 ≤ (r - a) / 2 := by linarith [le_abs_self a]
+  set u := Real.sqrt ((r + a) / 2)
+  set v := Real.sqrt ((r - a) / 2)
+  have hu : u ^ 2 = (r + a) / 2 := Real.sq_sqrt hpa
+  have hv : v ^ 2 = (r - a) / 2 := Real.sq_sqrt hma
+  have huv_sq : (2 * u * v) ^ 2 = b ^ 2 := by
+    have : (2 * u * v) ^ 2 = 4 * u ^ 2 * v ^ 2 := by ring
+    rw [this, hu, hv]
+    nlinarith [hr_sq]
+  rcases sq_eq_sq_iff_eq_or_eq_neg.mp huv_sq with hpos | hneg
+  · refine ⟨(u : ℂ) + (v : ℂ) * I, ?_⟩
+    apply Complex.ext
+    · simp only [sq, Complex.mul_re, Complex.add_re, Complex.ofReal_re, Complex.mul_im,
+        Complex.I_re, Complex.I_im, Complex.ofReal_im, Complex.add_im]
+      nlinarith [hu, hv]
+    · simp only [sq, Complex.mul_im, Complex.add_re, Complex.ofReal_re, Complex.mul_re,
+        Complex.I_re, Complex.I_im, Complex.ofReal_im, Complex.add_im]
+      linarith [hpos]
+  · refine ⟨(u : ℂ) - (v : ℂ) * I, ?_⟩
+    apply Complex.ext
+    · simp only [sq, Complex.mul_re, Complex.sub_re, Complex.ofReal_re, Complex.mul_im,
+        Complex.I_re, Complex.I_im, Complex.ofReal_im, Complex.sub_im]
+      nlinarith [hu, hv]
+    · simp only [sq, Complex.mul_im, Complex.sub_re, Complex.ofReal_re, Complex.mul_re,
+        Complex.I_re, Complex.I_im, Complex.ofReal_im, Complex.sub_im]
+      linarith [hneg]
+
+/-- §2, Eq. (15) (pp. 190–191): Kovalevskaya's separated genus-2 hyperelliptic differential
+equations for the separation variables `s₁, s₂`:
+`(s₁ - s₂)² (ds₁/dt)² = Φ₅(s₁)` and `(s₁ - s₂)² (ds₂/dt)² = Φ₅(s₂)`. -/
+theorem eq15_separated_odes {c₀ l l₁ k : ℝ} {p q r γ γ' γ'' : ℝ → ℝ}
+    {s₁ s₂ : ℝ → ℂ} {ds₁ ds₂ : ℂ} {t : ℝ}
+    (h : KovalevskayaAt c₀ p q r γ γ' γ'' t)
+    (hE : 2 * (p t ^ 2 + q t ^ 2) + r t ^ 2 = 2 * c₀ * γ t + 6 * l₁)
+    (hA : 2 * (p t * γ t + q t * γ' t) + r t * γ'' t = 2 * l)
+    (hG : γ t ^ 2 + γ' t ^ 2 + γ'' t ^ 2 = 1)
+    (hξ : ξ₁ c₀ p q γ γ' t * ξ₂ c₀ p q γ γ' t = (k : ℂ) ^ 2)
+    (hs₁ : HasDerivAt s₁ ds₁ t) (hs₂ : HasDerivAt s₂ ds₂ t)
+    (hq₁ : ∀ u, sepQuad c₀ l l₁ k (x₁ p q u) (x₂ p q u) (s₁ u) = 0)
+    (hq₂ : ∀ u, sepQuad c₀ l l₁ k (x₁ p q u) (x₂ p q u) (s₂ u) = 0)
+    (hx : x₁ p q t ≠ x₂ p q t) (hs : s₁ t ≠ s₂ t) :
+    (s₁ t - s₂ t) ^ 2 * ds₁ ^ 2 = phi5 c₀ l l₁ k (s₁ t) ∧
+    (s₁ t - s₂ t) ^ 2 * ds₂ ^ 2 = phi5 c₀ l l₁ k (s₂ t) := by
+  -- Extract derivatives dx₁, dx₂ satisfying Eq. (14)
+  obtain ⟨dx₁, hdx₁, heq14_1⟩ := eq14_dx₁_sq h hE hA hG hξ
+  obtain ⟨dx₂, hdx₂, heq14_2⟩ := eq14_dx₂_sq h hE hA hG hξ
+  obtain ⟨dx₁', dx₂', hdx₁', hdx₂', heq14_12⟩ := eq14_dx₁_mul_dx₂ h hE hA hG hξ
+  have hdx1_eq : dx₁' = dx₁ := hdx₁'.unique hdx₁
+  have hdx2_eq : dx₂' = dx₂ := hdx₂'.unique hdx₂
+  rw [hdx1_eq, hdx2_eq] at heq14_12
+  -- Extract Eq. (5') from the four integrals via Eq. (4)
+  have hr4 := eq4_r_sq (γ' t) hE
+  have hrγ4 := eq4_c₀_r_γ'' c₀ hA
+  have hγ4 := eq4_c₀_sq_γ''_sq hG hξ
+  change (r t : ℂ) ^ 2 = 6 * (l₁ : ℂ) - (x₁ p q t + x₂ p q t) ^ 2 +
+    ξ₁ c₀ p q γ γ' t + ξ₂ c₀ p q γ γ' t at hr4
+  change (c₀ : ℂ) * (r t : ℂ) * (γ'' t : ℂ) = 2 * (l : ℂ) * (c₀ : ℂ) +
+    x₁ p q t * x₂ p q t * (x₁ p q t + x₂ p q t) -
+    x₂ p q t * ξ₁ c₀ p q γ γ' t - x₁ p q t * ξ₂ c₀ p q γ γ' t at hrγ4
+  change (c₀ : ℂ) ^ 2 * (γ'' t : ℂ) ^ 2 = (c₀ : ℂ) ^ 2 - (k : ℂ) ^ 2 -
+    x₁ p q t ^ 2 * x₂ p q t ^ 2 +
+    x₂ p q t ^ 2 * ξ₁ c₀ p q γ γ' t + x₁ p q t ^ 2 * ξ₂ c₀ p q γ γ' t at hγ4
+  have h5' := eq5'_relation hξ hr4 hrγ4 hγ4
+  have h6 := eq6_identity c₀ l l₁ k (x₁ p q t) (x₂ p q t)
+  -- Vieta's formulas for s₁, s₂ and choice of square roots r₁, r₂ with r₁ r₂ = (x₁ - x₂)² (s₂ - s₁)
+  obtain ⟨hsum, _, hdisc⟩ := sepQuad_vieta (hq₁ t) (hq₂ t) hs
+  obtain ⟨r₁₀, hr₁₀⟩ := complex_exists_sq_eq (Rpoly c₀ l l₁ k (x₁ p q t))
+  obtain ⟨r₂, hr₂⟩ := complex_exists_sq_eq (Rpoly c₀ l l₁ k (x₂ p q t))
+  have hrr_sq : (r₁₀ * r₂) ^ 2 = ((x₁ p q t - x₂ p q t) ^ 2 * (s₂ t - s₁ t)) ^ 2 := by
+    rw [mul_pow, hr₁₀, hr₂, ← hdisc]
+  obtain ⟨r₁, hr₁, hrr⟩ : ∃ r₁ : ℂ, r₁ ^ 2 = Rpoly c₀ l l₁ k (x₁ p q t) ∧
+      r₁ * r₂ = (x₁ p q t - x₂ p q t) ^ 2 * (s₂ t - s₁ t) := by
+    rcases sq_eq_sq_iff_eq_or_eq_neg.mp hrr_sq with hpos | hneg
+    · exact ⟨r₁₀, hr₁₀, hpos⟩
+    · exact ⟨-r₁₀, by linear_combination hr₁₀, by linear_combination -hneg⟩
+  have hroot₁ : 2 * (x₁ p q t - x₂ p q t) ^ 2 * (s₁ t - (l₁ : ℂ) / 2) =
+      R2poly c₀ l l₁ k (x₁ p q t) (x₂ p q t) - r₁ * r₂ := by
+    linear_combination hsum + hrr
+  have hroot₂ : 2 * (x₁ p q t - x₂ p q t) ^ 2 * (s₂ t - (l₁ : ℂ) / 2) =
+      R2poly c₀ l l₁ k (x₁ p q t) (x₂ p q t) + r₁ * r₂ := by
+    linear_combination hsum - hrr
+  have h12₁ := eq12_phi3_s₁ hr₁ hr₂ hroot₁
+  have h12₂ := eq12_phi3_s₂ hr₁ hr₂ hroot₂
+  have h13₁ := eq13_euler_diff_s₁ hdx₁ hdx₂ hs₁ hq₁ hr₁ hr₂ hroot₁ hx
+  have h13₂ := eq13_euler_diff_s₂ hdx₁ hdx₂ hs₂ hq₂ hr₁ hr₂ hroot₂ hx
+  have hx10 : (-4 : ℂ) * (x₁ p q t - x₂ p q t) ^ 10 ≠ 0 :=
+    mul_ne_zero (by norm_num) (pow_ne_zero 10 (sub_ne_zero.mpr hx))
+  set a := x₁ p q t
+  set b := x₂ p q t
+  have hrr2 : r₁ ^ 2 * r₂ ^ 2 = Rpoly c₀ l l₁ k a * Rpoly c₀ l l₁ k b := by
+    rw [hr₁, hr₂]
+  -- Key algebraic identity from Eq. (14) + Eq. (5') + Eq. (6) (p. 190)
+  have hquad_pos : -4 * (r₂ * dx₁ + r₁ * dx₂) ^ 2 =
+      4 * (a - b) ^ 4 * (s₁ t - ((l₁ : ℂ) + (k : ℂ)) / 2) * (s₁ t - ((l₁ : ℂ) - (k : ℂ)) / 2) := by
+    have hstep1 : -4 * (r₂ * dx₁ + r₁ * dx₂) ^ 2 =
+        (R2poly c₀ l l₁ k a b - r₁ * r₂) ^ 2 - (k : ℂ) ^ 2 * (a - b) ^ 4 := by
+      have h1 : -4 * (r₂ * dx₁ + r₁ * dx₂) ^ 2 =
+          r₂ ^ 2 * (Rpoly c₀ l l₁ k a + (a - b) ^ 2 * ξ₁ c₀ p q γ γ' t) +
+          r₁ ^ 2 * (Rpoly c₀ l l₁ k b + (a - b) ^ 2 * ξ₂ c₀ p q γ γ' t) -
+          2 * r₁ * r₂ * R2poly c₀ l l₁ k a b := by
+        linear_combination r₂ ^ 2 * heq14_1 + r₁ ^ 2 * heq14_2 - 2 * r₁ * r₂ * heq14_12
+      rw [h1, hr₁, hr₂]
+      linear_combination (a - b) ^ 2 * h5' + h6 - hrr2
+    linear_combination hstep1 -
+      (2 * (a - b) ^ 2 * (s₁ t - (l₁ : ℂ) / 2) + (R2poly c₀ l l₁ k a b - r₁ * r₂)) * hroot₁
+  have hquad_neg : -4 * (-r₂ * dx₁ + r₁ * dx₂) ^ 2 =
+      4 * (a - b) ^ 4 * (s₂ t - ((l₁ : ℂ) + (k : ℂ)) / 2) * (s₂ t - ((l₁ : ℂ) - (k : ℂ)) / 2) := by
+    have hstep1 : -4 * (-r₂ * dx₁ + r₁ * dx₂) ^ 2 =
+        (R2poly c₀ l l₁ k a b + r₁ * r₂) ^ 2 - (k : ℂ) ^ 2 * (a - b) ^ 4 := by
+      have h1 : -4 * (-r₂ * dx₁ + r₁ * dx₂) ^ 2 =
+          r₂ ^ 2 * (Rpoly c₀ l l₁ k a + (a - b) ^ 2 * ξ₁ c₀ p q γ γ' t) +
+          r₁ ^ 2 * (Rpoly c₀ l l₁ k b + (a - b) ^ 2 * ξ₂ c₀ p q γ γ' t) +
+          2 * r₁ * r₂ * R2poly c₀ l l₁ k a b := by
+        linear_combination r₂ ^ 2 * heq14_1 + r₁ ^ 2 * heq14_2 + 2 * r₁ * r₂ * heq14_12
+      rw [h1, hr₁, hr₂]
+      linear_combination (a - b) ^ 2 * h5' + h6 - hrr2
+    linear_combination hstep1 -
+      (2 * (a - b) ^ 2 * (s₂ t - (l₁ : ℂ) / 2) + (R2poly c₀ l l₁ k a b + r₁ * r₂)) * hroot₂
+  refine ⟨?_, ?_⟩
+  · apply mul_left_cancel₀ hx10
+    unfold phi5
+    have hsq1 : -4 * ((a - b) ^ 3 * (r₁ * r₂ * ds₁)) ^ 2 =
+        (eulerCoeffA c₀ l l₁ k a b * r₂ - eulerCoeffB c₀ l l₁ k a b * r₁) ^ 2 *
+          (-4 * (r₂ * dx₁ + r₁ * dx₂) ^ 2) := by
+      linear_combination -4 * ((a - b) ^ 3 * (r₁ * r₂ * ds₁) +
+        (eulerCoeffA c₀ l l₁ k a b * r₂ - eulerCoeffB c₀ l l₁ k a b * r₁) *
+          (r₂ * dx₁ + r₁ * dx₂)) * h13₁
+    rw [h12₁, hquad_pos] at hsq1
+    linear_combination hsq1 +
+      4 * (a - b) ^ 6 * ds₁ ^ 2 * (r₁ * r₂ + (a - b) ^ 2 * (s₂ t - s₁ t)) * hrr
+  · apply mul_left_cancel₀ hx10
+    unfold phi5
+    have hsq2 : -4 * ((a - b) ^ 3 * (r₁ * r₂ * ds₂)) ^ 2 =
+        (eulerCoeffA c₀ l l₁ k a b * r₂ + eulerCoeffB c₀ l l₁ k a b * r₁) ^ 2 *
+          (-4 * (-r₂ * dx₁ + r₁ * dx₂) ^ 2) := by
+      linear_combination -4 * ((a - b) ^ 3 * (r₁ * r₂ * ds₂) +
+        (eulerCoeffA c₀ l l₁ k a b * r₂ + eulerCoeffB c₀ l l₁ k a b * r₁) *
+          (-r₂ * dx₁ + r₁ * dx₂)) * h13₂
+    rw [h12₂, hquad_neg] at hsq2
+    linear_combination hsq2 +
+      4 * (a - b) ^ 6 * ds₂ ^ 2 * (r₁ * r₂ + (a - b) ^ 2 * (s₂ t - s₁ t)) * hrr
+
+/-- §2, Eq. (15) (p. 191, Rosenhain / Abel–Jacobi form without branch-cut ambiguity):
+there exist square roots `w₁, w₂` of `Φ₅(s₁), Φ₅(s₂)` such that
+`w₂ (ds₁/dt) + w₁ (ds₂/dt) = 0` and `s₁ w₂ (ds₁/dt) + s₂ w₁ (ds₂/dt) = w₁ w₂`. -/
+theorem eq15_rosenhain_abel_jacobi {c₀ l l₁ k : ℝ} {p q r γ γ' γ'' : ℝ → ℝ}
+    {s₁ s₂ : ℝ → ℂ} {ds₁ ds₂ : ℂ} {t : ℝ}
+    (h : KovalevskayaAt c₀ p q r γ γ' γ'' t)
+    (hE : 2 * (p t ^ 2 + q t ^ 2) + r t ^ 2 = 2 * c₀ * γ t + 6 * l₁)
+    (hA : 2 * (p t * γ t + q t * γ' t) + r t * γ'' t = 2 * l)
+    (hG : γ t ^ 2 + γ' t ^ 2 + γ'' t ^ 2 = 1)
+    (hξ : ξ₁ c₀ p q γ γ' t * ξ₂ c₀ p q γ γ' t = (k : ℂ) ^ 2)
+    (hs₁ : HasDerivAt s₁ ds₁ t) (hs₂ : HasDerivAt s₂ ds₂ t)
+    (hq₁ : ∀ u, sepQuad c₀ l l₁ k (x₁ p q u) (x₂ p q u) (s₁ u) = 0)
+    (hq₂ : ∀ u, sepQuad c₀ l l₁ k (x₁ p q u) (x₂ p q u) (s₂ u) = 0)
+    (hx : x₁ p q t ≠ x₂ p q t) (hs : s₁ t ≠ s₂ t) :
+    ∃ w₁ w₂ : ℂ,
+      w₁ ^ 2 = phi5 c₀ l l₁ k (s₁ t) ∧
+      w₂ ^ 2 = phi5 c₀ l l₁ k (s₂ t) ∧
+      (s₁ t - s₂ t) * ds₁ = w₁ ∧
+      (s₂ t - s₁ t) * ds₂ = w₂ ∧
+      w₂ * ds₁ + w₁ * ds₂ = 0 ∧
+      s₁ t * w₂ * ds₁ + s₂ t * w₁ * ds₂ = w₁ * w₂ := by
+  obtain ⟨hode1, hode2⟩ := eq15_separated_odes h hE hA hG hξ hs₁ hs₂ hq₁ hq₂ hx hs
+  refine ⟨(s₁ t - s₂ t) * ds₁, (s₂ t - s₁ t) * ds₂, ?_, ?_, rfl, rfl, ?_, ?_⟩
+  · linear_combination hode1
+  · linear_combination hode2
+  · ring
+  · ring
+
+/-- §2, Eq. (15) (p. 191, literal divided Rosenhain form): when `w₁, w₂ ≠ 0`,
+`(ds₁/dt) / w₁ + (ds₂/dt) / w₂ = 0` and `(s₁ ds₁/dt) / w₁ + (s₂ ds₂/dt) / w₂ = 1`. -/
+theorem eq15_rosenhain_div {s₁ s₂ ds₁ ds₂ w₁ w₂ : ℂ}
+    (hw₁ : w₁ ≠ 0) (hw₂ : w₂ ≠ 0)
+    (h1 : w₂ * ds₁ + w₁ * ds₂ = 0)
+    (h2 : s₁ * w₂ * ds₁ + s₂ * w₁ * ds₂ = w₁ * w₂) :
+    ds₁ / w₁ + ds₂ / w₂ = 0 ∧ s₁ * ds₁ / w₁ + s₂ * ds₂ / w₂ = 1 := by
+  refine ⟨?_, ?_⟩
+  · field_simp [hw₁, hw₂]
+    linear_combination h1
+  · field_simp [hw₁, hw₂]
+    linear_combination h2
+
+/-! ### §1, Eqs. (3)–(8) and p. 183: Laurent-series (Painlevé) leading-order classification -/
+
+/-- Leading-order algebraic balance system (§1, Eq. (3), p. 179, keeping `Mg` general) for
+Laurent expansions `p ~ p₀ t⁻¹`, `q ~ q₀ t⁻¹`, `r ~ r₀ t⁻¹`,
+`γ ~ g₀ t⁻²`, `γ' ~ g₁ t⁻²`, `γ'' ~ g₂ t⁻²` of the Euler–Poisson equations. -/
+structure LeadingBalance (A B C Mg x₀ y₀ z₀ p₀ q₀ r₀ g₀ g₁ g₂ : ℂ) : Prop where
+  eq_p : -A * p₀ = (B - C) * q₀ * r₀ + Mg * (y₀ * g₂ - z₀ * g₁)
+  eq_q : -B * q₀ = (C - A) * r₀ * p₀ + Mg * (z₀ * g₀ - x₀ * g₂)
+  eq_r : -C * r₀ = (A - B) * p₀ * q₀ + Mg * (x₀ * g₁ - y₀ * g₀)
+  eq_γ : -2 * g₀ = r₀ * g₁ - q₀ * g₂
+  eq_γ' : -2 * g₁ = p₀ * g₂ - r₀ * g₀
+  eq_γ'' : -2 * g₂ = q₀ * g₀ - p₀ * g₁
+
+/-- The 3×3 homogeneous linear matrix for `(g₀, g₁, g₂)` in §1, p. 179. -/
+def leadingGammaMatrix (p₀ q₀ r₀ : ℂ) : Matrix (Fin 3) (Fin 3) ℂ :=
+  !![2, r₀, -q₀; -r₀, 2, p₀; q₀, -p₀, 2]
+
+/-- §1, p. 179: the determinant of the homogeneous `(g₀, g₁, g₂)` system is
+`2 (4 + p₀² + q₀² + r₀²)`. -/
+theorem leadingGammaMatrix_det (p₀ q₀ r₀ : ℂ) :
+    (leadingGammaMatrix p₀ q₀ r₀).det = 2 * (4 + p₀ ^ 2 + q₀ ^ 2 + r₀ ^ 2) := by
+  unfold leadingGammaMatrix
+  rw [Matrix.det_fin_three]
+  simp only [Fin.isValue, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
+    Matrix.cons_val_one, Matrix.cons_val_two, Matrix.tail_cons,
+    Matrix.vecHead, Matrix.empty_val', Matrix.cons_val_fin_one]
+  ring
+
+/-- §1, p. 181: from the last three equations of (3), `p₀ g₀ + q₀ g₁ + r₀ g₂ = 0`. -/
+theorem LeadingBalance.orthog {A B C Mg x₀ y₀ z₀ p₀ q₀ r₀ g₀ g₁ g₂ : ℂ}
+    (h : LeadingBalance A B C Mg x₀ y₀ z₀ p₀ q₀ r₀ g₀ g₁ g₂) :
+    p₀ * g₀ + q₀ * g₁ + r₀ * g₂ = 0 := by
+  linear_combination -(p₀ * h.eq_γ + q₀ * h.eq_γ' + r₀ * h.eq_γ'') / 2
+
+/-- §1, p. 179: if `(g₀, g₁, g₂) ≠ (0, 0, 0)`, the leading angular velocity satisfies
+`p₀² + q₀² + r₀² = -4`. -/
+theorem LeadingBalance.omega_sq {A B C Mg x₀ y₀ z₀ p₀ q₀ r₀ g₀ g₁ g₂ : ℂ}
+    (h : LeadingBalance A B C Mg x₀ y₀ z₀ p₀ q₀ r₀ g₀ g₁ g₂)
+    (hg : g₀ ≠ 0 ∨ g₁ ≠ 0 ∨ g₂ ≠ 0) :
+    p₀ ^ 2 + q₀ ^ 2 + r₀ ^ 2 = -4 := by
+  have h0 : (4 + p₀ ^ 2 + q₀ ^ 2 + r₀ ^ 2) * g₀ = 0 := by
+    linear_combination -2 * h.eq_γ + r₀ * h.eq_γ' - q₀ * h.eq_γ'' + p₀ * h.orthog
+  have h1 : (4 + p₀ ^ 2 + q₀ ^ 2 + r₀ ^ 2) * g₁ = 0 := by
+    linear_combination -r₀ * h.eq_γ - 2 * h.eq_γ' + p₀ * h.eq_γ'' + q₀ * h.orthog
+  have h2 : (4 + p₀ ^ 2 + q₀ ^ 2 + r₀ ^ 2) * g₂ = 0 := by
+    linear_combination q₀ * h.eq_γ - p₀ * h.eq_γ' - 2 * h.eq_γ'' + r₀ * h.orthog
+  have hsum : 4 + p₀ ^ 2 + q₀ ^ 2 + r₀ ^ 2 = 0 := by
+    rcases hg with hg0 | hg1 | hg2
+    · exact (mul_eq_zero.mp h0).resolve_right hg0
+    · exact (mul_eq_zero.mp h1).resolve_right hg1
+    · exact (mul_eq_zero.mp h2).resolve_right hg2
+  linear_combination hsum
+
+/-- §1, Eq. (4) (p. 179, with the printed `A q₀ f₀` corrected to `B q₀ f₀`):
+`A² p₀² + B² q₀² + C² r₀² = Mg (x₀ (B q₀ g₂ - C r₀ g₁) + y₀ (C r₀ g₀ - A p₀ g₂) +
+z₀ (A p₀ g₁ - B q₀ g₀))`. -/
+theorem LeadingBalance.eq4 {A B C Mg x₀ y₀ z₀ p₀ q₀ r₀ g₀ g₁ g₂ : ℂ}
+    (h : LeadingBalance A B C Mg x₀ y₀ z₀ p₀ q₀ r₀ g₀ g₁ g₂) :
+    A ^ 2 * p₀ ^ 2 + B ^ 2 * q₀ ^ 2 + C ^ 2 * r₀ ^ 2 =
+      Mg * (x₀ * (B * q₀ * g₂ - C * r₀ * g₁) + y₀ * (C * r₀ * g₀ - A * p₀ * g₂) +
+        z₀ * (A * p₀ * g₁ - B * q₀ * g₀)) := by
+  linear_combination -(A * p₀ * h.eq_p + B * q₀ * h.eq_q + C * r₀ * h.eq_r)
+
+/-- §1, Eq. (5) (p. 179): expressing `2 (B q₀ g₂ - C r₀ g₁)` and cyclic permutations via the
+leading angular momentum and kinetic energy. -/
+theorem LeadingBalance.eq5 {A B C Mg x₀ y₀ z₀ p₀ q₀ r₀ g₀ g₁ g₂ : ℂ}
+    (h : LeadingBalance A B C Mg x₀ y₀ z₀ p₀ q₀ r₀ g₀ g₁ g₂) :
+    2 * (B * q₀ * g₂ - C * r₀ * g₁) =
+      p₀ * (A * p₀ * g₀ + B * q₀ * g₁ + C * r₀ * g₂) -
+        g₀ * (A * p₀ ^ 2 + B * q₀ ^ 2 + C * r₀ ^ 2) ∧
+    2 * (C * r₀ * g₀ - A * p₀ * g₂) =
+      q₀ * (A * p₀ * g₀ + B * q₀ * g₁ + C * r₀ * g₂) -
+        g₁ * (A * p₀ ^ 2 + B * q₀ ^ 2 + C * r₀ ^ 2) ∧
+    2 * (A * p₀ * g₁ - B * q₀ * g₀) =
+      r₀ * (A * p₀ * g₀ + B * q₀ * g₁ + C * r₀ * g₂) -
+        g₂ * (A * p₀ ^ 2 + B * q₀ ^ 2 + C * r₀ ^ 2) := by
+  refine ⟨?_, ?_, ?_⟩
+  · linear_combination -B * q₀ * h.eq_γ'' + C * r₀ * h.eq_γ'
+  · linear_combination -C * r₀ * h.eq_γ + A * p₀ * h.eq_γ''
+  · linear_combination -A * p₀ * h.eq_γ' + B * q₀ * h.eq_γ
+
+/-- §1, p. 180: combining Eqs. (4)–(5) with the leading-order area and energy integrals gives
+`A² p₀² + B² q₀² + C² r₀² = -(A p₀² + B q₀² + C r₀²)² / 4`. -/
+theorem LeadingBalance.inertia_sq {A B C Mg x₀ y₀ z₀ p₀ q₀ r₀ g₀ g₁ g₂ : ℂ}
+    (h : LeadingBalance A B C Mg x₀ y₀ z₀ p₀ q₀ r₀ g₀ g₁ g₂)
+    (harea : A * p₀ * g₀ + B * q₀ * g₁ + C * r₀ * g₂ = 0)
+    (henergy : 2 * Mg * (x₀ * g₀ + y₀ * g₁ + z₀ * g₂) =
+      A * p₀ ^ 2 + B * q₀ ^ 2 + C * r₀ ^ 2) :
+    A ^ 2 * p₀ ^ 2 + B ^ 2 * q₀ ^ 2 + C ^ 2 * r₀ ^ 2 =
+      -(A * p₀ ^ 2 + B * q₀ ^ 2 + C * r₀ ^ 2) ^ 2 / 4 := by
+  obtain ⟨h5a, h5b, h5c⟩ := h.eq5
+  linear_combination h.eq4 + (Mg * x₀ / 2) * h5a + (Mg * y₀ / 2) * h5b + (Mg * z₀ / 2) * h5c +
+    (Mg * (x₀ * p₀ + y₀ * q₀ + z₀ * r₀) / 2) * harea -
+    ((A * p₀ ^ 2 + B * q₀ ^ 2 + C * r₀ ^ 2) / 4) * henergy
+
+/-- §1, p. 182 (2nd case, `A = B ≠ C`): the leading-order area integral and
+`p₀ g₀ + q₀ g₁ + r₀ g₂ = 0` force `r₀ g₂ = 0`. -/
+theorem LeadingBalance.symmetric_r₀_mul_g₂ {A C Mg x₀ y₀ z₀ p₀ q₀ r₀ g₀ g₁ g₂ : ℂ}
+    (h : LeadingBalance A A C Mg x₀ y₀ z₀ p₀ q₀ r₀ g₀ g₁ g₂)
+    (hAC : A ≠ C) (harea : A * p₀ * g₀ + A * q₀ * g₁ + C * r₀ * g₂ = 0) :
+    r₀ * g₂ = 0 := by
+  have h1 : (A - C) * (r₀ * g₂) = 0 := by
+    linear_combination A * h.orthog - harea
+  exact (mul_eq_zero.mp h1).resolve_left (sub_ne_zero.mpr hAC)
+
+/-- §1, p. 182 (2nd case, Solution I for `A = B ≠ 2 C`, `y₀ = 0`, `g₂ = 0`, `ε² = 1`):
+explicit verification that Kovalevskaya's Solution I satisfies `LeadingBalance`. -/
+theorem leadingBalance_sol1_general {A C Mg x₀ z₀ ε : ℂ}
+    (hε : ε ^ 2 = 1) (hMg : Mg ≠ 0) (hx₀ : x₀ ≠ 0) (hA2C : A - 2 * C ≠ 0) :
+    let p₀ := ε * I * (2 * C / (A - 2 * C)) * (z₀ / x₀)
+    LeadingBalance A A C Mg x₀ 0 z₀ p₀ (ε * I * p₀) (2 * ε * I)
+      (-2 * C / (Mg * x₀)) (-2 * C * ε * I / (Mg * x₀)) 0 := by
+  have hI2 : I ^ 2 = -1 := Complex.I_sq
+  have hI3 : I ^ 3 = -I := by linear_combination I * hI2
+  have hε3 : ε ^ 3 = ε := by linear_combination ε * hε
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> field_simp [hMg, hx₀, hA2C] <;>
+    ring_nf <;> simp only [hI2, hI3, hε, hε3] <;> ring
+
+/-- §1, p. 182 (Kovalevskaya 1-parameter leading balance for `A = B = 2 C`, `y₀ = z₀ = 0`):
+when `A = 2 C` and `z₀ = 0`, `p₀ = c`, `q₀ = ε i c` is a free 1-parameter family of solutions
+to `LeadingBalance` for arbitrary `c : ℂ`. -/
+theorem leadingBalance_kovalevskaya_family {C Mg x₀ c ε : ℂ}
+    (hε : ε ^ 2 = 1) (hMg : Mg ≠ 0) (hx₀ : x₀ ≠ 0) :
+    LeadingBalance (2 * C) (2 * C) C Mg x₀ 0 0 c (ε * I * c) (2 * ε * I)
+      (-2 * C / (Mg * x₀)) (-2 * C * ε * I / (Mg * x₀)) 0 := by
+  have hI2 : I ^ 2 = -1 := Complex.I_sq
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> field_simp [hMg, hx₀] <;>
+    ring_nf <;> simp only [hI2, hε] <;> ring
+
+/-- §1, p. 182–183: for a heavy symmetric body with `A = B = 2 C`, `y₀ = 0`, `C ≠ 0`, `Mg ≠ 0`,
+`x₀ ≠ 0`, any Solution-I leading balance (`g₂ = 0`, `r₀ = 2 ε i`, `ε² = 1`) forces `z₀ = 0`
+(the centre of gravity must lie in the equatorial plane), and fixes `g₀, g₁, q₀ = ε i p₀`. -/
+theorem leadingBalance_kovalevskaya_forces_z₀_eq_zero {C Mg x₀ z₀ p₀ q₀ g₀ g₁ ε : ℂ}
+    (hε : ε ^ 2 = 1) (hC : C ≠ 0) (hMg : Mg ≠ 0) (hx₀ : x₀ ≠ 0)
+    (h : LeadingBalance (2 * C) (2 * C) C Mg x₀ 0 z₀ p₀ q₀ (2 * ε * I) g₀ g₁ 0) :
+    z₀ = 0 ∧ g₀ = -2 * C / (Mg * x₀) ∧ g₁ = -2 * C * ε * I / (Mg * x₀) ∧
+      q₀ = ε * I * p₀ := by
+  have hI2 : I ^ 2 = -1 := Complex.I_sq
+  have hε0 : ε ≠ 0 := by
+    intro h0; rw [h0] at hε; norm_num at hε
+  have hg1 : g₁ = -2 * C * ε * I / (Mg * x₀) := by
+    have hr := h.eq_r
+    field_simp [hMg, hx₀]
+    linear_combination -hr
+  have hg0 : g₀ = -2 * C / (Mg * x₀) := by
+    have hγ := h.eq_γ
+    rw [hg1] at hγ
+    field_simp [hMg, hx₀] at hγ ⊢
+    linear_combination -hγ / 2 + 2 * C * I ^ 2 * hε + 2 * C * hI2
+  have hg0_ne : g₀ ≠ 0 := by
+    rw [hg0]
+    exact div_ne_zero (mul_ne_zero (by norm_num) hC) (mul_ne_zero hMg hx₀)
+  have hq0 : q₀ = ε * I * p₀ := by
+    have hγ2 := h.eq_γ''
+    have hg1_rel : g₁ = ε * I * g₀ := by
+      rw [hg0, hg1]; ring
+    have hfac : g₀ * (q₀ - ε * I * p₀) = 0 := by
+      linear_combination -hγ2 + p₀ * hg1_rel
+    exact sub_eq_zero.mp ((mul_eq_zero.mp hfac).resolve_left hg0_ne)
+  have hz0 : z₀ = 0 := by
+    have hp := h.eq_p
+    rw [hq0, hg1] at hp
+    have hp' := congrArg (· * (Mg * x₀)) hp
+    rw [add_mul] at hp'
+    have hdiv : Mg * (0 * 0 - z₀ * (-2 * C * ε * I / (Mg * x₀))) * (Mg * x₀) =
+        Mg * (2 * C * ε * I * z₀) := by
+      field_simp [hMg, hx₀]
+      ring
+    rw [hdiv] at hp'
+    have hmain : Mg * (2 * C * ε * I * z₀) = 0 := by
+      linear_combination -hp' - 2 * C * p₀ * (Mg * x₀) * (I ^ 2 * hε + hI2)
+    have hmul : (2 * C * ε * I) * z₀ = 0 := by
+      have h1 := (mul_eq_zero.mp hmain).resolve_left hMg
+      linear_combination h1
+    have hcoeff : 2 * C * ε * I ≠ 0 :=
+      mul_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num) hC) hε0) Complex.I_ne_zero
+    exact (mul_eq_zero.mp hmul).resolve_left hcoeff
+  exact ⟨hz0, hg0, hg1, hq0⟩
+
+/-- §1, p. 182 (2nd case, Solution II for `A = B`, `y₀ = 0`, `r₀ = 0`, `g₁ = 0`, `ε² = 1`):
+explicit verification that Kovalevskaya's Solution II satisfies `LeadingBalance`. -/
+theorem leadingBalance_sol2 {A C Mg x₀ z₀ ε : ℂ}
+    (hε : ε ^ 2 = 1) (hMg : Mg ≠ 0) (hxz : x₀ - I * ε * z₀ ≠ 0) :
+    LeadingBalance A A C Mg x₀ 0 z₀ 0 (2 * ε * I) 0
+      (-2 * A / (Mg * (x₀ - I * ε * z₀))) 0 (2 * A * ε * I / (Mg * (x₀ - I * ε * z₀))) := by
+  have hI2 : I ^ 2 = -1 := Complex.I_sq
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  · ring
+  · have hden : Mg * (x₀ - I * ε * z₀) ≠ 0 := mul_ne_zero hMg hxz
+    apply mul_right_cancel₀ hden
+    have ha : -2 * A / (Mg * (x₀ - I * ε * z₀)) * (Mg * (x₀ - I * ε * z₀)) = -2 * A :=
+      div_mul_cancel₀ _ hden
+    have hb : 2 * A * ε * I / (Mg * (x₀ - I * ε * z₀)) * (Mg * (x₀ - I * ε * z₀)) =
+        2 * A * ε * I := div_mul_cancel₀ _ hden
+    linear_combination -Mg * z₀ * ha + Mg * x₀ * hb + 2 * A * Mg * z₀ * (I ^ 2 * hε + hI2)
+  · ring
+  · field_simp [hMg, hxz]
+    linear_combination 4 * A * (I ^ 2 * hε + hI2)
+  · ring
+  · field_simp [hMg, hxz]
+    ring
+
+/-- Kovalevskaya's 6×6 linearized recurrence (Kowalevski resonance) matrix at step `m`
+(§1, p. 183, with the sign misprint in the `x₀, y₀, z₀` terms of the first three rows corrected
+and `Mg` retained explicitly). -/
+def kowalevskiMatrix (A B C Mg x₀ y₀ z₀ p₀ q₀ r₀ g₀ g₁ g₂ m : ℂ) : Matrix (Fin 6) (Fin 6) ℂ :=
+  !![(m - 1) * A,     -(B - C) * r₀, -(B - C) * q₀, 0,         Mg * z₀, -Mg * y₀;
+     -(C - A) * r₀,   (m - 1) * B,   -(C - A) * p₀, -Mg * z₀,  0,       Mg * x₀;
+     -(A - B) * q₀,   -(A - B) * p₀, (m - 1) * C,   Mg * y₀,   -Mg * x₀, 0;
+     0,               g₂,            -g₁,           m - 2,     -r₀,     q₀;
+     -g₂,             0,             g₀,            r₀,        m - 2,   -p₀;
+     g₁,              -g₀,           0,             -q₀,       p₀,      m - 2]
+
+/-- §1, p. 183: exact factorization of the 6×6 Kowalevski resonance determinant at Solution I
+for a general symmetric body (`A = B`, `y₀ = z₀ = 0`, `Mg ≠ 0`, `x₀ ≠ 0`, `ε² = 1`):
+`det K(m) = C (m + 1)(m - 2)(m - 3)(m - 4)(A m - 2 A + 2 C)(A m + A - 2 C)`.
+Its two non-universal roots are `m = 2 - 2 C / A` and `m = 2 C / A - 1`. -/
+theorem kowalevskiMatrix_det_sol1_general {A C Mg x₀ ε : ℂ} (m : ℂ)
+    (hε : ε ^ 2 = 1) (hMg : Mg ≠ 0) (hx₀ : x₀ ≠ 0) :
+    (kowalevskiMatrix A A C Mg x₀ 0 0 0 0 (2 * ε * I)
+      (-2 * C / (Mg * x₀)) (-2 * C * ε * I / (Mg * x₀)) 0 m).det =
+      C * (m + 1) * (m - 2) * (m - 3) * (m - 4) *
+        (A * m - 2 * A + 2 * C) * (A * m + A - 2 * C) := by
+  unfold kowalevskiMatrix
+  simp only [mul_zero, sub_self, neg_zero]
+  simp only [Matrix.det_succ_row_zero, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero,
+    Fin.val_succ, Fin.succAbove_zero, Fin.succ_succAbove_zero, Fin.succ_succAbove_succ,
+    Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_succ,
+    Matrix.empty_val', Matrix.cons_val_fin_one, Matrix.submatrix_apply, pow_zero, pow_one,
+    one_mul, neg_mul, mul_neg, zero_mul, mul_zero, add_zero, zero_add, neg_zero,
+    Matrix.det_fin_zero]
+  field_simp [hMg, hx₀]
+  have hI2 : I ^ 2 = -1 := Complex.I_sq
+  have hI4 : I ^ 4 = 1 := by linear_combination (I ^ 2 - 1) * hI2
+  have hε4 : ε ^ 4 = 1 := by linear_combination (ε ^ 2 + 1) * hε
+  ring_nf
+  simp only [hI2, hI4, hε, hε4]
+  ring
+
+/-- §1, p. 183: exact factorization of the 6×6 Kowalevski resonance determinant for the
+Kovalevskaya top (`A = B = 2 C`, `y₀ = z₀ = 0`) along the entire 1-parameter leading balance
+`p₀ = c`, `q₀ = ε i c` (for arbitrary `c : ℂ`):
+`det K(m) = 4 C³ m (m + 1)(m - 1)(m - 2)(m - 3)(m - 4)`. -/
+theorem kowalevskiMatrix_det_kovalevskaya {C Mg x₀ c ε : ℂ} (m : ℂ)
+    (hε : ε ^ 2 = 1) (hMg : Mg ≠ 0) (hx₀ : x₀ ≠ 0) :
+    (kowalevskiMatrix (2 * C) (2 * C) C Mg x₀ 0 0 c (ε * I * c) (2 * ε * I)
+      (-2 * C / (Mg * x₀)) (-2 * C * ε * I / (Mg * x₀)) 0 m).det =
+      4 * C ^ 3 * m * (m + 1) * (m - 1) * (m - 2) * (m - 3) * (m - 4) := by
+  unfold kowalevskiMatrix
+  simp only [mul_zero, sub_self, neg_zero]
+  simp only [Matrix.det_succ_row_zero, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero,
+    Fin.val_succ, Fin.succAbove_zero, Fin.succ_succAbove_zero, Fin.succ_succAbove_succ,
+    Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_succ,
+    Matrix.empty_val', Matrix.cons_val_fin_one, Matrix.submatrix_apply, pow_zero, pow_one,
+    one_mul, neg_mul, mul_neg, zero_mul, mul_zero, add_zero, zero_add, neg_zero,
+    Matrix.det_fin_zero]
+  field_simp [hMg, hx₀]
+  have hI2 : I ^ 2 = -1 := Complex.I_sq
+  have hI4 : I ^ 4 = 1 := by linear_combination (I ^ 2 - 1) * hI2
+  have hε4 : ε ^ 4 = 1 := by linear_combination (ε ^ 2 + 1) * hε
+  ring_nf
+  simp only [hI2, hI4, hε, hε4]
+  ring
+
+/-- For the Kovalevskaya top (`A = B = 2 C`, `C ≠ 0`, `y₀ = z₀ = 0`), the 6×6 Kowalevski
+resonance determinant vanishes precisely at the six integer Kowalevski exponents
+`{-1, 0, 1, 2, 3, 4}` (pole location `-1`, free leading parameter `0`, and four positive
+integer resonances `1, 2, 3, 4`, giving the five arbitrary constants of the Laurent series). -/
+theorem kowalevskiMatrix_det_kovalevskaya_roots {C Mg x₀ c ε : ℂ} (m : ℂ)
+    (hC : C ≠ 0) (hε : ε ^ 2 = 1) (hMg : Mg ≠ 0) (hx₀ : x₀ ≠ 0) :
+    (kowalevskiMatrix (2 * C) (2 * C) C Mg x₀ 0 0 c (ε * I * c) (2 * ε * I)
+      (-2 * C / (Mg * x₀)) (-2 * C * ε * I / (Mg * x₀)) 0 m).det = 0 ↔
+      m = -1 ∨ m = 0 ∨ m = 1 ∨ m = 2 ∨ m = 3 ∨ m = 4 := by
+  rw [kowalevskiMatrix_det_kovalevskaya m hε hMg hx₀]
+  have h4C : (4 : ℂ) * C ^ 3 ≠ 0 := mul_ne_zero (by norm_num) (pow_ne_zero 3 hC)
+  simp only [mul_eq_zero, h4C, false_or, sub_eq_zero]
+  constructor
+  · rintro (((((rfl | h) | rfl) | rfl) | rfl) | rfl)
+    · right; left; rfl
+    · left; linear_combination h
+    · right; right; left; rfl
+    · right; right; right; left; rfl
+    · right; right; right; right; left; rfl
+    · right; right; right; right; right; rfl
+  · rintro (rfl | rfl | rfl | rfl | rfl | rfl) <;> simp
+
+/-- §1, p. 183: exact factorization of the 6×6 Kowalevski resonance determinant at Solution II
+for `A = B`, `y₀ = z₀ = 0`, `Mg ≠ 0`, `x₀ ≠ 0`, `ε² = 1`:
+`det K(m) = A² (m + 1)(m - 2)(m - 3)(m - 4)(C m² - C m - 2 A + 2 C)`.
+At `A = 2 C` this factors completely over `ℤ` as `4 C³ (m + 1)² (m - 2)² (m - 3)(m - 4)`. -/
+theorem kowalevskiMatrix_det_sol2_z₀_zero {A C Mg x₀ ε : ℂ} (m : ℂ)
+    (hε : ε ^ 2 = 1) (hMg : Mg ≠ 0) (hx₀ : x₀ ≠ 0) :
+    (kowalevskiMatrix A A C Mg x₀ 0 0 0 (2 * ε * I) 0
+      (-2 * A / (Mg * x₀)) 0 (2 * A * ε * I / (Mg * x₀)) m).det =
+      A ^ 2 * (m + 1) * (m - 2) * (m - 3) * (m - 4) * (C * m ^ 2 - C * m - 2 * A + 2 * C) := by
+  unfold kowalevskiMatrix
+  simp only [mul_zero, sub_self, neg_zero]
+  simp only [Matrix.det_succ_row_zero, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero,
+    Fin.val_succ, Fin.succAbove_zero, Fin.succ_succAbove_zero, Fin.succ_succAbove_succ,
+    Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_succ,
+    Matrix.empty_val', Matrix.cons_val_fin_one, Matrix.submatrix_apply, pow_zero, pow_one,
+    one_mul, neg_mul, mul_neg, zero_mul, mul_zero, add_zero, zero_add, neg_zero,
+    Matrix.det_fin_zero]
+  field_simp [hMg, hx₀]
+  have hI2 : I ^ 2 = -1 := Complex.I_sq
+  have hI4 : I ^ 4 = 1 := by linear_combination (I ^ 2 - 1) * hI2
+  have hε4 : ε ^ 4 = 1 := by linear_combination (ε ^ 2 + 1) * hε
+  ring_nf
+  simp only [hI2, hI4, hε, hε4]
+  ring
+
+/-- §1, p. 183 (Kowalevski exponent integrability classification for symmetric bodies `A = B`):
+the two non-universal roots `2 - 2 C / A` and `2 C / A - 1` of the Solution-I resonance
+determinant are both nonnegative integers (giving five nonnegative integer Kowalevski exponents
+`{0, 1, 2, 3, 4}`) if and only if `A = 2 C` (Kovalevskaya's top) or `A = C` (spherical top). -/
+theorem kowalevski_exponents_classification {A C : ℝ} (hA : A ≠ 0) :
+    ((∃ n₁ : ℕ, 2 - 2 * C / A = (n₁ : ℝ)) ∧ (∃ n₂ : ℕ, 2 * C / A - 1 = (n₂ : ℝ))) ↔
+      A = 2 * C ∨ A = C := by
+  constructor
+  · rintro ⟨⟨n₁, h₁⟩, ⟨n₂, h₂⟩⟩
+    have hsum_real : ((n₁ + n₂ : ℕ) : ℝ) = (1 : ℕ) := by
+      push_cast
+      linarith
+    have hsum : n₁ + n₂ = 1 := Nat.cast_injective hsum_real
+    have hcases : (n₁ = 1 ∧ n₂ = 0) ∨ (n₁ = 0 ∧ n₂ = 1) := by omega
+    rcases hcases with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · left
+      have hdiv : 2 * C / A = 1 := by push_cast at h₂; linarith
+      have := (div_eq_iff hA).mp hdiv
+      linarith
+    · right
+      have hdiv : 2 * C / A = 2 := by push_cast at h₂; linarith
+      have := (div_eq_iff hA).mp hdiv
+      linarith
+  · rintro (rfl | rfl)
+    · have hC : C ≠ 0 := fun h0 ↦ hA (by simp [h0])
+      refine ⟨⟨1, ?_⟩, ⟨0, ?_⟩⟩ <;> field_simp [hC] <;> norm_num
+    · refine ⟨⟨0, ?_⟩, ⟨1, ?_⟩⟩ <;> field_simp [hA] <;> norm_num
 
 end SovietLean.Kovalevskaya1889

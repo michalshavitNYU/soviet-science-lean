@@ -70,12 +70,21 @@ shifts with equal Kolmogorov–Sinai entropy are metrically isomorphic.)
 | $H(\alpha \vee \beta) = H(\alpha) + H(\beta)$ for independent $\alpha, \beta$ | `partEntropy_join_eq_add_of_indepFun` | proved |
 | Existence of $h(T, \alpha) = \lim_{n \to \infty} \frac{1}{n} H(\bigvee_{k<n} T^{-k}\alpha)$ | `tendsto_dynEntropy_div` | proved |
 | Metric isomorphism invariance $h_\mu(T) = h_\nu(S)$ | `ksEntropy_eq_of_conjugate` | proved |
+| Factor monotonicity $h_\nu(S) \le h_\mu(T)$ (mod-0 semiconjugacy) | `ksEntropy_le_of_modZeroSemiconjugate` | proved |
+| Mod-0 (a.e.) conjugacy invariance $h_\mu(T) = h_\nu(S)$ | `ksEntropy_eq_of_modZeroConjugate` | proved |
 | Generator theorem $h_\mu(T) = h_\mu(T, \alpha)$ | `ksEntropy_eq_of_generator` | proved |
 | Bernoulli shift entropy $h = \sum_i \eta(\mu(\{i\}))$ | `ksEntropy_bernoulliShift` | proved |
 | Uniform $k$-shift entropy $h = \log k$ | `ksEntropy_uniformBernoulliShift` | proved |
 | Non-isomorphism of uniform $k$-shift and $\ell$-shift ($k \ne \ell$) | `not_conjugate_uniformBernoulliShift` | proved |
 | Non-isomorphism of the uniform $2$-shift and $3$-shift | `not_conjugate_two_three_shift` | proved |
-| Mod-0 (a.e.) conjugacy invariance on Lebesgue spaces | — | open |
+| Mod-0 non-isomorphism of uniform $k$-shift and $\ell$-shift ($k \ne \ell$) | `not_modZeroConjugate_uniformBernoulliShift` | proved |
+| Mod-0 non-isomorphism of the uniform $2$-shift and $3$-shift | `not_modZeroConjugate_two_three_shift` | proved |
+| Markov entropy rate bounds $0 \le h(\pi, P) \le \log |\iota|$ | `markovEntropyRate_nonneg`, `markovEntropyRate_le_log_card` | proved |
+| Bernoulli special case $P_{ij} = p_j$ of Markov entropy rate | `markovEntropyRate_bernoulli` | proved |
+| Exact $n$-step Markov entropy $H(\alpha^{(n)}) = H(\pi) + (n - 1) h(\pi, P)$ | `dynEntropy_markov` | proved |
+| Dynamical entropy rate of a Markov shift $h(T, \alpha) = h(\pi, P)$ | `dynEntropyRate_markov` | proved |
+| Metric entropy of a Markov shift with generator $h_\mu(T) = h(\pi, P)$ | `ksEntropy_markovShift` | proved |
+| Exact entropy of the constructed two-sided finite-state Markov shift | `ksEntropy_twoSidedMarkovShift` | proved |
 
 ### How the formal statements match the paper
 
@@ -89,13 +98,15 @@ shifts with equal Kolmogorov–Sinai entropy are metrically isomorphic.)
   bijective relabeling (`partEntropy_comp_equiv`), every finite measurable partition into any
   finite type $\iota$ in any universe is bounded by `ksEntropy μ T`
   (`dynEntropyRate_le_ksEntropy`), and metric isomorphism invariance
-  (`ksEntropy_eq_of_conjugate`) holds across arbitrary universes.
+  (`ksEntropy_eq_of_conjugate`, `ksEntropy_eq_of_modZeroConjugate`) holds across arbitrary universes.
 - **Natural logarithms and Mathlib credits.** All entropies use natural logarithms via Mathlib's
   `Real.negMulLog` (by Rémy Degenne) and its concavity `Real.concaveOn_negMulLog`, rather than
   base-$2$ logarithms; this scales all entropies by $\log 2 > 0$ and preserves all identities,
   inequalities, and non-isomorphism results. Convergence of $a_n / n$ cites Mathlib's Fekete
   subadditive lemma (`Subadditive.tendsto_lim`, by Sébastien Gouëzel). The two-sided Bernoulli
-  product measure uses Mathlib's `Measure.infinitePi` (`Mathlib.Probability.ProductMeasure`).
+  product measure uses Mathlib's `Measure.infinitePi` (`Mathlib.Probability.ProductMeasure`), and
+  the two-sided stationary Markov measure uses Mathlib's Ionescu–Tulcea trajectory kernel
+  (`ProbabilityTheory.Kernel.traj` in `Mathlib.Probability.Kernel.IonescuTulcea.Traj`).
 - **Proof of the generator theorem.** The file proves the chain rule
   $H(\alpha \vee \beta) = H(\alpha) + H(\beta \mid \alpha)$, monotonicity of conditioning,
   subadditivity of conditional entropy, the triangle bound
@@ -103,11 +114,24 @@ shifts with equal Kolmogorov–Sinai entropy are metrically isomorphic.)
   $H(\gamma \mid \beta) \le \eta(1 - \varepsilon) + \eta(\varepsilon) + \varepsilon \log m$
   (where $\varepsilon = \mu(\{\gamma \ne \beta\})$), and approximation of measurable sets in
   symmetric difference by finite two-sided cylinders via the $\sigma$-algebra of approximable sets.
-- **Everywhere vs. mod-0 isomorphism.** Kolmogorov states isomorphism of automorphisms of
-  Lebesgue spaces modulo sets of measure zero. The formal theorem `ksEntropy_eq_of_conjugate`
-  states invariance under a measure-preserving measurable equivalence $\varphi : X \simeq^m Y$
-  satisfying $\varphi \circ T = S \circ \varphi$ everywhere; extending this to mod-0 conjugacies
-  is recorded under *Help wanted*.
+- **Mod-0 (almost-everywhere) conjugacies.** Kolmogorov states isomorphism of automorphisms of
+  Lebesgue spaces modulo sets of measure zero. Beyond strict conjugacies
+  (`ksEntropy_eq_of_conjugate`), `IsModZeroConjugate μ T ν S` encodes a.e. mutually inverse
+  measure-preserving intertwiners `φ, ψ`, `ksEntropy_le_of_modZeroSemiconjugate` proves factor
+  monotonicity $h_\nu(S) \le h_\mu(T)$ using `partEntropy_congr_ae` and finite-iterate a.e.
+  intertwining, `ksEntropy_eq_of_modZeroConjugate` establishes full mod-0 invariance, and
+  `not_modZeroConjugate_uniformBernoulliShift` rules out even mod-0 conjugacies between uniform
+  $k$-shifts and $\ell$-shifts ($k \ne \ell$).
+- **Finite-state Markov shifts.** For any stochastic matrix $P$ and stationary distribution $\pi$
+  on a finite state space $\iota$, the Markov entropy rate
+  `markovEntropyRate π P` equals $-\sum_{i,j} \pi_i P_{ij} \log P_{ij}$. For any dynamical
+  partition satisfying the Markov cylinder formula (`IsMarkovPartition`), induction via
+  `Fin.snocEquiv` gives the exact $n$-step entropy `dynEntropy_markov`, rate
+  `dynEntropyRate_markov`, and full metric entropy `ksEntropy_markovShift`. Moreover, gluing
+  forward (`P`) and time-reversed (`revMatrix π P`) Ionescu–Tulcea trajectories at time $0$
+  constructs the genuine two-sided stationary Markov measure `markovMeasure` on $\iota^{\mathbb Z}$,
+  whose shift invariance (`measurePreserving_bernoulliShift_markovMeasure`) and exact metric
+  entropy (`ksEntropy_twoSidedMarkovShift`) are proved without axioms.
 
 ## To check
 

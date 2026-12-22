@@ -57,9 +57,38 @@ lean:
       decl: SovietLean.Kovalevskaya1889.eq6_identity
     - label: §2, Eq. (14) — differential identity -4(dx₁/dt)² = R(x₁) + (x₁ - x₂)² ξ₁
       decl: SovietLean.Kovalevskaya1889.eq14_dx₁_sq
+    - label: §2, Eq. (7) — factorization of the discriminant W² via identity (6)
+      decl: SovietLean.Kovalevskaya1889.eq7_Wsq_factor
+    - label: §2, Eq. (8) — quadratic root expressions for ξ₁, ξ₂ in terms of W
+      decl: SovietLean.Kovalevskaya1889.eq8_xi_roots
+    - label: §2, Eq. (9) — Kovalevskaya separation variables s₁, s₂ as roots of the separation quadratic
+      decl: SovietLean.Kovalevskaya1889.eq9_sepQuad_roots
+    - label: §2, Eq. (10) — factorization W² = 16(x₁ - x₂)⁴(s₁ - k₁)(s₂ - k₁)(s₁ - k₂)(s₂ - k₂)
+      decl: SovietLean.Kovalevskaya1889.eq10_Wsq_eq
+    - label: §2, Eq. (12) — Euler–Weierstrass cubic resolvent identity for S(s₁)
+      decl: SovietLean.Kovalevskaya1889.eq12_phi3_s₁
+    - label: §2, Eq. (13) — Euler differential relation ds₁/√S(s₁) = dx₁/√R(x₁) + dx₂/√R(x₂)
+      decl: SovietLean.Kovalevskaya1889.eq13_div_form
+    - label: §2, Eq. (15) — separated genus-2 hyperelliptic ODEs (s₁ - s₂)² (dsᵢ/dt)² = Φ₅(sᵢ)
+      decl: SovietLean.Kovalevskaya1889.eq15_separated_odes
+    - label: §2, Eq. (15) — Rosenhain / Abel–Jacobi differential system for (s₁, s₂)
+      decl: SovietLean.Kovalevskaya1889.eq15_rosenhain_abel_jacobi
+    - label: §1, p. 179 — 3×3 determinant 2(4 + p₀² + q₀² + r₀²) and leading balance p₀² + q₀² + r₀² = -4
+      decl: SovietLean.Kovalevskaya1889.LeadingBalance.omega_sq
+    - label: §1, Eqs. (4)–(5) & p. 180 — leading-order inertia identity A²p₀² + B²q₀² + C²r₀² = -(Ap₀² + Bq₀² + Cr₀²)²/4
+      decl: SovietLean.Kovalevskaya1889.LeadingBalance.inertia_sq
+    - label: §1, p. 182 — one-parameter leading balance for A = B = 2C, y₀ = z₀ = 0
+      decl: SovietLean.Kovalevskaya1889.leadingBalance_kovalevskaya_family
+    - label: §1, p. 182 — Solution-I balance at A = B = 2C forces equatorial centre of gravity z₀ = 0
+      decl: SovietLean.Kovalevskaya1889.leadingBalance_kovalevskaya_forces_z₀_eq_zero
+    - label: §1, p. 183 — 6×6 Kowalevski resonance determinant for general symmetric top A = B
+      decl: SovietLean.Kovalevskaya1889.kowalevskiMatrix_det_sol1_general
+    - label: §1, p. 183 — 6×6 Kowalevski resonance determinant 4C³ m(m+1)(m-1)(m-2)(m-3)(m-4) at A = B = 2C
+      decl: SovietLean.Kovalevskaya1889.kowalevskiMatrix_det_kovalevskaya
+    - label: §1, p. 183 — integer nonnegative Kowalevski exponents characterize A = 2C (Kovalevskaya) and A = C (spherical)
+      decl: SovietLean.Kovalevskaya1889.kowalevski_exponents_classification
 contributors: [Michal Shavit]
 help_wanted: >
   Translate §3 and the remaining sections (pp. 191–232), which carry out the explicit integration
   of the genus-2 hyperelliptic equations (15) via Weierstrass elliptic functions and Rosenhain
-  theta functions. In Lean, formalize the Kovalevskaya separation-of-variables differential
-  relations (13)–(15) in §2 and the Laurent-series (Painlevé) classification in §1.
+  theta functions.
