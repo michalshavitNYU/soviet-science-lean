@@ -204,7 +204,8 @@ def page(title: str, body: str, depth: int = 0) -> str:
 <meta name="twitter:card" content="summary_large_image">
 </head><body>
 <header class="top"><a class="brand" href="{up}index.html">{html.escape(CONFIG["name"])}</a>
-<nav><a href="{up}index.html">Catalogue</a><a href="{up}contribute.html">Contribute</a>
+<nav><a href="{up}index.html">Catalogue</a><a href="{up}help-wanted.html">Help wanted</a>
+<a href="{up}contribute.html">Contribute</a>
 <a href="{up}dataset.html">Dataset</a><a href="{repo}">GitHub</a></nav></header>
 <main>{body}</main>
 <footer>Translations and notes: CC BY 4.0 · Lean code: Apache 2.0 ·
@@ -227,7 +228,10 @@ def decl_statement(module: str, decl: str) -> str:
     """Pull the theorem's source text (docstring excluded) out of the Lean file."""
     text = lean_path(module).read_text()
     short = decl.split(".")[-1]
-    m = re.search(rf"^(theorem|lemma|def) {re.escape(short)}\b.*?(?=:=)", text, re.S | re.M)
+    m = re.search(
+        rf"^(?:noncomputable\s+)?(theorem|lemma|def) (?:[\w']+\.)*{re.escape(short)}\b.*?(?=:=)",
+        text, re.S | re.M,
+    )
     return m.group(0).strip() if m else ""
 
 
@@ -265,7 +269,8 @@ def build_site() -> None:
     cards = []
     for r in sorted(rows, key=lambda r: (r["year"], r["id"])):
         cards.append(f"""<a class="card" href="e/{r['id']}.html" data-subject="{r['subject']}"
- data-lean="{r['lean_status']}" data-tr="{r['translation']['status']}">
+ data-lean="{r['lean_status']}" data-tr="{r['translation']['status']}"
+ data-help="{'1' if r.get('help_wanted') else '0'}">
 <div class="meta">{r['year']} · {html.escape(', '.join(r['authors']))} ·
 {html.escape(next(s['name'] for s in SUBJECTS if s['id'] == r['subject']))}</div>
 <h3>{html.escape(r['title_en'])}</h3><div class="orig">{html.escape(r['title_original'])}</div>
@@ -285,7 +290,8 @@ def build_site() -> None:
 <p>{html.escape(CONFIG['tagline'])}</p><ul class="subjects">{blurbs}</ul></section>
 <div class="filters"><div class="tabs">{tabs}</div>
 <label><input type="checkbox" id="only-proved"> Lean-proved only</label>
-<label><input type="checkbox" id="only-tr"> Has translation</label></div>
+<label><input type="checkbox" id="only-tr"> Has translation</label>
+<label><input type="checkbox" id="only-help"> Help wanted</label></div>
 <div class="grid">{''.join(cards)}</div>{empty}"""
     (SITE / "index.html").write_text(page(f"{CONFIG['name']} — {CONFIG['title']}", index))
 
@@ -327,6 +333,33 @@ def build_site() -> None:
         parts.append(f'<p><a href="{CONFIG["repo_url"]}/tree/{CONFIG["branch"]}/entries/{r["subject"]}/{r["id"]}">'
                      "Edit this entry on GitHub</a></p>")
         (SITE / "e" / f"{r['id']}.html").write_text(page(r["title_en"], "".join(parts), depth=1))
+
+    # help-wanted page
+    hw_rows = [r for r in sorted(rows, key=lambda r: (r["year"], r["id"])) if r.get("help_wanted")]
+    hw_parts = [
+        f"""<h1>Help wanted</h1>
+<p>Open formalization, translation, and verification tasks across existing entries
+({len(hw_rows)} of {len(rows)} entries). See <a href="contribute.html">Contribute</a> for how to
+open a pull request.</p>"""
+    ]
+    for s in SUBJECTS:
+        sub_hw = [r for r in hw_rows if r["subject"] == s["id"]]
+        if not sub_hw:
+            continue
+        hw_parts.append(f"<h2>{html.escape(s['name'])} ({len(sub_hw)})</h2>")
+        for r in sub_hw:
+            edit_url = f'{CONFIG["repo_url"]}/tree/{CONFIG["branch"]}/entries/{r["subject"]}/{r["id"]}'
+            hw_parts.append(f"""<div class="result">
+<div class="rhead"><a href="e/{r['id']}.html"><b>{r['year']} · {html.escape(r['title_en'])}</b></a>
+<span class="meta">{html.escape(', '.join(r['authors']))}</span>
+{badge(TR_BADGE[r['translation']['status']])}
+{badge(LEAN_BADGE.get(r['lean_status'], ('Lean: unaudited', 'muted')))}</div>
+<div class="callout">{md(r['help_wanted'])}</div>
+<p class="meta"><a href="e/{r['id']}.html">View entry</a> · <a href="{edit_url}">Edit on GitHub</a></p>
+</div>""")
+    if not hw_rows:
+        hw_parts.append('<p class="meta">No open help-wanted items right now.</p>')
+    (SITE / "help-wanted.html").write_text(page("Help wanted", "".join(hw_parts)))
 
     # contribute + dataset pages
     contrib = (ROOT / "CONTRIBUTING.md").read_text()
