@@ -1,0 +1,91 @@
+id: 1903-chaplygin-rolling-ball
+subject: mechanics
+title_original: О катании шара по горизонтальной плоскости
+title_en: On a ball's rolling on a horizontal plane
+authors: [S. A. Chaplygin]
+year: 1903
+language: ru
+source: >
+  S. A. Chaplygin, "О катании шара по горизонтальной плоскости" [On a ball's rolling on a
+  horizontal plane], Matematicheskii Sbornik 24 (1903), no. 1, pp. 139–168.
+summary: >
+  Chaplygin's landmark 1903 paper introduces the Chaplygin sphere: a dynamically asymmetric rigid
+  ball whose center of mass coincides with its geometric center, rolling without slipping on a
+  horizontal plane. Despite the non-integrable (nonholonomic) rolling constraint—which breaks
+  standard Lebesgue volume preservation in (K, γ) coordinates—Chaplygin derives four independent
+  algebraic first integrals (§1), discovers an explicit smooth invariant measure
+  Δ(γ)^(-1/2) dK dγ (§2) via Jacobi's last-multiplier method, and integrates the system in
+  hyperelliptic quadratures using sphero-conical coordinates (§3).
+existing_translations:
+  - >
+    S. A. Chaplygin, "On a ball's rolling on a horizontal plane", translated into English in
+    A. V. Borisov and I. S. Mamaev (eds.), Regular and Chaotic Dynamics 7 (2002), no. 2,
+    pp. 131–148.
+copyright:
+  status: public-domain
+  note: >
+    S. A. Chaplygin (1869–1942) died more than 70 years ago and the paper was published in
+    Matematicheskii Sbornik in 1903: strictly in the public domain worldwide, including Russia
+    (author's life + 70 years) and the United States (published before 1931).
+translation:
+  status: none
+  translators: []
+  reviewed_by: []
+lean:
+  module: SovietLean.Mechanics.Chaplygin1903Sphere
+  results:
+    - label: §1 — Equivalence of contact angular momentum I ω + D(ω - (ω · γ)γ) and I ω + D(γ × (ω × γ)) on ‖γ‖² = 1
+      decl: SovietLean.Chaplygin1903.contactMomentum_eq_cross
+    - label: §1 — Symmetry of the contact inertia operator A_γ
+      decl: SovietLean.Chaplygin1903.contactOperator_symmetric
+    - label: §1 — Strict positive definiteness of A_γ on the unit sphere ‖γ‖² = 1
+      decl: SovietLean.Chaplygin1903.contactOperator_posDef
+    - label: §1 — Convex-combination identity Δ(γ) = ∑ (I_i / (I_i + D)) γ_i² on ‖γ‖² = 1
+      decl: SovietLean.Chaplygin1903.chaplyginDelta_eq_weighted_sum
+    - label: §1 — Strict positivity Δ(γ) > 0 on the unit sphere ‖γ‖² = 1
+      decl: SovietLean.Chaplygin1903.chaplyginDelta_pos
+    - label: §1 — Exact determinant identity det(A_γ) = (I₁ + D)(I₂ + D)(I₃ + D) Δ(γ)
+      decl: SovietLean.Chaplygin1903.chaplygin_det_formula
+    - label: §1 — Explicit Sherman–Morrison inverse formula ω = A_γ⁻¹ K
+      decl: SovietLean.Chaplygin1903.chaplygin_inverse_formula
+    - label: "§1 — First integral 1 (geometric): conservation of ‖γ(t)‖² = ‖γ(0)‖²"
+      decl: SovietLean.Chaplygin1903.geometric_integral_conserved
+    - label: "§1 — First integral 2 (momentum squared): conservation of ‖K(t)‖² = ‖K(0)‖²"
+      decl: SovietLean.Chaplygin1903.momentum_sq_conserved
+    - label: "§1 — First integral 3 (area): conservation of K(t) · γ(t) = K(0) · γ(0)"
+      decl: SovietLean.Chaplygin1903.area_integral_conserved
+    - label: "§1 — First integral 4 (energy): pointwise d/dt (½ K · ω) = 0"
+      decl: SovietLean.Chaplygin1903.energy_hasDerivAt
+    - label: "§1 — First integral 4 (energy): global conservation of kinetic energy E(t) = E(0)"
+      decl: SovietLean.Chaplygin1903.energy_conserved
+    - label: §1 — Combined conservation of all four Chaplygin first integrals
+      decl: SovietLean.Chaplygin1903.chaplygin_four_first_integrals
+    - label: §2 — Exact vanishing of K-divergence div_K(K × A_γ⁻¹ K) = 0
+      decl: SovietLean.Chaplygin1903.chaplygin_divK_eq_zero
+    - label: §2 — Explicit rational formula for div_γ(γ × A_γ⁻¹ K)
+      decl: SovietLean.Chaplygin1903.chaplygin_divG_formula
+    - label: §2 — Divergence-gradient identity div X = (1 / (2 Δ)) (∇_γ Δ · (γ × A_γ⁻¹ K))
+      decl: SovietLean.Chaplygin1903.chaplygin_phaseDiv_eq_half_grad_delta
+    - label: "§2 — Chaplygin's Invariant Measure Theorem: div_{(K, γ)} (Δ(γ)^(-1/2) X) = 0"
+      decl: SovietLean.Chaplygin1903.chaplygin_invariant_measure_div_zero
+    - label: §2 — Orbital Liouville identity d/dt (log μ(γ(t))) + div X = 0 along trajectories
+      decl: SovietLean.Chaplygin1903.chaplygin_orbital_liouville
+    - label: "§2 — Non-Hamiltonianity: standard Lebesgue divergence div X ≠ 0 for distinct principal moments"
+      decl: SovietLean.Chaplygin1903.chaplygin_non_hamiltonian_div_ne_zero
+    - label: Euler limit (D = 0) — recovery of Euler's classical rigid-body equations
+      decl: SovietLean.Chaplygin1903.euler_limit_equations
+    - label: Euler limit (D = 0) — Lebesgue volume preservation div X = 0
+      decl: SovietLean.Chaplygin1903.euler_limit_phaseDiv_zero
+    - label: Steady vertical rotations about principal axes e₁, e₂, e₃
+      decl: SovietLean.Chaplygin1903.steady_rotation_e₁
+    - label: Dynamically symmetric ball (I₁ = I₂ = I₃) — constancy of body-frame angular velocity ω(t) = ω(0)
+      decl: SovietLean.Chaplygin1903.symmetric_ball_omega_const
+    - label: Dynamically symmetric ball (I₁ = I₂ = I₃) — exact contact-momentum evolution law
+      decl: SovietLean.Chaplygin1903.symmetric_ball_contactMomentum_eq
+contributors: [Michal Shavit]
+help_wanted: >
+  Add an open English translation produced directly from the public-domain 1903 Matematicheskii
+  Sbornik scan (vol. 24, no. 1, pp. 139–168). On the Lean side: formalize Chaplygin's §3
+  separation of variables in sphero-conical coordinates and reduction to genus-2 hyperelliptic
+  quadratures, as well as the Borisov–Mamaev Hamiltonization on the zero-area level K · γ = 0
+  via Chaplygin's reducing-multiplier time reparametrization dt = Δ(γ)^(1/2) dτ.

@@ -1,0 +1,84 @@
+id: 1954-landau-abrikosov-khalatnikov-qed
+subject: high-energy
+title_original: "Асимптотическое выражение для гриновской функции фотона в квантовой электродинамике"
+title_en: "An asymptotic expression for the photon Green function in quantum electrodynamics"
+authors: [L. D. Landau, A. A. Abrikosov, I. M. Khalatnikov]
+year: 1954
+language: ru
+source: "Doklady Akademii Nauk SSSR 95 (1954), no. 6, 1177–1180."
+summary: >
+  Climax of the celebrated 1954 Doklady Akademii Nauk SSSR trio (vol. 95, pp. 497, 773, 1177)
+  summing the leading logarithmic vacuum-polarization diagrams of quantum electrodynamics to
+  obtain the asymptotic photon Green function, the one-loop QED running coupling, the finite-scale
+  Landau pole, and the "zero-charge" (Moscow zero) paradox. Formalized in Lean 4 with exact
+  renormalization-group ODE existence, uniqueness, and flow invariance; finite-scale blow-up and
+  non-existence of global positive solutions; the uniform bare-coupling-independent upper bound
+  and zero-charge limit; photon propagator screening and ghost pole; the sharp dichotomy with
+  asymptotic freedom (β₀ < 0); and exact physical QED Landau-scale lower bounds.
+existing_translations:
+  - "D. ter Haar (ed.), Collected Papers of L. D. Landau, Pergamon Press, 1965, pp. 621–625."
+copyright:
+  status: in-copyright
+  note: >
+    Published in 1954 by L. D. Landau (1908–1968), A. A. Abrikosov (1928–2017), and
+    I. M. Khalatnikov (1919–2021): still in copyright in Russia (life + 70 years from the
+    last surviving author) and in the United States. No translation is hosted here; the entry
+    carries mathematical notes and a Lean 4 formalization only.
+translation:
+  status: none
+  translators: []
+  reviewed_by: []
+lean:
+  module: SovietLean.HighEnergy.LandauAbrikosovKhalatnikov1954
+  results:
+    - label: Equivalence between log(Q²/μ²) and log(Q/μ) parameterizations of the one-loop running coupling
+      decl: SovietLean.LandauAbrikosovKhalatnikov1954.runningCouplingScale_eq_logQ
+    - label: Exact one-loop RG ODE solution (dα/dt = β₀ α² for α(t) = α₀ / (1 - β₀ α₀ t))
+      decl: SovietLean.LandauAbrikosovKhalatnikov1954.runningCoupling_solves_rg
+    - label: Linear-log RG ODE form (dα/d(log Q) = 2 β₀ α²)
+      decl: SovietLean.LandauAbrikosovKhalatnikov1954.runningCouplingLogQ_solves_rg
+    - label: Callan–Symanzik energy-scale differential equation (Q dα/dQ = 2 β₀ α²)
+      decl: SovietLean.LandauAbrikosovKhalatnikov1954.runningCouplingScale_callan_symanzik
+    - label: Global uniqueness of any nonvanishing solution of α'(t) = β₀ α(t)² on an interval containing 0
+      decl: SovietLean.LandauAbrikosovKhalatnikov1954.rg_ode_unique
+    - label: Renormalization-group flow / semigroup invariance (α(α(s), t) = α(s + t))
+      decl: SovietLean.LandauAbrikosovKhalatnikov1954.runningCoupling_flow
+    - label: Scale-variable RG semigroup property (running μ₁ → μ₂ → Q equals μ₁ → Q)
+      decl: SovietLean.LandauAbrikosovKhalatnikov1954.runningCouplingScale_flow
+    - label: Landau pole blow-up (α(t) → +∞ as t → (1 / (β₀ α₀))⁻)
+      decl: SovietLean.LandauAbrikosovKhalatnikov1954.landau_pole_blowup
+    - label: Landau pole sign-flip to the unphysical ghost regime (α(t) → -∞ as t → t_L⁺)
+      decl: SovietLean.LandauAbrikosovKhalatnikov1954.landau_pole_blowup_right
+    - label: Finite-scale obstruction — no positive solution of α' = β₀ α² exists on [0, t_L]
+      decl: SovietLean.LandauAbrikosovKhalatnikov1954.no_global_positive_solution
+    - label: Exact dimensional transmutation (α(Q) = 1 / (2 β₀ log(Λ_L / Q)))
+      decl: SovietLean.LandauAbrikosovKhalatnikov1954.runningCouplingScale_eq_inv_log_landauScale
+    - label: Exact RG invariance of the Landau energy scale Λ_L = μ exp(1 / (2 β₀ α_μ))
+      decl: SovietLean.LandauAbrikosovKhalatnikov1954.landauScale_rg_invariant
+    - label: Physical energy-scale blow-up (α(Q) → +∞ as Q → Λ_L⁻)
+      decl: SovietLean.LandauAbrikosovKhalatnikov1954.runningCouplingScale_blowup
+    - label: Uniform bare-coupling-independent upper bound (0 < α_ren(μ; Λ, α_Λ) < 1 / (β₀ log(Λ²/μ²)))
+      decl: SovietLean.LandauAbrikosovKhalatnikov1954.moscow_zero_uniform_bound
+    - label: Infinite-bare-coupling saturation limit at fixed UV cutoff Λ
+      decl: SovietLean.LandauAbrikosovKhalatnikov1954.renormalizedCoupling_tendsto_max_as_bare_atTop
+    - label: Zero-charge ("Moscow zero") limit theorem (α_ren(μ; Λ, α_bare Λ) → 0 as Λ → ∞)
+      decl: SovietLean.LandauAbrikosovKhalatnikov1954.moscow_zero_limit
+    - label: Zero-charge ("Moscow zero") theorem for any globally positive bare-coupling family
+      decl: SovietLean.LandauAbrikosovKhalatnikov1954.moscow_zero_theorem
+    - label: Photon propagator screening / vacuum polarization (d_l(k²) > 1 for m² < k² < Λ_L²)
+      decl: SovietLean.LandauAbrikosovKhalatnikov1954.photonDressing_gt_one_screening
+    - label: Violation of Källén–Lehmann positivity above the Landau pole (d_l(k²) < 0 for k² > Λ_L²)
+      decl: SovietLean.LandauAbrikosovKhalatnikov1954.photonDressing_neg_above_pole
+    - label: Unphysical ghost pole of the photon propagator (d_l(k²) → +∞ from below, -∞ from above)
+      decl: SovietLean.LandauAbrikosovKhalatnikov1954.photonDressing_ghost_pole_left
+    - label: Asymptotic freedom global UV existence for β₀ < 0 (all t ≥ 0)
+      decl: SovietLean.LandauAbrikosovKhalatnikov1954.asymptotic_freedom_global
+    - label: Ultraviolet asymptotic freedom limit (α(t) → 0 as t → +∞ for β₀ < 0)
+      decl: SovietLean.LandauAbrikosovKhalatnikov1954.asymptotic_freedom_uv_limit
+    - label: Infrared Landau pole (confinement scale t_IR < 0) for β₀ < 0
+      decl: SovietLean.LandauAbrikosovKhalatnikov1954.asymptotic_freedom_ir_pole
+    - label: Physical QED Landau pole lower bound (t_L > 137 · 3 π > 1290 for α₀ < 1/137)
+      decl: SovietLean.LandauAbrikosovKhalatnikov1954.qed_landau_pole_lower_bound
+    - label: Physical QED Landau energy scale ratio bound (Λ_L / m_e > exp(645) for α₀ < 1/137)
+      decl: SovietLean.LandauAbrikosovKhalatnikov1954.qed_landau_scale_ratio_lower_bound
+contributors: [Michal Shavit]

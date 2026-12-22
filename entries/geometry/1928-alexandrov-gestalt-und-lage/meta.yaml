@@ -1,0 +1,107 @@
+id: 1928-alexandrov-gestalt-und-lage
+subject: geometry
+title_original: "Untersuchungen über Gestalt und Lage abgeschlossener Mengen beliebiger Dimension"
+title_en: "Investigations on the shape and position of closed sets of arbitrary dimension"
+authors: [P. S. Alexandrov]
+year: 1928
+language: de
+source: >
+  Annals of Mathematics, Second Series, vol. 30, no. 1/4 (1928–1929), pp. 101–187.
+summary: >
+  P. S. Alexandrov's foundational memoir uniting point-set topology and combinatorial topology.
+  Alexandrov introduces the nerve of a covering (Nerv einer Überdeckung), proves the exact
+  correspondence between the combinatorial dimension of the nerve and the order of the covering,
+  develops projective spectra of finite simplicial complexes via refinement projections, proves
+  that any two refinement projections between coverings are contiguous (hence induce linearly
+  homotopic continuous maps on geometric realizations, making Čech/Alexandrov homology
+  canonical), and constructs the canonical barycentric nerve map via subordinate partitions of
+  unity to prove his ε-mapping theorem: every finite open cover of mesh < ε and order ≤ n + 1
+  yields a continuous map into the compact n-dimensional geometric realization |N(U)| whose
+  fibers all have diameter < ε.
+existing_translations: []
+copyright:
+  status: in-copyright
+  note: >
+    P. S. Alexandrov (Alexandroff, 1896–1982) published this memoir in 1928–1929. Although
+    pre-1931 publications are in the public domain in the United States, the work remains under
+    copyright in Russia (author died in 1982; Russian copyright lasts life + 70 years). No
+    translation or scan is hosted here; the entry carries mathematical notes and a Lean 4
+    formalization only.
+translation:
+  status: none
+  translators: []
+  reviewed_by: []
+lean:
+  module: SovietLean.Geometry.Alexandrov1928Nerve
+  results:
+    - label: Ch. I — k-skeleton satisfies the abstract simplicial complex axioms
+      decl: SovietLean.Alexandrov1928.skeleton_isComplex
+    - label: Ch. I — k-skeleton has combinatorial dimension ≤ k
+      decl: SovietLean.Alexandrov1928.skeleton_dimLe
+    - label: Ch. I — identity vertex map is a simplicial map
+      decl: SovietLean.Alexandrov1928.simplicialMap_id
+    - label: Ch. I — composition of simplicial maps is simplicial
+      decl: SovietLean.Alexandrov1928.simplicialMap_comp
+    - label: Ch. I — simplicial maps restrict to k-skeletons
+      decl: SovietLean.Alexandrov1928.simplicialMap_skeleton
+    - label: Ch. I — contiguity of simplicial maps is reflexive
+      decl: SovietLean.Alexandrov1928.contiguous_refl
+    - label: Ch. I — contiguity of simplicial maps is symmetric
+      decl: SovietLean.Alexandrov1928.contiguous_symm
+    - label: Ch. I — post-composition with a simplicial map preserves contiguity
+      decl: SovietLean.Alexandrov1928.contiguous_comp_left
+    - label: Ch. I — pre-composition with a simplicial map preserves contiguity
+      decl: SovietLean.Alexandrov1928.contiguous_comp_right
+    - label: Ch. I — nerve of a covering N(U) as an abstract simplicial complex
+      decl: SovietLean.Alexandrov1928.nerve
+    - label: Ch. I — simplex membership characterization for the nerve N(U)
+      decl: SovietLean.Alexandrov1928.mem_nerve_iff
+    - label: Ch. I — vertices of N(U) correspond to nonempty cover members
+      decl: SovietLean.Alexandrov1928.nerve_vertex_iff
+    - label: Ch. I — edges of N(U) correspond to nonempty pairwise intersections
+      decl: SovietLean.Alexandrov1928.nerve_edge_iff
+    - label: Ch. I — Alexandrov's Order–Dimension Theorem (dim N(U) ≤ n iff order(U) ≤ n + 1)
+      decl: SovietLean.Alexandrov1928.nerve_dimLe_iff_orderLe
+    - label: Ch. I — every refinement projection induces a simplicial map between nerves
+      decl: SovietLean.Alexandrov1928.refinement_induces_simplicialMap
+    - label: Ch. I — Alexandrov's Contiguity Theorem (any two refinement projections are contiguous)
+      decl: SovietLean.Alexandrov1928.refinement_maps_contiguous
+    - label: Ch. I — functoriality of refinement projections up to contiguity
+      decl: SovietLean.Alexandrov1928.refinement_comp_contiguous
+    - label: Ch. I–II — geometric realization |K| as union of closed geometric simplices
+      decl: SovietLean.Alexandrov1928.mem_geomRealization_iff_exists_simplex
+    - label: Ch. I–II — geometric realization |K| of a finite complex is closed
+      decl: SovietLean.Alexandrov1928.isClosed_geomRealization
+    - label: Ch. I–II — geometric realization |K| of a finite complex is compact
+      decl: SovietLean.Alexandrov1928.isCompact_geomRealization
+    - label: Ch. I–II — simplicial maps induce piecewise-linear maps |K| → |L|
+      decl: SovietLean.Alexandrov1928.geomMap_mem_geomRealization
+    - label: Ch. I–II — piecewise-linear induced map |f| is continuous
+      decl: SovietLean.Alexandrov1928.geomMap_continuous
+    - label: Ch. I–II — functoriality of geometric realization on identity (|id| = id)
+      decl: SovietLean.Alexandrov1928.geomMap_id
+    - label: Ch. I–II — functoriality of geometric realization on composition (|g ∘ f| = |g| ∘ |f|)
+      decl: SovietLean.Alexandrov1928.geomMap_comp
+    - label: Ch. I–II — contiguous simplicial maps are linearly homotopic inside |L|
+      decl: SovietLean.Alexandrov1928.contiguous_homotopy
+    - label: Ch. I–II — packaged continuous straight-line homotopy [0, 1] × |K| → |L|
+      decl: SovietLean.Alexandrov1928.contiguous_homotopy_continuousMap
+    - label: Ch. I–II — any two refinement projections induce linearly homotopic maps |N(V)| → |N(U)|
+      decl: SovietLean.Alexandrov1928.refinement_maps_homotopic
+    - label: Ch. I–II — Alexandrov's canonical partition-of-unity nerve map is continuous
+      decl: SovietLean.Alexandrov1928.alexandrovMap_continuous
+    - label: Ch. I–II — Alexandrov's canonical nerve map lands in the geometric realization |N(U)|
+      decl: SovietLean.Alexandrov1928.alexandrovMap_mem_geomRealization
+    - label: Ch. II — Alexandrov's Star-Preimage Theorem (preimage of open vertex star lies in U_i)
+      decl: SovietLean.Alexandrov1928.alexandrovMap_preimage_openStar
+    - label: Ch. II — Alexandrov's ε-Mapping Theorem (pointwise fiber distance < ε)
+      decl: SovietLean.Alexandrov1928.alexandrovMap_fiber_dist_lt
+    - label: Ch. II — Alexandrov's ε-Mapping Theorem (metric fiber diameter < ε)
+      decl: SovietLean.Alexandrov1928.alexandrovMap_is_eps_map
+    - label: Ch. II — Alexandrov's ε-Mapping Theorem (extended fiber diameter < ε)
+      decl: SovietLean.Alexandrov1928.alexandrovMap_fiber_ediam_lt
+    - label: Ch. II — explicit metric partition of unity subordinate to any finite open cover
+      decl: SovietLean.Alexandrov1928.exists_metric_partitionOfUnity
+    - label: Ch. II — Alexandrov's 1928 Metric Nerve / ε-Mapping Existence Theorem
+      decl: SovietLean.Alexandrov1928.alexandrov_exists_eps_nerve_map
+contributors: [Michal Shavit]

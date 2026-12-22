@@ -1,0 +1,103 @@
+id: 1965-kolmogorov-information-approaches
+subject: logic
+title_original: Три подхода к определению понятия «количество информации»
+title_en: Three approaches to the quantitative definition of information
+authors: [A. N. Kolmogorov]
+year: 1965
+language: ru
+source: Problemy Peredachi Informatsii 1 (1965), no. 1, 3–11.
+summary: >
+  A. N. Kolmogorov compares three quantitative approaches to defining the amount of information:
+  the combinatorial (Hartley) approach via log₂ |S|, the probabilistic (Shannon) approach via
+  expected surprisal, and a new algorithmic approach defining the conditional description
+  complexity K_A(x | y) of an individual finite object x given y as the minimum length of a binary
+  program p with A(p, y) = x. He proves the Optimality / Invariance Theorem (existence of an
+  asymptotically optimal universal description method, unique up to an additive constant),
+  establishes incompressibility by pigeonhole counting, derives basic upper bounds and
+  transformation inequalities, and compares algorithmic worst-case complexity over a finite set
+  with Hartley combinatorial entropy.
+existing_translations:
+  - >
+    "Three Approaches to the Definition of the Concept 'Quantity of Information'", Problems of
+    Information Transmission 1 (1965), no. 1, 1–7.
+  - >
+    "Three approaches to the quantitative definition of information", International Journal of
+    Computer Mathematics 2 (1968), no. 1–4, 157–168.
+copyright:
+  status: in-copyright
+  note: >
+    Author (A. N. Kolmogorov, 1903–1987) died in 1987 and the paper was published in 1965: still
+    in copyright in Russia and the US. No translation is hosted here; the entry carries notes and
+    Lean only.
+translation:
+  status: none
+  translators: []
+  reviewed_by: []
+lean:
+  module: SovietLean.Logic.Kolmogorov1965Complexity
+  results:
+    - label: § 1 — combinatorial (Hartley) entropy H(S) = log₂ |S| of a finite set
+      decl: SovietLean.Kolmogorov1965.hartleyEntropy
+    - label: § 1 — additivity of Hartley combinatorial entropy on Cartesian products
+      decl: SovietLean.Kolmogorov1965.hartleyEntropy_product
+    - label: § 1 — monotonicity of Hartley combinatorial entropy under inclusion
+      decl: SovietLean.Kolmogorov1965.hartleyEntropy_mono
+    - label: § 1 — Hartley entropy of the set of all n-bit binary strings equals n
+      decl: SovietLean.Kolmogorov1965.hartleyEntropy_fin_bool
+    - label: § 2 — probabilistic (Shannon) entropy of a finite distribution
+      decl: SovietLean.Kolmogorov1965.shannonEntropy
+    - label: §§ 1–2 — uniform Shannon entropy equals Hartley entropy
+      decl: SovietLean.Kolmogorov1965.shannonEntropy_uniform
+    - label: §§ 1–2 — Gibbs upper bound (Shannon entropy is at most Hartley entropy)
+      decl: SovietLean.Kolmogorov1965.shannonEntropy_le_hartleyEntropy
+    - label: § 3 — Kolmogorov conditional description complexity K_A(x | y) in ℕ∞
+      decl: SovietLean.Kolmogorov1965.K
+    - label: § 3 — unconditional Kolmogorov description complexity K_A(x) in ℕ∞
+      decl: SovietLean.Kolmogorov1965.Ku
+    - label: § 3 — finiteness characterization (K_A(x | y) < ⊤ iff a describing program exists)
+      decl: SovietLean.Kolmogorov1965.K_lt_top_iff
+    - label: § 3 — existence of an achieving shortest program whenever K_A(x | y) < ⊤
+      decl: SovietLean.Kolmogorov1965.exists_shortest_program
+    - label: § 3 — unary prefix code round-trip decoding and prefix-freeness
+      decl: SovietLean.Kolmogorov1965.unaryDecode_unaryCode_append
+    - label: § 3 — doubled-bit self-delimiting pairing round-trip (pairEncode / pairDecode)
+      decl: SovietLean.Kolmogorov1965.pairDecode_pairEncode
+    - label: § 3 — logarithmic length-prefixed pairing round-trip and O(log |u|) overhead bound
+      decl: SovietLean.Kolmogorov1965.lenPrefixEncode_length_le
+    - label: § 3, Theorem 1 — universal description method for a countable enumeration of methods
+      decl: SovietLean.Kolmogorov1965.universalMethod
+    - label: § 3, Theorem 1 — Kolmogorov's Optimality Theorem (K_U(x | y) ≤ K_{A_i}(x | y) + c)
+      decl: SovietLean.Kolmogorov1965.kolmogorov_optimality_theorem
+    - label: § 3, Theorem 1 — optimality of universalMethod in any enumerated class containing it
+      decl: SovietLean.Kolmogorov1965.universalMethod_isOptimalIn
+    - label: § 3, Theorem 1 — Kolmogorov's Invariance Theorem (any two optimal methods differ by O(1))
+      decl: SovietLean.Kolmogorov1965.kolmogorov_invariance
+    - label: § 3 — exact count of binary strings of length < m equals 2^m - 1
+      decl: SovietLean.Kolmogorov1965.card_binStrLtLength
+    - label: § 3 — Universal Counting Bound (at most 2^m - 1 elements of S have K_A(x | y) < m)
+      decl: SovietLean.Kolmogorov1965.kolmogorov_counting_bound
+    - label: § 3 — Incompressibility Fraction (at least 2^n - 2^(n-c) + 1 n-bit strings have K ≥ n - c)
+      decl: SovietLean.Kolmogorov1965.incompressibility_fraction
+    - label: § 3 — Existence of an incompressible n-bit string (K_A(x | y) ≥ n) for every method A
+      decl: SovietLean.Kolmogorov1965.exists_incompressible_string
+    - label: § 3 — identity upper bound K_U(x | y) ≤ |x| + c
+      decl: SovietLean.Kolmogorov1965.K_le_length_add_const
+    - label: § 3 — transformation / data-processing inequality K_U(f(x) | y) ≤ K_U(x | y) + c
+      decl: SovietLean.Kolmogorov1965.K_map_le
+    - label: § 3 — conditioning cannot increase complexity (K_U(x | y) ≤ K_{U₀}(x) + c)
+      decl: SovietLean.Kolmogorov1965.K_cond_le_uncond
+    - label: § 3 — subadditivity upper bound via doubled-bit pairing
+      decl: SovietLean.Kolmogorov1965.K_pair_le
+    - label: § 3 — sharper logarithmic subadditivity upper bound via length-prefixed pairing
+      decl: SovietLean.Kolmogorov1965.K_pair_le_log
+    - label: § 3 — logarithmic chain-rule upper bound K_U(x, y | z) ≤ K_A(x | z) + K_B(y | x, z) + O(log K)
+      decl: SovietLean.Kolmogorov1965.K_chain_rule_upper
+    - label: §§ 1 & 3 — tight comparison of combinatorial Hartley entropy and algorithmic complexity on S
+      decl: SovietLean.Kolmogorov1965.combinatorial_vs_algorithmic
+contributors: [Michal Shavit]
+help_wanted: >
+  Formalize a concrete Gödel numbering of partial recursive functions (via Turing machines or
+  Mathlib's `Nat.Partrec.Code`) to instantiate `universalMethod_isOptimalIn` for the class of all
+  computable description methods, prove the uncomputability of Kolmogorov complexity (Berry's
+  paradox), and formalize the Kolmogorov–Levin symmetry of information theorem
+  K(x, y) = K(x) + K(y | x) + O(log K(x, y)).

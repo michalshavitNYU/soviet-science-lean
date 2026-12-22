@@ -61,3 +61,11 @@ public import SovietLean.Mechanics.Lyapunov1892Stability
 public import SovietLean.Mechanics.Arnold1966EulerEquations
 public import SovietLean.Geometry.Tychonoff1930Compactness
 public import SovietLean.Geometry.Alexandrov1951Triangles
+public import SovietLean.HighEnergy.Bogoliubov1947Superfluidity
+public import SovietLean.HighEnergy.LandauAbrikosovKhalatnikov1954
+public import SovietLean.Physics.Landau1946Damping
+public import SovietLean.Physics.GinzburgLandau1950
+public import SovietLean.Logic.Kolmogorov1965Complexity
+public import SovietLean.Mechanics.Chaplygin1903Sphere
+public import SovietLean.Geometry.Alexandrov1928Nerve
+public import SovietLean.NumberTheory.Khinchin1924Diophantine

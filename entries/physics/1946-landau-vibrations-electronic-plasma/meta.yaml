@@ -1,0 +1,81 @@
+id: 1946-landau-vibrations-electronic-plasma
+subject: physics
+title_original: "О колебаниях электронной плазмы"
+title_en: "On the vibrations of the electronic plasma"
+authors: [L. D. Landau]
+year: 1946
+language: ru
+source: "ZhETF 16 (1946), no. 7, 574–586."
+summary: >
+  Landmark 1946 paper discovering collisionless Landau damping of longitudinal electrostatic
+  plasma oscillations by solving the linearized Vlasov–Poisson initial-value problem via Laplace
+  transform and analytic continuation: phase-mixing density decay without phase-space dissipation,
+  absence of exponentially growing modes for single-peaked and Maxwellian equilibria, the
+  long-wavelength Bohm–Gross thermal dispersion relation, the Sokhotski–Plemelj resonant pole
+  contribution, and Landau's classic exponentially small damping rate
+  γ_L = -√(π/8) (ω_p / (k λ_D)³) exp(-1 / (2 (k λ_D)²) - 3/2).
+existing_translations:
+  - "L. D. Landau, \"On the vibrations of the electronic plasma,\" J. Phys. USSR 10 (1946), no. 1, 25–33."
+  - "L. D. Landau, \"On the vibrations of the electronic plasma,\" in Collected Papers of L. D. Landau, ed. D. ter Haar (Pergamon Press, 1965), pp. 445–460."
+copyright:
+  status: in-copyright
+  note: >
+    Published in 1946 by L. D. Landau (1908–1968): still in copyright in Russia (life + 70 years)
+    and in the United States. No translation is hosted here; the entry carries mathematical notes
+    and a Lean 4 formalization only.
+translation:
+  status: none
+  translators: []
+  reviewed_by: []
+lean:
+  module: SovietLean.Physics.Landau1946Damping
+  results:
+    - label: Exact solution of the free-streaming linearized Vlasov equation ∂f/∂t + i k v f = 0
+      decl: SovietLean.Landau1946.freeStreaming_solves_vlasov
+    - label: Pointwise conservation of phase-space amplitude |f(t, v)| = |g(v)|
+      decl: SovietLean.Landau1946.freeStreaming_norm_conserved
+    - label: Macroscopic charge-density decay by velocity-space phase mixing (Riemann–Lebesgue)
+      decl: SovietLean.Landau1946.phase_mixing_density_decay
+    - label: Exact super-exponential Gaussian free-streaming decay for a Maxwellian perturbation
+      decl: SovietLean.Landau1946.maxwellian_free_streaming_decay
+    - label: Exact real and imaginary parts of the Cauchy kernel 1 / (v - (u + i η))
+      decl: SovietLean.Landau1946.cauchy_kernel_re
+    - label: Exact real part of the Landau plasma dielectric function D(k, ω) for Im(ω) > 0
+      decl: SovietLean.Landau1946.landauDielectric_re
+    - label: Exact imaginary part of the Landau plasma dielectric function D(k, ω) for Im(ω) > 0
+      decl: SovietLean.Landau1946.landauDielectric_im
+    - label: Landau–Gardner stability theorem (no growing modes for single-peaked equilibria)
+      decl: SovietLean.Landau1946.no_growing_modes_of_single_peaked
+    - label: Exact derivative of the 1D Maxwellian distribution f_M'(v) = -(v / v_T²) f_M(v)
+      decl: SovietLean.Landau1946.maxwellian_hasDerivAt
+    - label: Single-peakedness of the Maxwellian velocity distribution (v f_M'(v) ≤ 0)
+      decl: SovietLean.Landau1946.maxwellian_single_peaked
+    - label: Absence of growing electrostatic modes in a Maxwellian plasma (Im(ω) > 0 ⇒ D ≠ 0)
+      decl: SovietLean.Landau1946.maxwellian_no_growing_modes
+    - label: Exact zeroth, second, and fourth Maxwellian velocity moments (1, v_T², 3 v_T⁴)
+      decl: SovietLean.Landau1946.maxwellian_moment_four
+    - label: Exact long-wavelength asymptotic expansion of the Maxwellian dielectric function
+      decl: SovietLean.Landau1946.maxwellian_dielectric_asymptotic_expansion
+    - label: Bohm–Gross frequency exceeds the cold plasma frequency (ω_BG > ω_p)
+      decl: SovietLean.Landau1946.bohmGrossFreq_gt_plasmaFreq
+    - label: Exact Bohm–Gross group velocity dω_BG/dk = 3 k v_T² / ω_BG
+      decl: SovietLean.Landau1946.bohmGross_group_velocity
+    - label: Exact positive root of Landau's truncated quartic dispersion relation (Eq. 13)
+      decl: SovietLean.Landau1946.truncated_dispersion_exact_root
+    - label: Sokhotski–Plemelj / Poisson-kernel imaginary-part limit (∫ h(v) η / ((v - u)² + η²) → π h(u))
+      decl: SovietLean.Landau1946.sokhotski_plemelj_im
+    - label: Boundary limit of Im D(k, ω_r + i γ) as γ → 0⁺ along Landau's analytic continuation
+      decl: SovietLean.Landau1946.landauDielectric_im_tendsto
+    - label: Specialization of the Sokhotski–Plemelj boundary limit to the Maxwellian dielectric
+      decl: SovietLean.Landau1946.maxwellian_landauDielectric_im_tendsto
+    - label: Landau damping and bump-on-tail instability sign criterion (γ < 0 ⇔ f₀'(ω_r / k) < 0)
+      decl: SovietLean.Landau1946.landau_damping_sign
+    - label: General Maxwellian weak-damping evaluation at the cold plasma frequency ω_p
+      decl: SovietLean.Landau1946.landau_damping_rate_maxwellian_at_plasmaFreq
+    - label: Landau's 1946 Maxwellian damping rate formula with the exact thermal e^(-3/2) factor
+      decl: SovietLean.Landau1946.landau_damping_rate_maxwellian
+    - label: Strict negativity of Landau's Maxwellian damping rate for all k > 0
+      decl: SovietLean.Landau1946.landauDampingMaxwellian_neg
+    - label: Super-exponential vanishing of Landau damping in the cold-plasma limit k λ_D → 0⁺
+      decl: SovietLean.Landau1946.landauDampingMaxwellian_tendsto_zero
+contributors: [Michal Shavit]

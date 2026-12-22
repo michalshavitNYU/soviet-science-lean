@@ -1,0 +1,85 @@
+id: 1924-khinchin-kettenbrueche-diophantische
+subject: number-theory
+title_original: >-
+  Einige Sätze über Kettenbrüche, mit Anwendungen auf die Theorie der Diophantischen
+  Approximationen
+title_en: >-
+  Some theorems on continued fractions, with applications to the theory of Diophantine
+  approximations
+authors: [A. Ya. Khinchin]
+year: 1924
+language: de
+source: >-
+  Mathematische Annalen 92 (1924), 115–125.
+summary: >
+  The foundational paper of metric Diophantine approximation. Khinchin establishes his celebrated
+  zero–one convergence–divergence criterion (Satz I) for rational approximation |x - p/q| < ψ(q)/q
+  (equivalently |q x - p| < ψ(q)): for almost every real x in the sense of Lebesgue measure, the
+  inequality has finitely many solutions when ∑ ψ(q) < ∞ and infinitely many when ψ(q) is
+  non-increasing and ∑ ψ(q) = ∞. Combining this with metric bounds on continued-fraction partial
+  quotients and convergent denominators, Khinchin sharpens Borel's power-law bound to the exact
+  logarithmic threshold 1 / (q² (log q)^(1 + ε)), establishes almost-everywhere growth bounds on
+  partial quotients, and proves that the irrationality exponent of almost every real number is 2.
+existing_translations: []
+copyright:
+  status: in-copyright
+  note: >-
+    Published in 1924 (public domain in the US, pre-1931), but author died in 1959 (still in
+    copyright in Russia under life + 70 years until 2029, or +74 years with WWII service). No
+    translation is hosted here; the entry carries notes and Lean only.
+translation:
+  status: none
+  translators: []
+  reviewed_by: []
+lean:
+  module: SovietLean.NumberTheory.Khinchin1924Diophantine
+  results:
+    - label: Equivalence of |x - p/q| < ψ(q)/q and |q x - p| < ψ(q)
+      decl: SovietLean.Khinchin1924.wellApprox_iff_mul
+    - label: Integer translation invariance of ψ-well-approximable sets
+      decl: SovietLean.Khinchin1924.wellApprox_add_int
+    - label: Monotonicity of WellApprox in ψ
+      decl: SovietLean.Khinchin1924.wellApprox_mono
+    - label: Limsup characterization of WellApproxIcc
+      decl: SovietLean.Khinchin1924.wellApproxIcc_eq_limsup
+    - label: Sharp per-denominator Lebesgue measure bound volume(approxSetIcc ψ q) ≤ 2 ψ(q)
+      decl: SovietLean.Khinchin1924.volume_approxSet_le
+    - label: Satz I (convergence half on [0, 1]) — ∑ ψ(q) < ∞ ⇒ volume(WellApproxIcc ψ) = 0
+      decl: SovietLean.Khinchin1924.khinchin_convergence_Icc
+    - label: Satz I (convergence half on ℝ) — ∑ ψ(q) < ∞ ⇒ volume(WellApprox ψ) = 0
+      decl: SovietLean.Khinchin1924.khinchin_convergence
+    - label: Satz I (convergence half, φ(q) = ψ(q)/q form) — ∑ q φ(q) < ∞ ⇒ measure 0
+      decl: SovietLean.Khinchin1924.khinchin_convergence_mul
+    - label: Power-law Diophantine bound — |x - p/q| < 1/q^(2+ε) fails eventually a.e.
+      decl: SovietLean.Khinchin1924.ae_diophantine_power
+    - label: Convergence of ∑ 1 / (q (log q)^(1+ε)) via Cauchy condensation
+      decl: SovietLean.Khinchin1924.summable_one_div_mul_log_rpow
+    - label: Theorem II — sharp logarithmic Diophantine bound 1 / (q² (log q)^(1+ε)) a.e.
+      decl: SovietLean.Khinchin1924.ae_diophantine_log
+    - label: Almost every real number is not Liouville (volume {x | Liouville x} = 0)
+      decl: SovietLean.Khinchin1924.ae_not_liouville
+    - label: Dirichlet's approximation theorem — |q x - p| ≤ 1/(N+1) for some 1 ≤ q ≤ N
+      decl: SovietLean.Khinchin1924.dirichlet_approximation
+    - label: Infinitely many 1/q² approximations for every irrational real number
+      decl: SovietLean.Khinchin1924.dirichlet_infinite_approx
+    - label: Exact almost-everywhere irrationality exponent μ(x) = 2
+      decl: SovietLean.Khinchin1924.ae_irrationality_measure_two
+    - label: Measure-zero exceptional set {x | μ(x) ≠ 2}
+      decl: SovietLean.Khinchin1924.volume_irrationalityExponent_ne_two
+    - label: Continued-fraction convergent bound |x - p_n/q_n| ≤ 1 / (a_{n+1} q_n²)
+      decl: SovietLean.Khinchin1924.cf_convergent_approx_bound
+    - label: §2 — Partial-quotient growth bound a_{n+1} ≤ φ(q_n) a.e. (sharp ∑ 1/(q φ(q)) < ∞ form)
+      decl: SovietLean.Khinchin1924.ae_partial_quotient_bound_sharp
+    - label: §2 — Partial-quotient growth bound a_{n+1} ≤ φ(q_n) a.e. (∑ 1/φ(q) < ∞ form)
+      decl: SovietLean.Khinchin1924.ae_partial_quotient_bound
+    - label: §2 — Logarithmic partial-quotient bound a_{n+1} ≤ (log q_n)^(1+ε) eventually a.e.
+      decl: SovietLean.Khinchin1924.ae_partial_quotient_log_bound
+    - label: §2 — Partial-quotient bound a_{n+1} ≤ q_n (log q_n)^(1+ε) eventually a.e.
+      decl: SovietLean.Khinchin1924.ae_partial_quotient_mul_log_bound
+    - label: Explicit quadratic lower bound (1/4)/q² ≤ |√2 - p/q|
+      decl: SovietLean.Khinchin1924.sqrt_two_abs_sub_ge
+    - label: Badly approximable contrast — √2 satisfies c/q² ≤ |√2 - p/q|
+      decl: SovietLean.Khinchin1924.sqrt_two_badly_approximable
+    - label: √2 is not (1/(4q))-well-approximable
+      decl: SovietLean.Khinchin1924.sqrt_two_not_mem_wellApprox
+contributors: [Michal Shavit]

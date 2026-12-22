@@ -1,0 +1,85 @@
+id: 1947-bogoliubov-theory-superfluidity
+subject: high-energy
+title_original: "К теории сверхтекучести"
+title_en: "On the theory of superfluidity"
+authors: [N. N. Bogoliubov]
+year: 1947
+language: ru
+source: "Izvestiya Akademii Nauk SSSR, Seriya Fizicheskaya 11 (1947), no. 1, 77–90."
+summary: >
+  Foundational 1947 paper introducing the Bogoliubov canonical transformation to diagonalize the
+  quadratic Hamiltonian of a weakly interacting Bose gas, deriving the microscopic quasiparticle
+  excitation spectrum E(p) = √((p² / (2 m))² + (g / m) p²), the linear low-momentum phonon branch
+  with sound speed c = √(g / m), strictly positive zero-temperature quantum depletion, and Landau's
+  critical velocity criterion establishing that repulsive interaction (g > 0) is essential for
+  superfluidity.
+existing_translations:
+  - "N. N. Bogoliubov, \"On the theory of superfluidity,\" Journal of Physics USSR 11 (1947), no. 1, 23–32 (simultaneous English publication)."
+copyright:
+  status: in-copyright
+  note: >
+    Published in 1947 by N. N. Bogoliubov (1909–1992): still in copyright in Russia (life + 70
+    years) and in the United States. No translation is hosted here; the entry carries mathematical
+    notes and a Lean 4 formalization only.
+translation:
+  status: none
+  translators: []
+  reviewed_by: []
+lean:
+  module: SovietLean.HighEnergy.Bogoliubov1947Superfluidity
+  results:
+    - label: Bosonic CCR preservation under the real Bogoliubov transformation iff u² - v² = 1
+      decl: SovietLean.Bogoliubov1947.bogoliubov_preserves_ccr
+    - label: Complex SU(1,1) bosonic CCR preservation iff ‖u‖² - ‖v‖² = 1
+      decl: SovietLean.Bogoliubov1947.bogoliubov_preserves_ccr_complex
+    - label: Concrete 2×2 Bogoliubov matrix para-unitarity Bᵀ J B = J iff u² - v² = 1
+      decl: SovietLean.Bogoliubov1947.bogMatrix_paraunitary_iff
+    - label: Group closure of the Bogoliubov hyperbola condition u² - v² = 1 under composition
+      decl: SovietLean.Bogoliubov1947.bogoliubov_group_closure
+    - label: Hyperbolic parameterization (cosh θ, sinh θ) satisfies u² - v² = 1
+      decl: SovietLean.Bogoliubov1947.bogoliubov_hyperbolic_ccr
+    - label: One-parameter hyperbolic group law B(cosh θ₁, sinh θ₁) B(cosh θ₂, sinh θ₂) = B(cosh(θ₁ + θ₂), sinh(θ₁ + θ₂))
+      decl: SovietLean.Bogoliubov1947.bogoliubov_hyperbolic_mul
+    - label: Explicit two-sided matrix inverse B(u, -v) of B(u, v) when u² - v² = 1
+      decl: SovietLean.Bogoliubov1947.bogoliubov_inverse
+    - label: Explicit operator inverse recovering (a₁, a₁⁺, a₂, a₂⁺) via (u, -v)
+      decl: SovietLean.Bogoliubov1947.bogoliubov_operator_inverse
+    - label: Bogoliubov coefficients satisfy u² - v² = 1, u² + v² = A / E, and 2 u v = B / E
+      decl: SovietLean.Bogoliubov1947.bogUV_two_mul
+    - label: Exact operator diagonalization of the quadratic Bogoliubov Hamiltonian in any CCR algebra
+      decl: SovietLean.Bogoliubov1947.bogoliubov_diagonalization_algebra
+    - label: Bose-gas quadratic Hamiltonian diagonalization with E = √(ε² + 2 g ε)
+      decl: SovietLean.Bogoliubov1947.bogoliubov_diagonalization_bose
+    - label: Concrete 2×2 symplectic congruence diagonalization B(u, -v)ᵀ H B(u, -v) = diag(E, E)
+      decl: SovietLean.Bogoliubov1947.bogoliubov_diagonalization_matrix
+    - label: Strictly negative ground-state zero-point energy shift E - (ε + g) < 0
+      decl: SovietLean.Bogoliubov1947.ground_state_shift_neg
+    - label: Second-order lower bound -(g² / (2 ε)) < E - (ε + g)
+      decl: SovietLean.Bogoliubov1947.ground_state_shift_gt
+    - label: UV renormalization bound 0 < E - (ε + g) + g² / (2 ε) < g³ / (2 ε²)
+      decl: SovietLean.Bogoliubov1947.ground_state_shift_renormalized_bound
+    - label: Exact UV asymptotic limit ε² (E - (ε + g) + g² / (2 ε)) → g³ / 2 as ε → ∞
+      decl: SovietLean.Bogoliubov1947.ground_state_shift_renormalized_asymptotics
+    - label: Strictly positive per-mode quantum depletion v² = (A - E) / (2 E) > 0 for g > 0
+      decl: SovietLean.Bogoliubov1947.quantum_depletion_pos
+    - label: High-energy quantum depletion decay v² < g² / (4 ε²), ε² v² → g² / 4, and v² → 0
+      decl: SovietLean.Bogoliubov1947.quantum_depletion_high_energy
+    - label: Low-energy infrared quantum depletion asymptotics √ε v² → g / (2 √(2 g))
+      decl: SovietLean.Bogoliubov1947.quantum_depletion_low_energy
+    - label: Low-momentum linear phonon branch E(p) / p → √(g / m) as p → 0⁺
+      decl: SovietLean.Bogoliubov1947.phonon_asymptotics
+    - label: High-momentum free-particle branch E(p) - p² / (2 m) → g as p → ∞
+      decl: SovietLean.Bogoliubov1947.free_particle_asymptotics
+    - label: Strict monotonicity of the Bogoliubov excitation spectrum E(p) on [0, ∞)
+      decl: SovietLean.Bogoliubov1947.bogoliubovSpectrum_strictMono
+    - label: Strict monotonicity of the phase velocity E(p) / p on (0, ∞)
+      decl: SovietLean.Bogoliubov1947.bogoliubovSpectrum_div_strictMono
+    - label: Strict convexity of the Bogoliubov excitation spectrum E(p) on [0, ∞)
+      decl: SovietLean.Bogoliubov1947.bogoliubovSpectrum_strictConvex
+    - label: Landau's critical velocity theorem inf_{p > 0} E(p) / p = √(g / m) > 0 for g > 0
+      decl: SovietLean.Bogoliubov1947.landau_critical_velocity
+    - label: Non-interacting Bose gas (g = 0) has zero Landau critical velocity
+      decl: SovietLean.Bogoliubov1947.ideal_bose_gas_zero_critical_velocity
+    - label: Superfluidity requires repulsion (v_c > 0 iff g > 0)
+      decl: SovietLean.Bogoliubov1947.superfluidity_requires_repulsion
+contributors: [Michal Shavit]

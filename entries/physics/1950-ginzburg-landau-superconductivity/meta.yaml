@@ -1,0 +1,76 @@
+id: 1950-ginzburg-landau-superconductivity
+subject: physics
+title_original: "К теории сверхпроводимости"
+title_en: "On the theory of superconductivity"
+authors: [V. L. Ginzburg, L. D. Landau]
+year: 1950
+language: ru
+source: "ZhETF 20 (1950), no. 12, 1064–1082."
+summary: >
+  Nobel Prize-winning phenomenological theory of superconductivity introducing a complex
+  macroscopic wave function (order parameter) ψ(r), deriving the coupled nonlinear
+  Ginzburg–Landau field equations, the second-order phase transition with specific-heat jump
+  and Rutgers' formula, the exact 1D tanh domain-wall solution and coherence length ξ,
+  London–Meissner screening on the penetration depth λ, and the dimensionless parameter
+  κ = λ/ξ separating Type I (κ < 1/√2, positive S–N surface energy) from Type II
+  (κ > 1/√2, negative S–N surface energy) superconductors.
+existing_translations:
+  - "V. L. Ginzburg and L. D. Landau, \"On the theory of superconductivity,\" in D. ter Haar (ed.), Collected Papers of L. D. Landau, Pergamon Press, 1965, pp. 546–568."
+copyright:
+  status: in-copyright
+  note: >
+    Published in 1950 by V. L. Ginzburg (1916–2009) and L. D. Landau (1908–1968): still in
+    copyright in Russia (life + 70 years) and in the United States. No translation is hosted
+    here; the entry carries mathematical notes and a Lean 4 formalization only.
+translation:
+  status: none
+  translators: []
+  reviewed_by: []
+lean:
+  module: SovietLean.Physics.GinzburgLandau1950
+  results:
+    - label: Global U(1) gauge invariance of the Ginzburg–Landau free-energy density
+      decl: SovietLean.GinzburgLandau1950.glFreeEnergy_gauge_invariant
+    - label: Normal phase (α ≥ 0, β > 0) unique global minimizer ψ = 0
+      decl: SovietLean.GinzburgLandau1950.normal_phase_unique_min
+    - label: Exact completion-of-squares identity for the homogeneous free energy
+      decl: SovietLean.GinzburgLandau1950.glFreeEnergy_complete_square
+    - label: Superconducting phase (α < 0, β > 0) Mexican-hat U(1) circle of global minima
+      decl: SovietLean.GinzburgLandau1950.superconducting_phase_global_min
+    - label: Attainment of condensation energy along the U(1) equilibrium circle ψ₀ e^{iθ}
+      decl: SovietLean.GinzburgLandau1950.superconducting_min_circle
+    - label: Thermodynamic critical magnetic field relation (-H_c² / (8π) = -α² / (2β))
+      decl: SovietLean.GinzburgLandau1950.critical_field_condensation
+    - label: Continuity of free energy and entropy (zero latent heat) at T = T_c
+      decl: SovietLean.GinzburgLandau1950.entropy_continuous_at_Tc
+    - label: Exact mean-field specific-heat jump at T_c (ΔC = a² T_c / β > 0)
+      decl: SovietLean.GinzburgLandau1950.specific_heat_jump
+    - label: Rutgers' thermodynamic formula ΔC = (T_c / (4π)) (dH_c / dT)²
+      decl: SovietLean.GinzburgLandau1950.rutgers_formula
+    - label: Exact conserved first integral of the 1D zero-field Ginzburg–Landau ODE
+      decl: SovietLean.GinzburgLandau1950.gl1d_first_integral
+    - label: Exact 1D tanh domain-wall solution, vanishing first integral, and asymptotics
+      decl: SovietLean.GinzburgLandau1950.gl1d_tanh_solution
+    - label: Exact domain-wall excess energy ((2√2 / 3) ξ half-line, (4√2 / 3) ξ full-line)
+      decl: SovietLean.GinzburgLandau1950.gl1d_tanh_energy
+    - label: Exact conserved first integral of the coupled 1D Ginzburg–Landau equations
+      decl: SovietLean.GinzburgLandau1950.gl_coupled_first_integral
+    - label: Exact Bogomolny completion-of-squares identity for the S–N surface-energy integrand
+      decl: SovietLean.GinzburgLandau1950.gl_surface_energy_bogomolny_identity
+    - label: Finite-interval Bogomolny integral identity with exact boundary potential -√2 f² A
+      decl: SovietLean.GinzburgLandau1950.gl_surface_energy_interval_identity
+    - label: Full-line Bogomolny surface-energy identity for bulk-connecting S–N interfaces
+      decl: SovietLean.GinzburgLandau1950.gl_surface_energy_full_line_identity
+    - label: Nonnegative surface energy in the Type I regime (0 < κ ≤ 1/√2)
+      decl: SovietLean.GinzburgLandau1950.gl_typeI_surface_energy_nonneg
+    - label: Strictly positive surface energy for strictly Type I superconductors (0 < κ < 1/√2)
+      decl: SovietLean.GinzburgLandau1950.gl_typeI_surface_energy_pos
+    - label: Critical κ = 1/√2 theorem (vanishing surface energy iff first-order BPS equations hold)
+      decl: SovietLean.GinzburgLandau1950.gl_critical_kappa_surface_energy
+    - label: Strictly negative surface energy in the Type II regime (κ > 1/√2) on BPS profiles
+      decl: SovietLean.GinzburgLandau1950.gl_typeII_negative_surface_energy_of_bps
+    - label: First-order BPS equations imply the second-order coupled Ginzburg–Landau ODEs at κ = 1/√2
+      decl: SovietLean.GinzburgLandau1950.bps_implies_gl_equations
+    - label: London–Meissner exponential magnetic screening and penetration-depth flux law
+      decl: SovietLean.GinzburgLandau1950.london_meissner_screening
+contributors: [Michal Shavit]
