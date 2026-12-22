@@ -27,86 +27,83 @@
 
 \section{Where the dataset stands}
 
-Fifty-nine entries across nine subjects, all at Lean level \emph{proved}: \textbf{1,305 audited results}, using only Lean's standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), with zero \texttt{sorry}. Twenty-six entries carry hosted English translations (24 public domain and 2 under \texttt{maintainer\_override}), and 19 entries list open \texttt{help\_wanted} tasks (collected on the site's \texttt{help-wanted.html} page).
+Sixty-seven entries across nine subjects, all at Lean level \emph{proved}: \textbf{1,540 audited results}, using only Lean's standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), with zero \texttt{sorry}. Twenty-six entries carry hosted English translations (24 public domain and 2 under \texttt{maintainer\_override}), and 21 entries list open \texttt{help\_wanted} tasks (collected on the site's \texttt{help-wanted.html} page).
 
 \medskip
 \begin{tabularx}{\linewidth}{@{}l r Y@{}}
 \toprule
-Subject & Entries & Representative works \\
+Subject & Entries & Included works \\
 \midrule
 Analysis & 15 & Ostrogradsky 1831, Kovalevskaya 1875, Steklov 1901, Egorov 1911, Bernstein 1912, Luzin 1912, Privalov 1916, Suslin 1917, Urysohn 1925 ($\times 2$), KPP 1937, Gelfand 1941, Kantorovich 1942, Gelfand--Naimark 1943, Kolmogorov 1954 (KAM) \\
-Probability & 11 & Chebyshev 1867, Lyapunov 1901, Markov 1906 \& 1913, Kolmogorov 1928 (Three-Series), 1931, 1933, 1936, 1937, 1941, 1958 (entropy) \\
-Physics & 8 & Umov 1874, Kovalevskaya 1885, Vedenov--Sagdeev 1958, Sagdeev 1958, Sagdeev--Shafranov 1960, Sagdeev 1964, Galeev--Sagdeev 1967, Sagdeev--Shapiro 1973 \\
+Probability & 11 & Chebyshev 1867, Lyapunov 1901, Markov 1906 \& 1913, Kolmogorov 1928 (Three-Series), 1931, 1933, 1936, 1937, 1941, 1958 (mod-0 \& Markov shift entropy) \\
+Physics & 10 & Umov 1874, Kovalevskaya 1885, Landau 1946 (Landau damping), Ginzburg--Landau 1950 (superconductivity), Vedenov--Sagdeev 1958, Sagdeev 1958, Sagdeev--Shafranov 1960, Sagdeev 1964, Galeev--Sagdeev 1967, Sagdeev--Shapiro 1973 \\
+High-energy & 6 & Friedmann 1922 \& 1924, Landau 1927 (density matrix), Bogoliubov 1947 (superfluidity), Landau--Abrikosov--Khalatnikov 1954 (Landau pole), Sakharov 1967 (baryogenesis) \\
 Turbulence & 6 & Zhukovsky 1906, Kolmogorov 1941, Vedenov--Velikhov--Sagdeev 1961, Oraevskii--Sagdeev 1962, Obukhov 1969, Zakharov--Sagdeev 1970 \\
-Number theory & 4 & Chebyshev 1852, Zolotarev 1872, Markov 1879, Schnirelmann 1930 \\
-High-energy & 4 & Friedmann 1922 \& 1924, Landau 1927 (density matrix), Sakharov 1967 (baryogenesis) \\
-Logic & 4 & Kolmogorov 1925 \& 1932 (BHK + Heyting completeness + quantifiers), Mal'cev 1936 (compactness), Markov Jr.\ 1951 (normal algorithms) \\
-Mechanics & 4 & Kovalevskaya 1889 (top), Lyapunov 1892 (stability) \& 1897, Arnold 1966 (Euler--Arnold \& energy--Casimir stability) \\
-Geometry & 3 & Lobachevsky 1837, Tychonoff 1930 (product compactness \& compactification), A.~D.\ Alexandrov 1951 (CAT(0) comparison triangles) \\
+Logic & 5 & Kolmogorov 1925, 1932 (BHK + Heyting completeness + quantifiers), Mal'cev 1936 (compactness), Markov Jr.\ 1951 (normal algorithms), Kolmogorov 1965 (complexity) \\
+Mechanics & 5 & Kovalevskaya 1889 (top + separation + Painlev\'e), Lyapunov 1892 \& 1897, Chaplygin 1903 (Chaplygin sphere), Arnold 1966 (Euler--Arnold) \\
+Number theory & 5 & Chebyshev 1852, Zolotarev 1872, Markov 1879, Khinchin 1924 (Diophantine approximation), Schnirelmann 1930 \\
+Geometry & 4 & Lobachevsky 1837, P.~S.\ Alexandrov 1928 (nerve of a covering), Tychonoff 1930 (compactness), A.~D.\ Alexandrov 1951 (CAT(0) triangles) \\
 \bottomrule
 \end{tabularx}
-
-\medskip\noindent
-All entries originally listed in Tiers A, B, and C of the November 2026 plan are now merged and Lean-proved, together with the 19th-century classics batch, the 9-paper Sagdeev plasma-physics batch, and the December 2026 batch expanding High-Energy, Logic, Mechanics, and Geometry.
 
 \section{How papers are chosen}
 
 A paper is a good candidate when it scores well on three counts.
 \begin{enumerate}
 \item \textbf{Copyright.} We can host a translation without permission only if the work is in the public domain in Russia \emph{and} in the US. In practice: the author died more than 70 years ago (plus 4 years for authors who worked during the 1941--45 war), and the work was published before 1931 (US term for foreign works). Otherwise the entry carries Lean and our own notes, and a translation needs permission from the rights holder.
-\item \textbf{Historical and mathematical significance.} Foundational papers whose main theorems can be stated faithfully in Lean~4 / Mathlib, prioritizing underrepresented subjects (Geometry, High-Energy, Logic, Mechanics, Number Theory) and coherent thematic arcs.
+\item \textbf{Historical and mathematical significance.} Foundational papers whose main theorems can be stated faithfully in Lean~4 / Mathlib, prioritizing underrepresented subjects and coherent thematic arcs.
 \item \textbf{Lean feasibility.} The paper's main statements can be stated faithfully in Mathlib today, and the core results can be fully proved without \texttt{sorry}.
 \end{enumerate}
 
 \section{Next papers and open work}
 
-\subsection{Candidate next papers (by underrepresented subject)}
+\subsection{Candidate next papers}
 
 \medskip
 \begin{tabularx}{\linewidth}{@{}p{4.4cm} Y p{2.9cm}@{}}
 \toprule
 Paper & What to formalize & Subject, copyright \\
 \midrule
-\textbf{P.~S.\ Alexandrov 1928/1929}, nerve of a covering \& simplicial approximation\verify &
-Nerve of an open cover, abstract simplicial complexes, combinatorics of the nerve theorem for finite good covers. &
-Geometry; in-copyright \\
 \textbf{Efimov 1964}, \ru{«Возникновение особенностей на поверхностях отрицательной кривизны»}\verify &
 Hilbert's lemma / differential-geometric obstruction to complete isometric immersions of $K\le -c<0$ surfaces in $\mathbb{R}^3$. &
 Geometry; in-copyright \\
-\textbf{Bogoliubov 1947}, ``On the theory of superfluidity'', \emph{Izv.\ AN SSSR} 11\verify &
-Bogoliubov canonical transformation ($u_k^2-v_k^2=1$), diagonalization of the quadratic bosonic Hamiltonian, Bogoliubov spectrum, Landau critical velocity. &
-High-energy / QFT; in-copyright \\
-\textbf{Ginzburg--Landau 1950}, \ru{«К теории сверхпроводимости»}, \emph{ZhETF} 20\verify &
-Ginzburg--Landau free-energy functional, Euler--Lagrange equations, critical field $H_c$, coherence length and penetration depth ratio $\kappa=\lambda/\xi$. &
-High-energy / Physics; in-copyright \\
-\textbf{Landau--Abrikosov--Khalatnikov 1954}, QED Landau pole, \emph{Doklady} 95\verify &
-One-loop renormalization-group ODE $\mathrm{d}\alpha/\mathrm{d}t = \beta_0 \alpha^2$ and finite-scale blow-up (Landau pole). &
+\textbf{Pogorelov 1952 / Alexandrov 1942}, convex polyhedra rigidity \& realizability\verify &
+Cauchy--Alexandrov uniqueness and polyhedral metric realizability on $S^2$. &
+Geometry; in-copyright \\
+\textbf{Faddeev--Popov 1967}, Feynman diagrams for the Yang--Mills field, \emph{Phys.\ Lett.\ B} 25\verify &
+Finite-dimensional Faddeev--Popov gauge-fixing identity, Jacobian determinant, and BRST nilpotency $s^2 = 0$. &
 High-energy; in-copyright \\
-\textbf{P.~S.\ Novikov 1955} / \textbf{Markov 1947}, undecidability of the word problem for semigroups\verify &
-Post--Markov encoding of Turing/normal algorithms into finitely presented semigroups; undecidability of the word problem. &
+\textbf{Zel'dovich 1970}, gravitational instability (Zel'dovich pancake approximation), \emph{A\&A} 5\verify &
+Lagrangian-to-Eulerian mapping $x(q,t) = q - b(t)\nabla\Phi(q)$, Jacobian caustic formation, and 1D exact pressureless Euler solution. &
+High-energy / Physics; in-copyright \\
+\textbf{Markov 1947}, impossibility of certain algorithms in associative systems, \emph{Doklady} 55\verify &
+Post--Markov encoding of string-rewriting systems into finitely presented semigroups; reduction of halting to the word problem. &
 Logic; in-copyright \\
-\textbf{Kolmogorov 1965}, ``Three approaches to the quantitative definition of information''\verify &
-Invariance theorem for Kolmogorov complexity (existence of an optimal universal machine up to an additive constant), incompressibility by counting. &
-Logic; in-copyright \\
-\textbf{Chaplygin 1903}, nonholonomic mechanics / Chaplygin sphere\verify &
-Rolling sphere with shifted center of mass; invariant measure and energy/momentum integrals. &
-Mechanics; PD (d.\ 1942) \\
-\textbf{Vinogradov 1937}, ternary Goldbach / exponential sum bounds\verify &
-Major/minor arc decomposition and Vinogradov mean-value / bilinear exponential sum bounds. &
+\textbf{Matiyasevich 1970}, Diophantine representation of recursively enumerable sets, \emph{Doklady} 191\verify &
+Fibonacci growth identities and Diophantine representability of exponentiation / Pell equation steps. &
+Logic / Number theory; in-copyright \\
+\textbf{Pontryagin et al.\ 1956--1961}, Maximum Principle in optimal control\verify &
+Pontryagin Hamiltonian, adjoint ODE, needle-variation / transversality conditions, and bang-bang time-optimal control for linear systems. &
+Mechanics / Analysis; in-copyright \\
+\textbf{Vinogradov 1937}, representation of an odd number as a sum of three primes, \emph{Doklady} 15\verify &
+Circle-method integral representation, singular series, and bilinear exponential-sum bounds. &
 Number theory; in-copyright \\
-\textbf{Landau 1946}, ``On the vibrations of the electronic plasma'', \emph{ZhETF} 16\verify &
-Laplace-transform dispersion relation, Sokhotski--Plemelj contour shift, and collisionless Landau damping rate $\gamma_L$. &
-Physics; in-copyright \\
+\textbf{Kadomtsev--Petviashvili 1970}, stability of solitary waves in weakly dispersing media, \emph{Doklady} 192\verify &
+KP-I / KP-II dispersion, transverse instability of KdV solitons in KP-I, exact lump and 1-soliton solutions. &
+Turbulence / Physics; in-copyright \\
+\textbf{Sobolev 1938}, on a theorem of functional analysis, \emph{Mat.\ Sbornik} 4(46)\verify &
+1D Sobolev embedding $W^{1,p} \hookrightarrow C^{0,1-1/p}$, Morrey/Poincar\'e inequalities, and Riesz potential / Hardy--Littlewood--Sobolev bounds. &
+Analysis; in-copyright \\
 \bottomrule
 \end{tabularx}
 
 \subsection{Open \texttt{help\_wanted} extensions on existing entries}
 
-Nineteen entries currently carry \texttt{help\_wanted} items (browsable on \texttt{help-wanted.html}). High-priority Lean and translation targets include:
+Twenty-one entries currently carry \texttt{help\_wanted} items (browsable on \texttt{help-wanted.html}). High-priority Lean and translation targets include:
 \begin{itemize}
-\item \textbf{Public-domain translations:} complete the partial translations of Kovalevskaya 1875 (\S\S II--IV), Kovalevskaya 1889 (\S 3 ff.), and Urysohn 1925 (Ch.\ III \& Appendices); add full translations from scans for Lyapunov 1892 and Zhukovsky 1906.
-\item \textbf{Deep Lean extensions:} KPP 1937 PDE convergence from step initial data; Kantorovich 1942 duality on general compact metric spaces (Radon measures); Kolmogorov 1931 continuous-state backward/forward diffusion PDEs; Kolmogorov 1936 infinite-state positive-recurrent ergodic theorem; Kovalevskaya 1889 separation of variables (\S 2 Eqs.\ 13--15); Markov 1951 conditional composition and universal normal algorithm.
-\item \textbf{Proofreading \& scan checks:} human second-reader checks of AI-drafted public-domain translations (priority: Markov 1906, Friedmann 1922, Egorov 1911, Luzin 1912) and equation-number verification against scans for Kolmogorov 1928 and Kolmogorov 1941 (log-normal grinding).
+\item \textbf{Public-domain translations:} complete the partial translations of Kovalevskaya 1875 (\S\S II--IV), Kovalevskaya 1889 (\S 3 ff.), and Urysohn 1925 (Ch.\ III \& Appendices); add full translations from scans for Lyapunov 1892, Chaplygin 1903, and Zhukovsky 1906.
+\item \textbf{Deep Lean extensions:} KPP 1937 PDE convergence from step initial data; Kantorovich 1942 duality on general compact metric spaces (Radon measures); Kolmogorov 1931 continuous-state backward/forward diffusion PDEs; Kolmogorov 1936 infinite-state positive-recurrent ergodic theorem; Chaplygin 1903 sphero-conical separation \& Borisov--Mamaev Hamiltonization; Markov 1951 conditional composition and universal normal algorithm.
+\item \textbf{Proofreading \& scan checks:} human second-reader checks of AI-drafted public-domain translations (priority: Markov 1906, Friedmann 1922, Egorov 1911, Luzin 1912) and equation-number verification against scans for Kolmogorov 1928, Kolmogorov 1941 (log-normal grinding), and Kolmogorov 1958.
 \end{itemize}
 
 \section{Procedure for adding an entry}
