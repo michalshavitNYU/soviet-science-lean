@@ -1,0 +1,98 @@
+id: 1937-vinogradov-three-primes
+subject: number-theory
+title_original: Представление нечетного числа суммой трех простых чисел
+title_en: Representation of an odd number as a sum of three primes
+authors: [I. M. Vinogradov]
+year: 1937
+language: ru
+source: >-
+  Doklady Akademii Nauk SSSR 15 (1937), no. 6–7, 291–294.
+summary: >
+  The landmark four-page paper establishing Vinogradov's Three-Primes Theorem unconditionally:
+  every sufficiently large odd integer is a sum of three prime numbers. Combining the
+  Hardy–Littlewood circle method with his newly invented bilinear method for bounding exponential
+  sums over primes on the minor arcs, Vinogradov eliminates the Generalized Riemann Hypothesis
+  assumption of Hardy and Littlewood (1923) and proves the asymptotic formula
+  r₃(N) ~ (1/2) 𝔖(N) N² / (log N)³, where the ternary Goldbach singular series 𝔖(N) vanishes for
+  even N and satisfies 𝔖(N) > 1 for every odd N.
+existing_translations: []
+copyright:
+  status: in-copyright
+  note: >-
+    Published in 1937; author I. M. Vinogradov died in 1983, so the paper remains in copyright
+    (Russian term life + 70 years through 2053, and post-1930 publication in the US). No
+    translation is hosted here; the entry carries notes and Lean only.
+translation:
+  status: none
+  translators: []
+  reviewed_by: []
+lean:
+  module: SovietLean.NumberTheory.Vinogradov1937ThreePrimes
+  results:
+    - label: §1 — Exact orthogonality of additive characters ∫₀¹ e(k α) dα = [k = 0]
+      decl: SovietLean.Vinogradov1937.integral_e_int
+    - label: §1 — General weighted ternary circle-method integral identity
+      decl: SovietLean.Vinogradov1937.circle_method_ternary_weighted
+    - label: §1 — Exact circle-method integral for ternary Goldbach count r₃(N)
+      decl: SovietLean.Vinogradov1937.circle_method_goldbach3
+    - label: §1 — Exact circle-method integral for von Mangoldt ternary sum R₃(N)
+      decl: SovietLean.Vinogradov1937.circle_method_mangoldt3
+    - label: §1 — General Parseval / mean-square identity for exponential sums
+      decl: SovietLean.Vinogradov1937.expSum_parseval
+    - label: §1 — Parseval identity for the prime exponential sum (∫₀¹ |S(α)|² dα = π(N))
+      decl: SovietLean.Vinogradov1937.primeSum_parseval
+    - label: §1 — Parseval identity for the von Mangoldt exponential sum
+      decl: SovietLean.Vinogradov1937.mangoldtSum_parseval
+    - label: Exact modulus identity ‖1 - e(α)‖ = 2 |sin(π α)|
+      decl: SovietLean.Vinogradov1937.norm_one_sub_e
+    - label: Jordan-inequality lower bound 4 ‖α‖ ≤ ‖1 - e(α)‖
+      decl: SovietLean.Vinogradov1937.four_mul_distInt_le_norm_one_sub_e
+    - label: Dirichlet-kernel bound ‖∑_{n=1}^N e(n α)‖ ≤ 1 / |sin(π α)|
+      decl: SovietLean.Vinogradov1937.norm_geom_sum_le_inv_sin
+    - label: Geometric-series nearest-integer bound ‖∑_{n=1}^N e(n α)‖ ≤ min(N, 1 / (2 ‖α‖))
+      decl: SovietLean.Vinogradov1937.norm_geom_sum_le_min
+    - label: Symmetry and reality of Ramanujan sums (c_q(-n) = c_q(n), Im c_q(n) = 0)
+      decl: SovietLean.Vinogradov1937.ramanujanSum_neg
+    - label: Imaginary part of Ramanujan sum vanishes
+      decl: SovietLean.Vinogradov1937.ramanujanSum_im_eq_zero
+    - label: Exact prime-power formula for Ramanujan sums c_{p^k}(n)
+      decl: SovietLean.Vinogradov1937.ramanujanSum_prime_pow
+    - label: Exact prime formula for Ramanujan sums (c_p(n) = p - 1 if p ∣ n else -1)
+      decl: SovietLean.Vinogradov1937.ramanujanSum_prime
+    - label: Vanishing of c_{p^k}(n) for k ≥ 2 when p ∤ n
+      decl: SovietLean.Vinogradov1937.ramanujanSum_prime_pow_sq_zero
+    - label: Exact multiplicativity of Ramanujan sums c_{q₁ q₂}(n) = c_{q₁}(n) c_{q₂}(n)
+      decl: SovietLean.Vinogradov1937.ramanujanSum_mul_of_coprime
+    - label: Exact prime-factor product formula for squarefree Ramanujan sums
+      decl: SovietLean.Vinogradov1937.ramanujanSum_of_squarefree
+    - label: Kluyver / Hölder formula c_q(n) = μ(q / gcd(q, |n|)) φ(gcd(q, |n|)) for squarefree q
+      decl: SovietLean.Vinogradov1937.ramanujanSum_kluyver_of_squarefree
+    - label: Uniform gcd bound ‖c_q(n)‖ ≤ gcd(q, |n|) for all q and n
+      decl: SovietLean.Vinogradov1937.norm_ramanujanSum_le_gcd
+    - label: §1 — Vanishing of singular-series term A(N, q) for non-squarefree q
+      decl: SovietLean.Vinogradov1937.singularTerm_eq_zero_of_not_squarefree
+    - label: §1 — Exact prime value of singular-series term A(N, p)
+      decl: SovietLean.Vinogradov1937.singularTerm_prime
+    - label: §1 — Multiplicativity of ternary Goldbach singular-series terms A(N, q)
+      decl: SovietLean.Vinogradov1937.singularTerm_mul_of_coprime
+    - label: §1 — Unconditional absolute convergence of the ternary Goldbach singular series
+      decl: SovietLean.Vinogradov1937.summable_abs_singularTerm
+    - label: §1 — Unconditional summability of the ternary Goldbach singular series
+      decl: SovietLean.Vinogradov1937.summable_singularTerm
+    - label: §1 — Exact Euler product theorem ∏_{p ≤ M} eulerFactor(N, p) → 𝔖(N)
+      decl: SovietLean.Vinogradov1937.singularSeries_eq_euler_product
+    - label: §1 — Parity vanishing 𝔖(N) = 0 for every even N
+      decl: SovietLean.Vinogradov1937.singularSeries_even_eq_zero
+    - label: §1 — Uniform explicit lower bound 𝔖(N) ≥ 75 / 64 for every odd N
+      decl: SovietLean.Vinogradov1937.singularSeries_odd_ge
+    - label: §1 — Strict positivity 𝔖(N) > 1 for every odd N
+      decl: SovietLean.Vinogradov1937.singularSeries_odd_gt_one
+    - label: §2 — Vinogradov reciprocal spacing sum bound (harmonic form)
+      decl: SovietLean.Vinogradov1937.vinogradov_spacing_sum
+    - label: §2 — Vinogradov reciprocal spacing sum bound (logarithmic form)
+      decl: SovietLean.Vinogradov1937.vinogradov_spacing_sum_log
+    - label: §2 — Vinogradov's bilinear exponential-sum inequality (harmonic form)
+      decl: SovietLean.Vinogradov1937.vinogradov_bilinear_bound
+    - label: §2 — Vinogradov's bilinear exponential-sum inequality (logarithmic form)
+      decl: SovietLean.Vinogradov1937.vinogradov_bilinear_bound_log
+contributors: [Michal Shavit]

@@ -1,0 +1,89 @@
+id: 1970-zeldovich-gravitational-instability
+subject: high-energy
+title_original: "Gravitational instability: An approximate theory for large density perturbations"
+title_en: "Gravitational instability: An approximate theory for large density perturbations"
+authors: [Ya. B. Zel'dovich]
+year: 1970
+language: en
+source: >
+  Ya. B. Zel'dovich, "Gravitational instability: An approximate theory for large density
+  perturbations", Astronomy and Astrophysics 5 (1970), 84–89 (Russian version: "Распад
+  однородного вещества на части под действием тяготения", Astrofizika 6 (1970), 319–335).
+summary: >
+  Foundational 1970 paper introducing the Zel'dovich approximation for nonlinear cosmological
+  structure formation and predicting that generic gravitational collapse of cold matter produces
+  flattened two-dimensional caustics ("Zel'dovich pancakes"). Formalized in Lean 4 with the 3D
+  Lagrangian deformation tensor and exact eigenvalue product formula, linear perturbation recovery,
+  pancake density blow-up and generic rank-2 sheet collapse, void cubic decay asymptotics, global
+  1D invertibility before shell crossing, exact verification of the full nonlinear 1D cosmological
+  Euler–Poisson system and Einstein–de Sitter growth modes, and the inviscid Burgers / adhesion
+  action formulation.
+existing_translations:
+  - "Ya. B. Zel'dovich, \"Fragmentation of a homogeneous medium under the action of gravitation,\" Astrophysics 6 (1970), 164–174 (English translation of the Russian Astrofizika version)."
+copyright:
+  status: in-copyright
+  note: >
+    Published in 1970 by Ya. B. Zel'dovich (1914–1987) in Astronomy and Astrophysics 5, 84–89
+    (and in Astrofizika 6, 319–335): still in copyright in Russia (life + 70 years) and in the
+    United States. No text or translation is hosted here; the entry carries mathematical notes
+    and a Lean 4 formalization only.
+translation:
+  status: none
+  translators: []
+  reviewed_by: []
+lean:
+  module: SovietLean.HighEnergy.Zeldovich1970Pancake
+  results:
+    - label: Orthogonal diagonalization of the 3×3 comoving Zel'dovich Jacobian matrix I - b H
+      decl: SovietLean.Zeldovich1970.zeldovichMatrix_conj_diag
+    - label: Exact eigenvalue product formula det(I - b H) = ∏_i (1 - b λ_i) via the real spectral theorem
+      decl: SovietLean.Zeldovich1970.zeldovich_jacobian_eigenvalues
+    - label: Agreement of matrix and principal-axis Zel'dovich density formulas
+      decl: SovietLean.Zeldovich1970.zeldovichMatrixDensity_eq_eigenvalues
+    - label: Deformation tensor trace equals sum of eigenvalues Tr(H) = λ₁ + λ₂ + λ₃
+      decl: SovietLean.Zeldovich1970.zeldovich_trace_eigenvalues
+    - label: Strict positivity of Zel'dovich density before first shell crossing (b λ_i < 1)
+      decl: SovietLean.Zeldovich1970.zeldovich_density_pos
+    - label: Strict positivity and invertibility of J(b, H) = I - b H before first shell crossing
+      decl: SovietLean.Zeldovich1970.zeldovich_jacobian_pos_of_lt_crit
+    - label: Exact linear perturbation recovery (ρ(b)/ρ̄ - 1)/b → λ₁ + λ₂ + λ₃ as b → 0
+      decl: SovietLean.Zeldovich1970.zeldovich_linear_limit
+    - label: Matrix linear perturbation recovery (ρ(b)/ρ̄ - 1)/b → Tr(H) = ΔΦ as b → 0
+      decl: SovietLean.Zeldovich1970.zeldovich_matrix_linear_limit
+    - label: Zel'dovich pancake density blow-up ρ(b) → +∞ as b → (1/λ₁)⁻
+      decl: SovietLean.Zeldovich1970.zeldovich_pancake_blowup
+    - label: Generic 2D sheet collapse theorem — at b_c = 1/λ_{i₀}, rank(I - b_c H) = 2 with 1D kernel spanned by principal eigenvector v₀
+      decl: SovietLean.Zeldovich1970.zeldovich_sheet_collapse
+    - label: Void no-shell-crossing theorem (λ₁, λ₂, λ₃ ≤ 0 ⇒ 0 < ρ(b) ≤ ρ̄ for all b ≥ 0)
+      decl: SovietLean.Zeldovich1970.zeldovich_void_no_crossing
+    - label: Void asymptotic O(b⁻³) cubic decay bound and exact limit b³ ρ(b)/ρ̄ → ((-λ₁)(-λ₂)(-λ₃))⁻¹
+      decl: SovietLean.Zeldovich1970.zeldovich_void_cubic_decay
+    - label: Void density vanishing ρ(b)/ρ̄ → 0 as b → +∞ when λ₁, λ₂, λ₃ < 0
+      decl: SovietLean.Zeldovich1970.zeldovich_void_tendsto_zero
+    - label: Global 1D diffeomorphism before shell crossing — q ↦ q - b ψ(q) is strictly increasing and bijective on ℝ for b M < 1
+      decl: SovietLean.Zeldovich1970.zeldovich1d_strictMono_bijective
+    - label: Exact Hubble-plus-peculiar velocity decomposition ∂x/∂t = H(t) x + u_pec
+      decl: SovietLean.Zeldovich1970.physPos1D_hasDerivAt
+    - label: Exact 1D Lagrangian continuity equation d/dt [ρ a³ (1 - b ψ')] = 0 along particle trajectories
+      decl: SovietLean.Zeldovich1970.zeldovich1d_continuity_exact
+    - label: Exact 1D Eulerian cosmological continuity equation ∂ρ/∂t + 3 H ρ + (1/a) ∂(ρ u_pec)/∂r = 0
+      decl: SovietLean.Zeldovich1970.zeldovich1d_eulerian_continuity_exact
+    - label: Exact 1D nonlinear Euler momentum equation ∂²x/∂t² = (a''/a) x + g from the linear growth ODE
+      decl: SovietLean.Zeldovich1970.zeldovich1d_euler_exact
+    - label: Exact 1D peculiar-velocity Euler equation du_pec/dt + H u_pec = g
+      decl: SovietLean.Zeldovich1970.zeldovich1d_peculiar_euler_exact
+    - label: Exact 1D nonlinear cosmological Poisson equation (1/a) ∂g/∂r = -4 π G (ρ - ρ̄)
+      decl: SovietLean.Zeldovich1970.zeldovich1d_poisson_exact
+    - label: Einstein–de Sitter exact power-law growth modes b_+(t) = (t/t₀)^(2/3) and b_-(t) = (t/t₀)^(-1)
+      decl: SovietLean.Zeldovich1970.einstein_de_sitter_growth_mode
+    - label: Exact 1D inviscid Burgers equation ∂v_b/∂b + v_b ∂v_b/∂r = 0 in rescaled time b
+      decl: SovietLean.Zeldovich1970.zeldovich1d_inviscid_burgers
+    - label: Method of characteristics — constant inertial velocity dr/db = -ψ(q) along trajectories
+      decl: SovietLean.Zeldovich1970.zeldovich1d_characteristics_const
+    - label: Burgers shock / velocity-gradient blow-up -M/(1 - b M) → -∞ as b → (1/M)⁻
+      decl: SovietLean.Zeldovich1970.zeldovich1d_burgers_gradient_blowup
+    - label: Velocity-potential strict convexity of S(q) = q²/2 - b Φ(q) before shell crossing
+      decl: SovietLean.Zeldovich1970.zeldovich1d_potential_strictConvex
+    - label: Unique global minimizer of the adhesion / Hopf–Lax action A(q; r, b) = q²/2 - b Φ(q) - r q
+      decl: SovietLean.Zeldovich1970.zeldovich1d_action_unique_minimizer
+contributors: [Michal Shavit]

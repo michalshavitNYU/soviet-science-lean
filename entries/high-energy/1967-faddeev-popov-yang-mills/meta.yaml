@@ -1,0 +1,98 @@
+id: 1967-faddeev-popov-yang-mills
+subject: high-energy
+title_original: "Feynman diagrams for the Yang-Mills field"
+title_en: "Feynman diagrams for the Yang–Mills field"
+authors: [L. D. Faddeev, V. N. Popov]
+year: 1967
+language: en
+source: "Physics Letters B 25 (1967), no. 1, 29–30."
+summary: >
+  Foundational 1967 Physics Letters B paper resolving the covariant path-integral quantization of
+  non-Abelian Yang–Mills gauge fields by factoring out the infinite gauge-group volume via the
+  Faddeev–Popov unity identity, introducing the Faddeev–Popov Jacobian determinant and its
+  representation as a path integral over anticommuting scalar ghost fields (Faddeev–Popov ghosts),
+  and laying the foundation for R_ξ gauges and BRST quantization. Formalized in Lean 4 across three
+  pillars: finite-dimensional Faddeev–Popov gauge fixing and strict gauge/R_ξ independence, the
+  exact Grassmann–Berezin exterior-algebra ghost determinant theorem, and non-Abelian Yang–Mills
+  BRST nilpotency (s² = 0) across ghosts, matter, gauge connections, antighost/auxiliary doublets,
+  and BRST-exact gauge-fixing actions.
+existing_translations: []
+copyright:
+  status: in-copyright
+  note: >
+    Published in 1967 in English (Physics Letters B 25, no. 1, 29–30) by L. D. Faddeev (1934–2017)
+    and V. N. Popov (1937–1994): still in copyright in Russia (life + 70 years) and in the United
+    States. No text or translation is hosted here; the entry carries mathematical notes and a
+    Lean 4 formalization only.
+translation:
+  status: none
+  translators: []
+  reviewed_by: []
+lean:
+  module: SovietLean.HighEnergy.FaddeevPopov1967Ghosts
+  results:
+    - label: Faddeev–Popov unity identity for general bijective differentiable gauge slices (∫ |det Dφ| ρ(φ) = 1)
+      decl: SovietLean.FaddeevPopov1967.faddeev_popov_unity
+    - label: Faddeev–Popov unity identity for invertible affine gauge slices φ(g) = L g + b
+      decl: SovietLean.FaddeevPopov1967.faddeev_popov_unity_affine
+    - label: Faddeev–Popov unity identity for invertible matrix gauge slices φ(g) = M g + b
+      decl: SovietLean.FaddeevPopov1967.faddeev_popov_unity_matrix
+    - label: Exact normalization of the k-dimensional Gaussian R_ξ gauge-averaging weight for all ξ > 0
+      decl: SovietLean.FaddeevPopov1967.integral_rxiWeight_eq_one
+    - label: Faddeev–Popov unity identity in R_ξ gauge for every ξ > 0
+      decl: SovietLean.FaddeevPopov1967.faddeev_popov_rxi_unity
+    - label: Faddeev–Popov quotient reduction — gauge-fixed integral equals physical quotient integral ∫ W(x) dx
+      decl: SovietLean.FaddeevPopov1967.faddeev_popov_quotient_reduction
+    - label: Faddeev–Popov gauge independence — partition function is strictly independent of gauge slice F and weight ρ
+      decl: SovietLean.FaddeevPopov1967.faddeev_popov_gauge_independence
+    - label: R_ξ gauge parameter independence — partition function is independent of both F and ξ > 0
+      decl: SovietLean.FaddeevPopov1967.faddeev_popov_rxi_independence
+    - label: Strict gauge independence of normalized physical expectation values ⟨O⟩
+      decl: SovietLean.FaddeevPopov1967.faddeev_popov_observable_independence
+    - label: Gauge-orbit volume factorization — dividing the redundant unfixed integral by V_G recovers the gauge-fixed integral
+      decl: SovietLean.FaddeevPopov1967.faddeev_popov_volume_factorization
+    - label: Pauli exclusion / nilpotency of Grassmann ghost generators (c ∧ c = 0)
+      decl: SovietLean.FaddeevPopov1967.ghost_sq_zero
+    - label: Fermionic anticommutation of Grassmann ghost and antighost generators (c_i ∧ c_j = -c_j ∧ c_i)
+      decl: SovietLean.FaddeevPopov1967.ghost_antighost_anticommute
+    - label: Centrality of degree-2 ghost–antighost bilinears in the exterior algebra
+      decl: SovietLean.FaddeevPopov1967.commute_ι_mul_ι
+    - label: General alternating-map matrix determinant identity f(i ↦ ∑_j A_{ij} v_j) = (det A) • f(v)
+      decl: SovietLean.FaddeevPopov1967.alternatingMap_map_matrix_smul
+    - label: Exterior-algebra wedge product of linear forms equals matrix determinant
+      decl: SovietLean.FaddeevPopov1967.wedge_linear_comb_eq_det
+    - label: Faddeev–Popov ghost action n-th power identity Q_M^n = (n! det M) • ∏_i (c̄_i ∧ c_i) over any commutative ring
+      decl: SovietLean.FaddeevPopov1967.ghostAction_pow_eq_det
+    - label: Exact termination of the Grassmann ghost exponential (Q_M^k = 0 for all k > n)
+      decl: SovietLean.FaddeevPopov1967.ghostAction_pow_eq_zero_of_gt
+    - label: Berezin integral normalization on the top ghost–antighost volume form ∏_i (c̄_i ∧ c_i)
+      decl: SovietLean.FaddeevPopov1967.berezinIntegral_topForm
+    - label: Vanishing of the Berezin integral on all non-top powers Q_M^k (k ≠ n)
+      decl: SovietLean.FaddeevPopov1967.berezinIntegral_ghostAction_pow_of_ne
+    - label: Faddeev–Popov–Berezin Grassmann path-integral determinant formula ∫ D c̄ D c exp(c̄ M c) = det M
+      decl: SovietLean.FaddeevPopov1967.berezin_exp_ghost_det
+    - label: Jacobi identity for the gauge Lie algebra bracket on 𝔤 = ℝ^d
+      decl: SovietLean.FaddeevPopov1967.lieBracket_jacobi
+    - label: Matter-field representation commutator identity [ρ(u), ρ(v)] φ = ρ([u, v]) φ
+      decl: SovietLean.FaddeevPopov1967.repAct_comm
+    - label: Exact BRST nilpotency on the ghost field (s² c = 0 as an alternating 3-cochain from Jacobi)
+      decl: SovietLean.FaddeevPopov1967.brst_nilpotent_ghost
+    - label: Graded Leibniz rule for the full BRST differential on ExteriorAlgebra ℝ (Fin d → ℝ)
+      decl: SovietLean.FaddeevPopov1967.brstGhostAlgDiff_mul
+    - label: Full-algebra BRST nilpotency s² = 0 across all ghost numbers 0, …, d in the Grassmann ghost algebra
+      decl: SovietLean.FaddeevPopov1967.brst_ghostAlgebra_nilpotent
+    - label: Exact BRST nilpotency on matter fields (s² φ = 0 from [T_a, T_b] = ∑_c f^c_{ab} T_c)
+      decl: SovietLean.FaddeevPopov1967.brst_nilpotent_matter
+    - label: Exact BRST nilpotency on Yang–Mills gauge connections (s² A = 0 from Leibniz rule and Jacobi)
+      decl: SovietLean.FaddeevPopov1967.brst_nilpotent_gauge
+    - label: Exact BRST nilpotency on the antighost field (s² c̄ = s B = 0)
+      decl: SovietLean.FaddeevPopov1967.brst_nilpotent_antighost
+    - label: Exact BRST nilpotency on the Nakanishi–Lautrup auxiliary field (s² B = 0)
+      decl: SovietLean.FaddeevPopov1967.brst_nilpotent_aux
+    - label: BRST-exact gauge-fixing invariance s(s Ψ) = 0 for any gauge-fixing fermion Ψ
+      decl: SovietLean.FaddeevPopov1967.brst_exact_gauge_fixing_invariant
+    - label: BRST invariance of the full effective Yang–Mills action S_eff = S_YM + s Ψ
+      decl: SovietLean.FaddeevPopov1967.brst_invariance_effective_action
+    - label: Lorenz R_ξ BRST expansion recovering both the R_ξ gauge-fixing term and -c̄ · M_FP(A) c
+      decl: SovietLean.FaddeevPopov1967.brst_rxi_lorenz_expansion
+contributors: [Michal Shavit]

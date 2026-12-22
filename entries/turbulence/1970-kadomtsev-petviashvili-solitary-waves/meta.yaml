@@ -1,0 +1,102 @@
+id: 1970-kadomtsev-petviashvili-solitary-waves
+subject: turbulence
+title_original: "Об устойчивости уединенных волн в слабо диспергирующих средах"
+title_en: "On the stability of solitary waves in weakly dispersing media"
+authors: [B. B. Kadomtsev, V. I. Petviashvili]
+year: 1970
+language: ru
+source: "Doklady Akademii Nauk SSSR 192 (1970), no. 4, 753–756."
+summary: >
+  Introduces the two-dimensional Kadomtsev–Petviashvili (KP) equation
+  ∂_x (u_t + 6 u u_x + u_xxx) + 3 s u_yy = 0 for weakly transverse modulations of
+  weakly nonlinear dispersive waves, establishes the exact transverse stability /
+  instability dichotomy Ω² = -16 s κ² k_y² = -4 s c k_y² between KP-II (s = +1,
+  negative dispersion, transversely stable) and KP-I (s = -1, positive dispersion,
+  transversely unstable), and admits exact oblique line solitons (with Miles Y-junction
+  3-soliton resonance only in KP-II) as well as nonsingular 2D rational lump solitons
+  in KP-I.
+existing_translations:
+  - "B. B. Kadomtsev and V. I. Petviashvili, \"On the stability of solitary waves in weakly dispersing media,\" Soviet Physics – Doklady 15 (1970), 539–541."
+copyright:
+  status: in-copyright
+  note: >
+    Published in 1970 by B. B. Kadomtsev (1928–1998) and V. I. Petviashvili (1936–1993):
+    still in copyright in Russia (life + 70 years from the last surviving co-author) and
+    in the US (restored under URAA, 95 years from publication). No translation is hosted
+    here; the entry carries mathematical notes and a Lean 4 formalization only.
+translation:
+  status: none
+  translators: []
+  reviewed_by: []
+lean:
+  module: SovietLean.Turbulence.KadomtsevPetviashvili1970
+  results:
+    - label: Exact longitudinal KP group velocity (∂ω/∂k_x = -3 k_x² - 3 s k_y² / k_x²)
+      decl: SovietLean.KadomtsevPetviashvili1970.kpDispersion_hasDerivAt_kx
+    - label: Exact transverse KP group velocity (∂ω/∂k_y = 6 s k_y / k_x)
+      decl: SovietLean.KadomtsevPetviashvili1970.kpDispersion_hasDerivAt_ky
+    - label: Exact partial derivatives and linear KP PDE residual for harmonic plane waves
+      decl: SovietLean.KadomtsevPetviashvili1970.kp_linear_plane_wave_residual
+    - label: Linear KP plane-wave characterization (solves linear KP iff ω = -k_x³ + 3 s k_y²/k_x)
+      decl: SovietLean.KadomtsevPetviashvili1970.kp_linear_plane_wave_iff
+    - label: Transverse linear dispersion sign dichotomy between KP-II (s > 0) and KP-I (s < 0)
+      decl: SovietLean.KadomtsevPetviashvili1970.kp_dispersion_transverse_sign_dichotomy
+    - label: Oblique line soliton speed c(κ, p) = 4 κ² + 3 s p² and inclination speed dichotomy
+      decl: SovietLean.KadomtsevPetviashvili1970.kp_oblique_speed_formula
+    - label: Exact oblique line soliton solves full nonlinear KP everywhere in ℝ³
+      decl: SovietLean.KadomtsevPetviashvili1970.kp_line_soliton_exact
+    - label: 1D KdV 1-soliton solves both KP-I and KP-II
+      decl: SovietLean.KadomtsevPetviashvili1970.kdv_soliton_solves_kp
+    - label: Exact 3-soliton Y-junction frequency-mismatch factorization identity
+      decl: SovietLean.KadomtsevPetviashvili1970.kp_three_soliton_resonance_identity
+    - label: KP-II Miles 3-soliton Y-junction resonance criterion (|p₁ - p₂| = 2(κ₁ + κ₂))
+      decl: SovietLean.KadomtsevPetviashvili1970.kp2_miles_resonance_iff
+    - label: Absence of real 3-soliton Y-junction resonance in KP-I
+      decl: SovietLean.KadomtsevPetviashvili1970.kp1_no_three_soliton_resonance
+    - label: Stationary KdV soliton ODEs (u₀'' + 3 u₀² - 4 κ² u₀ = 0 and u₀''' + (6 u₀ - 4 κ²) u₀' = 0)
+      decl: SovietLean.KadomtsevPetviashvili1970.kdvSoliton_third_order_ode
+    - label: Translation zero mode of the linearized KdV operator (L[u₀'] = 0)
+      decl: SovietLean.KadomtsevPetviashvili1970.kdv_translation_zero_mode
+    - label: Adjoint zero mode of the formal adjoint operator (L^*[u₀] = 0)
+      decl: SovietLean.KadomtsevPetviashvili1970.kdv_adjoint_zero_mode
+    - label: Speed derivative v₀ = ∂_c u_sol|_{c = 4 κ²} of the KdV soliton
+      decl: SovietLean.KadomtsevPetviashvili1970.solitonSpeedDeriv_eq_deriv_speed
+    - label: Generalized zero mode of the linearized KdV operator (M[v₀] = u₀, L[v₀] = u₀')
+      decl: SovietLean.KadomtsevPetviashvili1970.kdv_linear_speed_mode
+    - label: Exact KdV soliton mass integral (∫ u₀ dξ = 4 κ)
+      decl: SovietLean.KadomtsevPetviashvili1970.kdv_soliton_mass_integral
+    - label: Exact KdV soliton L² momentum integral (∫ u₀² dξ = (16/3) κ³)
+      decl: SovietLean.KadomtsevPetviashvili1970.kdv_soliton_momentum_integral
+    - label: Speed derivative of half the KdV soliton momentum (d/dc (½ P(c)) = κ)
+      decl: SovietLean.KadomtsevPetviashvili1970.kdv_soliton_momentum_speed_deriv
+    - label: Exact speed-variation inner product (∫ u₀ v₀ dξ = κ)
+      decl: SovietLean.KadomtsevPetviashvili1970.kdv_soliton_speed_inner_product
+    - label: Exact pointwise Lagrange identity (u₀ L[φ] = d/dξ (u₀ M[φ] - u₀' φ' + u₀'' φ))
+      decl: SovietLean.KadomtsevPetviashvili1970.kdv_lagrange_identity
+    - label: Fredholm orthogonality condition for decaying perturbations (∫ u₀ L[φ] dξ = 0)
+      decl: SovietLean.KadomtsevPetviashvili1970.kdv_fredholm_orthogonality
+    - label: Kadomtsev–Petviashvili transverse dispersion law (Ω² = -16 s κ² k_y² = -4 s c k_y²)
+      decl: SovietLean.KadomtsevPetviashvili1970.kp_transverse_dispersion_from_solvability
+    - label: Transverse stability of KP-II solitons (s > 0, real bending wave speed 4 κ √s)
+      decl: SovietLean.KadomtsevPetviashvili1970.kp2_transverse_stability
+    - label: Transverse instability of KP-I solitons (s < 0, growth rate Ω = 4 κ √(-s) |k_y| > 0)
+      decl: SovietLean.KadomtsevPetviashvili1970.kp1_transverse_instability
+    - label: Complete Kadomtsev–Petviashvili stability/instability dichotomy (∃ Ω > 0 ⇔ s < 0)
+      decl: SovietLean.KadomtsevPetviashvili1970.kp_stability_dichotomy
+    - label: Positivity and nonsingularity of the KP-I rational lump denominator (D ≥ 3/c > 0)
+      decl: SovietLean.KadomtsevPetviashvili1970.kp1_lump_denom_pos
+    - label: Hirota log-derivative representation (u = 2 ∂_xx log D) and KP-I bilinear identity
+      decl: SovietLean.KadomtsevPetviashvili1970.kp1_lump_hirota_bilinear
+    - label: Exact 2D rational lump soliton solves full nonlinear KP-I everywhere in ℝ³
+      decl: SovietLean.KadomtsevPetviashvili1970.kp1_lump_solves_kp1
+    - label: Global peak of the KP-I lump soliton (u(c t, 0, t) = 4 c / 3, u ≤ 4 c / 3)
+      decl: SovietLean.KadomtsevPetviashvili1970.kp1_lump_peak
+    - label: Symmetric negative troughs and global lower bound (u(c t ± 3/√c, 0, t) = -c/6 ≤ u)
+      decl: SovietLean.KadomtsevPetviashvili1970.kp1_lump_troughs
+    - label: Algebraic O(1/r²) decay of the KP-I lump soliton (|u| ≤ 4 / D)
+      decl: SovietLean.KadomtsevPetviashvili1970.kp1_lump_algebraic_decay
+    - label: Zero x-mass of the KP-I lump soliton along every line y = const (∫ u dx = 0)
+      decl: SovietLean.KadomtsevPetviashvili1970.kp1_lump_zero_x_mass
+    - label: KP-II rational lump obstruction (quadratic Hirota condition s a b = -1 forbids a, b > 0)
+      decl: SovietLean.KadomtsevPetviashvili1970.kp2_no_positive_lump_denominator
+contributors: [Michal Shavit]

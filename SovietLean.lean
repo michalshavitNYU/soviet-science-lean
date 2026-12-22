@@ -69,3 +69,11 @@ public import SovietLean.Logic.Kolmogorov1965Complexity
 public import SovietLean.Mechanics.Chaplygin1903Sphere
 public import SovietLean.Geometry.Alexandrov1928Nerve
 public import SovietLean.NumberTheory.Khinchin1924Diophantine
+public import SovietLean.HighEnergy.FaddeevPopov1967Ghosts
+public import SovietLean.HighEnergy.Zeldovich1970Pancake
+public import SovietLean.Turbulence.KadomtsevPetviashvili1970
+public import SovietLean.Analysis.Sobolev1938Embedding
+public import SovietLean.Logic.Matiyasevich1970Diophantine
+public import SovietLean.Mechanics.Pontryagin1956MaximumPrinciple
+public import SovietLean.Geometry.Alexandrov1938MixedDiscriminants
+public import SovietLean.NumberTheory.Vinogradov1937ThreePrimes

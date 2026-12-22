@@ -1,0 +1,108 @@
+id: 1970-matiyasevich-diophantine-sets
+subject: logic
+title_original: Диофантовость перечислимых множеств
+title_en: Enumerable sets are Diophantine
+authors: [Yu. V. Matiyasevich]
+year: 1970
+language: ru
+source: Doklady Akademii Nauk SSSR 191 (1970), no. 2, 279–282.
+summary: >
+  Yu. V. Matiyasevich proves that the Fibonacci relation v = F_{2u} — a relation of genuine
+  exponential growth — is Diophantine, verifying Julia Robinson's hypothesis (JR) and completing
+  the Davis–Putnam–Robinson–Matiyasevich (DPRM) theorem that every recursively enumerable set of
+  natural numbers is Diophantine, thereby resolving Hilbert's Tenth Problem in the negative. The
+  arithmetic heart of the 1970 Doklady note is a sequence of Fibonacci divisibility lemmas
+  culminating in Matiyasevich's Square-Divisibility Lemma F_m^2 ∣ F_n ⇔ m F_m ∣ n (m ≠ 2),
+  combined with the polynomial characterization of consecutive Fibonacci pairs
+  (v^2 - v u - u^2)^2 = 1 and Pell-equation techniques yielding the Diophantine representability
+  of exponentiation z = x^y, Fibonacci numbers, binomial coefficients, and factorials.
+existing_translations:
+  - >
+    "Enumerable sets are Diophantine", Soviet Mathematics. Doklady 11 (1970), no. 2, 354–358
+    (translated by E. Mendelson).
+copyright:
+  status: in-copyright
+  note: >
+    Author (Yu. V. Matiyasevich, b. 1947) is living and the paper was published in 1970: still in
+    copyright in Russia and the US. No translation is hosted here; the entry carries notes and Lean
+    only.
+translation:
+  status: none
+  translators: []
+  reviewed_by: []
+lean:
+  module: SovietLean.Logic.Matiyasevich1970Diophantine
+  results:
+    - label: Diophantine k-ary relation via integer multivariate polynomials P(x, y) = 0
+      decl: SovietLean.Matiyasevich1970.IsDiophantine
+    - label: Natural-number polynomial equality formulation P₁(x, y) = P₂(x, y)
+      decl: SovietLean.Matiyasevich1970.IsDiophantineNat
+    - label: Equivalence of integer-zero and natural-number-equality Diophantine definitions
+      decl: SovietLean.Matiyasevich1970.isDiophantine_iff_nat_poly_eq
+    - label: Conjunction of Diophantine relations via sum of squares P₁² + P₂² = 0
+      decl: SovietLean.Matiyasevich1970.isDiophantine_and
+    - label: Disjunction of Diophantine relations via product P₁ · P₂ = 0
+      decl: SovietLean.Matiyasevich1970.isDiophantine_or
+    - label: Existential projection closure of Diophantine relations
+      decl: SovietLean.Matiyasevich1970.isDiophantine_exists
+    - label: Ordering ≤ is Diophantine
+      decl: SovietLean.Matiyasevich1970.isDiophantine_le
+    - label: Strict ordering < is Diophantine
+      decl: SovietLean.Matiyasevich1970.isDiophantine_lt
+    - label: Divisibility x ∣ y is Diophantine
+      decl: SovietLean.Matiyasevich1970.isDiophantine_dvd
+    - label: Congruence a ≡ b [MOD m] is Diophantine via (a - b)² - (m z)² = 0
+      decl: SovietLean.Matiyasevich1970.isDiophantine_modEq
+    - label: Exact equivalence between IsDiophantine (MvPolynomial) and Mathlib's Dioph
+      decl: SovietLean.Matiyasevich1970.isDiophantine_iff_mathlib_dioph
+    - label: "Lemma 1 — Cassini's identity F_{n+1} F_{n-1} - F_n² = (-1)^n (n ≥ 1)"
+      decl: SovietLean.Matiyasevich1970.fib_cassini
+    - label: "Quadratic Fibonacci identity (F_{n+1}² - F_{n+1} F_n - F_n²)² = 1"
+      decl: SovietLean.Matiyasevich1970.fib_sq_sub_eq_pm_one
+    - label: Characterization of consecutive Fibonacci pairs via u ≤ v ∧ (v² - v u - u²)² = 1
+      decl: SovietLean.Matiyasevich1970.is_consec_fib_iff
+    - label: Diophantine representability of consecutive Fibonacci pairs (F_n, F_{n+1})
+      decl: SovietLean.Matiyasevich1970.consec_fib_isDiophantine
+    - label: "Lemma 2 — Fibonacci addition formula F_{m+n} = F_m F_{n+1} + F_{m-1} F_n"
+      decl: SovietLean.Matiyasevich1970.fib_add_eq
+    - label: Coprimality of consecutive Fibonacci numbers gcd(F_n, F_{n+1}) = 1
+      decl: SovietLean.Matiyasevich1970.fib_coprime_succ
+    - label: Strong divisibility / GCD theorem gcd(F_m, F_n) = F_{gcd(m, n)}
+      decl: SovietLean.Matiyasevich1970.fib_gcd_eq
+    - label: "Lemma 3 — Fibonacci divisibility characterization F_m ∣ F_n ⇔ m ∣ n (m ≠ 2)"
+      decl: SovietLean.Matiyasevich1970.fib_dvd_fib_iff
+    - label: "Lemma 5 — Matiyasevich's step-down congruence F_{km} ≡ k F_m F_{m+1}^{k-1} [MOD F_m²]"
+      decl: SovietLean.Matiyasevich1970.fib_mul_mod_sq
+    - label: "Lemma 6 — Matiyasevich's Square-Divisibility Lemma F_m² ∣ F_n ⇔ m F_m ∣ n (m ≠ 2)"
+      decl: SovietLean.Matiyasevich1970.matiyasevich_fib_sq_dvd_iff
+    - label: Exponential lower bound 2^n ≤ F_{2n+2} for even-indexed Fibonacci numbers
+      decl: SovietLean.Matiyasevich1970.fib_two_mul_ge
+    - label: Pell solution sequence (x_n(a), y_n(a)) satisfying x² - (a² - 1) y² = 1
+      decl: SovietLean.Matiyasevich1970.pell_equation
+    - label: Diophantine representability of the Pell sequence (x_n(a), y_n(a))
+      decl: SovietLean.Matiyasevich1970.pell_isDiophantine
+    - label: Diophantine representability of the Pell y-sequence y = y_n(a)
+      decl: SovietLean.Matiyasevich1970.pell_y_isDiophantine
+    - label: Matiyasevich's Exponentiation Theorem (z = x^y is Diophantine)
+      decl: SovietLean.Matiyasevich1970.exp_isDiophantine
+    - label: Exact modular formula F_n = (B^n % (B² - B - 1)) / B with B = 2^n + 3
+      decl: SovietLean.Matiyasevich1970.fib_eq_mod_div
+    - label: Diophantine representability of the Fibonacci sequence v = F_n
+      decl: SovietLean.Matiyasevich1970.fib_isDiophantine
+    - label: Main theorem (1970) — even-indexed Fibonacci relation v = F_{2u} is Diophantine
+      decl: SovietLean.Matiyasevich1970.fib_even_isDiophantine
+    - label: Exact base-B binomial formula C(n, k) = ((B + 1)^n / B^k) % B with B = 2^n + 1
+      decl: SovietLean.Matiyasevich1970.choose_eq_div_mod
+    - label: Diophantine representability of binomial coefficients c = C(n, k)
+      decl: SovietLean.Matiyasevich1970.choose_isDiophantine
+    - label: Julia Robinson's exact factorial formula n! = r^n / C(r, n) with r = (n + 2)^{n+3}
+      decl: SovietLean.Matiyasevich1970.factorial_eq_pow_div_choose
+    - label: Diophantine representability of the factorial function f = n!
+      decl: SovietLean.Matiyasevich1970.factorial_isDiophantine
+contributors: [Michal Shavit]
+help_wanted: >
+  Complete the full Davis–Putnam–Robinson–Matiyasevich (DPRM) theorem in Lean by formalizing the
+  bounded-universal-quantifier elimination and register-machine / partial-recursive arithmetization
+  showing that every recursively enumerable set (`Nat.Partrec` / Turing-computable domain) is
+  `IsDiophantine`, deduce the algorithmic unsolvability of Hilbert's Tenth Problem, and formalize a
+  concrete universal Diophantine polynomial (e.g. Jones 1982 / Matiyasevich).

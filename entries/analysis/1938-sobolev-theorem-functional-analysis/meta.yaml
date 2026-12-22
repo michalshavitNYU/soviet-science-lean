@@ -1,0 +1,96 @@
+id: 1938-sobolev-theorem-functional-analysis
+subject: analysis
+title_original: Об одной теореме функционального анализа
+title_en: On a theorem of functional analysis
+authors: [S. L. Sobolev]
+year: 1938
+language: ru
+source: >
+  Matematicheskii Sbornik (N.S.) 4(46) (1938), no. 3, 471–497.
+summary: >
+  Introduces the function spaces W^{l, p} of functions with generalized (weak) derivatives in
+  L^p (now called Sobolev spaces) and proves the Sobolev embedding theorems relating weak
+  differentiability to higher L^q integrability (with critical exponent p* = np / (n − lp)
+  for lp < n) and to continuity / Hölder regularity (for lp > n), via integral representations
+  and Riesz-potential / Hardy-type estimates.
+existing_translations:
+  - "S. L. Sobolev, \"On a theorem of functional analysis\", American Mathematical Society Translations, Series 2, Vol. 34 (1963), 39–68."
+copyright:
+  status: in-copyright
+  note: >
+    S. L. Sobolev (1908–1989) died in 1989 and the paper was published in 1938: still in
+    copyright in Russia (life plus 70 years, plus 4 years for wartime work) and in the United
+    States. No translation is hosted here; the entry carries notes and Lean only.
+translation:
+  status: none
+  translators: []
+  reviewed_by: []
+lean:
+  module: SovietLean.Analysis.Sobolev1938Embedding
+  results:
+    - label: 1D Sobolev–Morrey Hölder inequality — W^{1,p}(a,b) ↪ C^{0, 1−1/p}([a,b]) for p > 1
+      decl: SovietLean.Sobolev1938.sobolev_morrey_1d
+    - label: 1D Sobolev L^∞ embedding on a bounded interval (p > 1)
+      decl: SovietLean.Sobolev1938.sobolev_linfty_embedding_Icc
+    - label: 1D Sobolev L^∞ embedding on a bounded interval (p = 1 endpoint)
+      decl: SovietLean.Sobolev1938.sobolev_linfty_embedding_L1
+    - label: Sharp 1D L^p Poincaré–Friedrichs inequality (power form, constant (b−a)^p / p)
+      decl: SovietLean.Sobolev1938.poincare_friedrichs_1d_rpow
+    - label: 1D L^p Poincaré–Friedrichs inequality (vanishing at left endpoint)
+      decl: SovietLean.Sobolev1938.poincare_friedrichs_1d
+    - label: 1D L^p Poincaré–Friedrichs inequality (vanishing at right endpoint)
+      decl: SovietLean.Sobolev1938.poincare_friedrichs_1d_right
+    - label: Sharp 1D L^2 Poincaré–Friedrichs inequality (constant (b−a)^2 / 2)
+      decl: SovietLean.Sobolev1938.poincare_friedrichs_1d_L2
+    - label: 1D L^p Poincaré–Wirtinger inequality for mean-zero deviations (p ≥ 1)
+      decl: SovietLean.Sobolev1938.poincare_wirtinger_1d_Lp
+    - label: 1D L^2 Poincaré–Wirtinger inequality for mean-zero deviations
+      decl: SovietLean.Sobolev1938.poincare_wirtinger_1d
+    - label: Global 1D Sobolev embedding W^{1,1}(ℝ) ↪ L^∞(ℝ) (vanishing at −∞)
+      decl: SovietLean.Sobolev1938.sobolev_W11_linfty_real
+    - label: Global 1D Sobolev embedding W^{1,1}(ℝ) ↪ L^∞(ℝ) (vanishing at +∞)
+      decl: SovietLean.Sobolev1938.sobolev_W11_linfty_real_atTop
+    - label: Sharp global 1D W^{1,1}(ℝ) ↪ L^∞(ℝ) embedding (sharp constant 1/2)
+      decl: SovietLean.Sobolev1938.sobolev_W11_linfty_sharp
+    - label: Automatic decay u(t)^2 → 0 as t → +∞ for u ∈ W^{1,2}(ℝ)
+      decl: SovietLean.Sobolev1938.sobolev_W12_tendsto_zero_atTop
+    - label: Automatic decay u(t)^2 → 0 as t → −∞ for u ∈ W^{1,2}(ℝ)
+      decl: SovietLean.Sobolev1938.sobolev_W12_tendsto_zero_atBot
+    - label: 1D Gagliardo–Nirenberg / Agmon inequality (sharp constant 1)
+      decl: SovietLean.Sobolev1938.sobolev_gagliardo_nirenberg_1d
+    - label: L^q integrability of W^{1,2}(ℝ) functions for all 2 ≤ q < ∞
+      decl: SovietLean.Sobolev1938.sobolev_W12_integrable_rpow
+    - label: 1D Sobolev embedding W^{1,2}(ℝ) ↪ L^q(ℝ) for all 2 ≤ q < ∞
+      decl: SovietLean.Sobolev1938.sobolev_W12_Lq_real
+    - label: Positivity of Sobolev's critical conjugate exponent p* = np / (n − kp)
+      decl: SovietLean.Sobolev1938.sobolevConjugate_pos
+    - label: Sobolev conjugate reciprocal identity 1/p* = 1/p − k/n
+      decl: SovietLean.Sobolev1938.sobolevConjugate_inv
+    - label: Strict gain of integrability p < p* for k > 0, kp < n
+      decl: SovietLean.Sobolev1938.lt_sobolevConjugate
+    - label: Transitivity of iterated Sobolev conjugate exponents
+      decl: SovietLean.Sobolev1938.sobolevConjugate_iter
+    - label: Dilation scaling identity for L^q(ℝ^n) norms under u_λ(x) = u(λx)
+      decl: SovietLean.Sobolev1938.integral_dilation_rpow
+    - label: Dilation scaling necessity — 1/q = 1/p − k/n for homogeneous Sobolev inequalities
+      decl: SovietLean.Sobolev1938.sobolev_scaling_necessity
+    - label: Dilation scaling necessity — kp < n and q = p*
+      decl: SovietLean.Sobolev1938.sobolev_scaling_necessity_eq
+    - label: Trichotomy of subcritical, borderline, and supercritical Sobolev regimes
+      decl: SovietLean.Sobolev1938.sobolev_regime_trichotomy
+    - label: Supercritical Morrey–Hölder exponent α = k − n/p ∈ (0, 1)
+      decl: SovietLean.Sobolev1938.sobolev_morrey_exponent_mem_Ioo
+    - label: Dilation scaling necessity for homogeneous Morrey–Hölder seminorms
+      decl: SovietLean.Sobolev1938.morrey_scaling_necessity
+    - label: 1D Hardy inequality on a subinterval [ε, R] with sharp constant (p / (p − 1))^p
+      decl: SovietLean.Sobolev1938.hardy_inequality_1d_sub
+    - label: 1D Hardy inequality on [0, R] with sharp constant (p / (p − 1))^p
+      decl: SovietLean.Sobolev1938.hardy_inequality_1d_Icc
+    - label: 1D Hardy inequality on the half-line (0, ∞) with sharp constant (p / (p − 1))^p
+      decl: SovietLean.Sobolev1938.hardy_inequality_1d
+contributors: [Michal Shavit]
+help_wanted: >
+  Extend the formalization to higher-dimensional Sobolev embeddings on ℝ^n (n ≥ 2) — including
+  the Hardy–Littlewood–Sobolev fractional integration theorem for Riesz potentials, the
+  Gagliardo–Nirenberg–Sobolev inequality for 1 ≤ p < n, Morrey's inequality for p > n, and
+  weak-derivative / distributional formulations of W^{k, p}(Ω).

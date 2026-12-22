@@ -1,0 +1,88 @@
+id: 1956-pontryagin-optimal-processes
+subject: mechanics
+title_original: "К теории оптимальных процессов"
+title_en: "On the theory of optimal processes"
+authors: [V. G. Boltyanskii, R. V. Gamkrelidze, L. S. Pontryagin]
+year: 1956
+language: ru
+source: >
+  V. G. Boltyanskii, R. V. Gamkrelidze, and L. S. Pontryagin, "К теории оптимальных процессов"
+  [On the theory of optimal processes], Doklady Akademii Nauk SSSR 110 (1956), no. 1, 7–10.
+summary: >
+  Foundational 1956 Doklady announcement of Pontryagin's Maximum Principle in optimal control
+  theory. Introduces the Pontryagin Hamiltonian H(ψ, x, u) = ψ · f(x, u) and the adjoint
+  (costate) system ψ' = -(∂_x f)ᵀ ψ to derive necessary and sufficient optimality conditions for
+  controlled dynamical systems with closed, bounded control constraints (via needle variations),
+  proves conservation of the Hamiltonian along autonomous extremals, and solves the canonical
+  time-optimal bang–bang control problem for the double integrator (x₁' = x₂, x₂' = u, |u| ≤ 1)
+  with its parabolic switching curve a + ½ b |b| = 0, exact minimum-time value function, and
+  almost-everywhere uniqueness of the optimal control.
+existing_translations:
+  - >
+    L. S. Pontryagin, V. G. Boltyanskii, R. V. Gamkrelidze, and E. F. Mishchenko,
+    The Mathematical Theory of Optimal Processes, translated by K. N. Trirogoff, edited by
+    L. W. Neustadt (Interscience / John Wiley & Sons, New York, 1962) (English translation of
+    the expanded 1961 Russian monograph developing the 1956 Doklady announcement).
+  - >
+    L. S. Pontryagin, V. G. Boltyanskii, R. V. Gamkrelidze, and E. F. Mishchenko,
+    The Mathematical Theory of Optimal Processes, translated by D. E. Brown (Pergamon Press /
+    Macmillan, 1964).
+copyright:
+  status: in-copyright
+  note: >
+    Published in 1956 by V. G. Boltyanskii (1925–2019), R. V. Gamkrelidze (1927–2025), and
+    L. S. Pontryagin (1908–1988): still in copyright in Russia (life of last surviving coauthor
+    + 70 years) and in the United States. No translation is hosted here; the entry carries
+    mathematical notes and a Lean 4 formalization only.
+translation:
+  status: none
+  translators: []
+  reviewed_by: []
+lean:
+  module: SovietLean.Mechanics.Pontryagin1956MaximumPrinciple
+  results:
+    - label: §§1–2 — Pontryagin Hamiltonian H(ψ, x, u) = ψ · (Ax + Bu) for linear control systems
+      decl: SovietLean.Pontryagin1956.pontryaginH
+    - label: §§1–2 — Fundamental adjoint duality identity d/dt (ψ · x) = ψ · Bu (pointwise form)
+      decl: SovietLean.Pontryagin1956.adjoint_duality_hasDerivAt
+    - label: §§1–2 — Fundamental adjoint duality identity (classical integral form)
+      decl: SovietLean.Pontryagin1956.adjoint_duality_integral_of_hasDerivAt
+    - label: §§1–2 — Fundamental adjoint duality identity (Carathéodory / L¹ integral form)
+      decl: SovietLean.Pontryagin1956.adjoint_duality_integral
+    - label: §§1–2 — Exact adjoint solution ψ(t) = exp((T - t) Aᵀ) c satisfies ψ' = -Aᵀ ψ
+      decl: SovietLean.Pontryagin1956.adjointSol_hasDerivAt
+    - label: §§1–2 — Variation-of-constants existence of Carathéodory trajectories for any L¹ control
+      decl: SovietLean.Pontryagin1956.exists_linearControlTrajectory
+    - label: §§1–2 — Pontryagin Maximum Principle for linear systems (sufficiency)
+      decl: SovietLean.Pontryagin1956.pontryagin_max_principle_linear_suff
+    - label: §§1–2 — Pontryagin Maximum Principle for linear systems (necessity via needle variations)
+      decl: SovietLean.Pontryagin1956.pontryagin_max_principle_linear_nec
+    - label: §§1–2 — Full necessary and sufficient Pontryagin Maximum Principle for linear systems
+      decl: SovietLean.Pontryagin1956.pontryagin_max_principle_linear_iff
+    - label: §§1–2 — Zero time derivative of H(ψ, x, u) along C¹ autonomous extremals
+      decl: SovietLean.Pontryagin1956.pontryagin_hamiltonian_hasDerivAt_zero
+    - label: §§1–2 — Conservation of the Pontryagin Hamiltonian along autonomous extremals
+      decl: SovietLean.Pontryagin1956.pontryagin_hamiltonian_const
+    - label: §§1–2 — Conservation of the Pontryagin Hamiltonian along constant-control arcs
+      decl: SovietLean.Pontryagin1956.pontryagin_hamiltonian_const_of_const_control
+    - label: §§2–3 — Exact linear adjoint solution ψ₁(t) = c₁, ψ₂(t) = c₂ - c₁ t for the double integrator
+      decl: SovietLean.Pontryagin1956.doubleIntegrator_adjoint_solution
+    - label: §§2–3 — At-most-one-zero switching property of the double-integrator costate
+      decl: SovietLean.Pontryagin1956.doubleIntegrator_switching_at_most_one_zero
+    - label: §§2–3 — Optimal 1-switch bang–bang control maximizes the double-integrator Hamiltonian
+      decl: SovietLean.Pontryagin1956.doubleIntegrator_bangBang_maximizes_H
+    - label: §§2–3 — Equivalence of double-integrator trajectories with the linear matrix system
+      decl: SovietLean.Pontryagin1956.isDoubleIntegratorTraj_iff_isLinearControlTrajectory
+    - label: §§2–3 — Constructive 1-switch bang–bang reachability from any (a, b) ∈ ℝ² to (0, 0) in time T*(a, b)
+      decl: SovietLean.Pontryagin1956.doubleIntegrator_bangBang_reaches_origin
+    - label: §§2–3 — Global time-optimality T*(a, b) ≤ T over all integrable controls with |u| ≤ 1
+      decl: SovietLean.Pontryagin1956.doubleIntegrator_time_optimal
+    - label: §§2–3 — Almost-everywhere uniqueness of the time-optimal bang–bang control at T = T*(a, b)
+      decl: SovietLean.Pontryagin1956.doubleIntegrator_optimal_control_unique
+contributors: [Michal Shavit]
+help_wanted: >
+  Formalize the general nonlinear Pontryagin Maximum Principle with terminal manifold constraints
+  (via Boltyanskii's tent/cone separation theorem and multi-needle variations), Pontryagin's
+  bang–bang theorem for n-dimensional linear time-optimal systems with real eigenvalues (at most
+  n - 1 switches, Feldbaum's theorem), and the harmonic oscillator time-optimal control problem
+  with semicircular switching arcs.

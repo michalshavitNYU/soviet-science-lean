@@ -1,0 +1,97 @@
+id: 1938-alexandrov-mixed-discriminants
+subject: geometry
+title_original: "К теории смешанных объёмов выпуклых тел. IV. Смешанные дискриминанты и смешанные объёмы"
+title_en: "On the theory of mixed volumes of convex bodies. IV. Mixed discriminants and mixed volumes"
+authors: [A. D. Alexandrov]
+year: 1938
+language: ru
+source: >
+  Matematicheskii Sbornik (N.S.), vol. 3(45), no. 2 (1938), pp. 227–251.
+summary: >
+  The fourth and most influential installment of A. D. Alexandrov's foundational series on the
+  theory of mixed volumes of convex bodies. Alexandrov introduces the mixed discriminant
+  D(A₁, …, Aₙ) of n symmetric n × n matrices, establishes its symmetry, multilinearity,
+  multinomial expansion of det(∑ t_k A_k), congruence covariance, Laplace-type expansion along
+  a diagonal matrix, positivity for positive-definite matrices, and specialization to matrix
+  permanents. Using his Lorentzian signature lemma (reversed Cauchy–Schwarz inequality) and
+  signature-continuity induction via nondegeneracy along the segment connecting (I, …, I) to
+  (C₁, …, C_{n-2}), he proves the Mixed Discriminant Inequality
+  D(A, B, C₁, …, C_{n-2})² ≥ D(A, A, C₁, …, C_{n-2}) D(B, B, C₁, …, C_{n-2}) with its exact
+  proportionality equality criterion—the algebraic core of the Alexandrov–Fenchel inequality,
+  log-concavity of mixed discriminants, Minkowski's determinant inequality, and the modern
+  framework for van der Waerden's permanent conjecture.
+existing_translations: []
+copyright:
+  status: in-copyright
+  note: >
+    Published in 1938 by A. D. Alexandrov (1912–1999): still in copyright in Russia
+    (life + 70 years) and in the United States. No translation is hosted here; the entry
+    carries mathematical notes and a Lean 4 formalization only.
+translation:
+  status: none
+  translators: []
+  reviewed_by: []
+lean:
+  module: SovietLean.Geometry.Alexandrov1938MixedDiscriminants
+  results:
+    - label: §1 — Alexandrov's Lorentzian reversed Cauchy–Schwarz inequality B(x, x) B(y, y) ≤ B(x, y)²
+      decl: SovietLean.Alexandrov1938.alexandrov_lorentzian_ineq
+    - label: §1 — Equality characterization for strictly Lorentzian forms (equality iff x = t • y)
+      decl: SovietLean.Alexandrov1938.alexandrov_lorentzian_eq_iff
+    - label: §1 — Lorentzian signature of a symmetric matrix from eigenvalues (1 positive, others ≤ 0)
+      decl: SovietLean.Alexandrov1938.isLorentzian_of_eigenvalues
+    - label: §1 — Strict Lorentzian signature of a symmetric matrix from eigenvalues (1 positive, others < 0)
+      decl: SovietLean.Alexandrov1938.isStrictlyLorentzian_of_eigenvalues
+    - label: §1 — Homotopy invariance of strict Lorentzian signature along a nondegenerate path on [0, 1]
+      decl: SovietLean.Alexandrov1938.isStrictlyLorentzian_homotopy
+    - label: §1 — Diagonal specialization D(A, …, A) = det A
+      decl: SovietLean.Alexandrov1938.mixedDisc_const
+    - label: §1 — Permutation symmetry D(A_{τ(1)}, …, A_{τ(n)}) = D(A₁, …, Aₙ)
+      decl: SovietLean.Alexandrov1938.mixedDisc_comp_perm
+    - label: §1 — Additivity of the mixed discriminant in each matrix argument
+      decl: SovietLean.Alexandrov1938.mixedDisc_update_add
+    - label: §1 — Scalar homogeneity of the mixed discriminant in each matrix argument
+      decl: SovietLean.Alexandrov1938.mixedDisc_update_smul
+    - label: §1 — General multinomial expansion of det(∑ t_k A_k) in mixed discriminants
+      decl: SovietLean.Alexandrov1938.det_sum_eq_sum_mixedDisc
+    - label: §1 — Two-matrix binomial expansion of det(t A + s B) in mixed discriminants
+      decl: SovietLean.Alexandrov1938.det_smul_add_smul
+    - label: §1 — Transpose invariance D(A₁ᵀ, …, Aₙᵀ) = D(A₁, …, Aₙ)
+      decl: SovietLean.Alexandrov1938.mixedDisc_transpose
+    - label: §1 — Left and right multiplication covariance of mixed discriminants
+      decl: SovietLean.Alexandrov1938.mixedDisc_mul_left
+    - label: §1 — Congruence covariance D(Pᵀ A₁ P, …, Pᵀ Aₙ P) = (det P)² D(A₁, …, Aₙ)
+      decl: SovietLean.Alexandrov1938.mixedDisc_conj
+    - label: §2 — Laplace-type expansion along a diagonal last matrix via principal minors
+      decl: SovietLean.Alexandrov1938.mixedDisc_snoc_diagonal
+    - label: §2 — Identity-slot expansion D(A₁, …, Aₙ, I) as average of principal-minor mixed discriminants
+      decl: SovietLean.Alexandrov1938.mixedDisc_snoc_one
+    - label: §2 — Rank-one projector specialization D(A₁, …, Aₙ, E_{ii}) = D(A₁^{(i)}, …, Aₙ^{(i)}) / (n + 1)
+      decl: SovietLean.Alexandrov1938.mixedDisc_snoc_single
+    - label: §2 — Strict positivity D(A₁, …, Aₙ) > 0 for positive-definite matrices
+      decl: SovietLean.Alexandrov1938.mixedDisc_pos_of_posDef
+    - label: §2 — Nonnegativity D(A₁, …, Aₙ) ≥ 0 for positive-semidefinite matrices
+      decl: SovietLean.Alexandrov1938.mixedDisc_nonneg_of_posSemidef
+    - label: §1 — Permanent specialization D(diag(col₁ M), …, diag(colₙ M)) = perm(M) / n!
+      decl: SovietLean.Alexandrov1938.mixedDisc_diagonal_eq_permanent
+    - label: §2 — Exact trace identity D(X, Y, I, …, I) = ((tr X)(tr Y) - tr(XY)) / (n(n - 1))
+      decl: SovietLean.Alexandrov1938.mixedDisc_tuple2_ones
+    - label: Theorem I — Strict Lorentzian signature (1, dim - 1) of the mixed discriminant bilinear form Φ_C
+      decl: SovietLean.Alexandrov1938.mixedDiscBilin_isStrictlyLorentzian
+    - label: Theorem I — Alexandrov's Mixed Discriminant Inequality D(A, A, C) D(B, B, C) ≤ D(A, B, C)²
+      decl: SovietLean.Alexandrov1938.alexandrov_mixed_discriminant_ineq
+    - label: Theorem I — Equality characterization in Alexandrov's Mixed Discriminant Inequality (iff A = t • B)
+      decl: SovietLean.Alexandrov1938.alexandrov_mixed_discriminant_eq_iff
+    - label: Theorem I — Positive-semidefinite extension of Alexandrov's Mixed Discriminant Inequality
+      decl: SovietLean.Alexandrov1938.alexandrov_mixed_discriminant_ineq_posSemidef
+    - label: Corollary — Log-concavity of mixed-discriminant coefficients d_{k-1} d_{k+1} ≤ d_k²
+      decl: SovietLean.Alexandrov1938.mixedDisc_log_concave
+    - label: Corollary — Minkowski determinant inequality (det A)^{1/n} + (det B)^{1/n} ≤ (det(A + B))^{1/n} (PosDef)
+      decl: SovietLean.Alexandrov1938.minkowski_det_ineq
+    - label: Corollary — Minkowski determinant inequality for positive-semidefinite matrices
+      decl: SovietLean.Alexandrov1938.minkowski_det_ineq_posSemidef
+    - label: Corollary — Monotonicity of mixed discriminants in the Loewner partial order
+      decl: SovietLean.Alexandrov1938.mixedDisc_mono
+    - label: Corollary — Strict monotonicity of mixed discriminants in the strict Loewner order
+      decl: SovietLean.Alexandrov1938.mixedDisc_strictMono
+contributors: [Michal Shavit]
