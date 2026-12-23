@@ -9,9 +9,14 @@ source: Mathematische Annalen 104 (1931), 415–458.
 summary: >
   Founds the analytical theory of continuous-time Markov processes from the Chapman–Kolmogorov
   equation, deriving the backward and forward systems of differential equations for transition
-  probabilities. This entry formalizes the finite-state continuous-time theory: stochastic and
-  Q-matrices, the matrix-exponential Markov semigroup, the time-homogeneous and time-inhomogeneous
-  Kolmogorov forward and backward equations, uniqueness, and stationary distributions.
+  probabilities. This entry formalizes both the finite-state continuous-time theory (Chapter II:
+  stochastic and Q-matrices, the matrix-exponential Markov semigroup, time-homogeneous and
+  time-inhomogeneous Kolmogorov forward and backward ODEs, uniqueness, and stationary
+  distributions) and the continuous-state diffusion theory (Chapter IV: transition densities and
+  Kolmogorov–Lindeberg local moments, the infinitesimal diffusion generator, time-homogeneous and
+  time-inhomogeneous Kolmogorov backward parabolic PDEs, the weak and pointwise Kolmogorov forward
+  / Fokker–Planck parabolic PDEs via integration by parts and C²_c localization, and exact
+  verifications for the Brownian motion / heat kernel and Ornstein–Uhlenbeck diffusions).
 existing_translations:
   - >
     "On analytical methods in probability theory", in Selected Works of A. N. Kolmogorov,
@@ -71,10 +76,47 @@ lean:
       decl: SovietLean.Kolmogorov1931.inhomogeneous_backward_apply
     - label: Stationary distributions (π Q = 0 iff π P(t) = π for all t ≥ 0)
       decl: SovietLean.Kolmogorov1931.stationary_iff
+    - label: Nonnegativity of the infinitesimal diffusion variance b(s, x) ≥ 0 (Ch. IV)
+      decl: SovietLean.Kolmogorov1931.IsDiffusionMoments.diffusion_nonneg
+    - label: Infinitesimal generator limit of a continuous-state diffusion (Ch. IV)
+      decl: SovietLean.Kolmogorov1931.diffusion_generator_limit
+    - label: Kolmogorov backward parabolic PDE (time-homogeneous form, Ch. IV)
+      decl: SovietLean.Kolmogorov1931.kolmogorov_backward_pde
+    - label: Kolmogorov backward parabolic PDE (time-inhomogeneous form, Ch. IV)
+      decl: SovietLean.Kolmogorov1931.kolmogorov_backward_pde_inhomogeneous
+    - label: Kolmogorov backward parabolic PDE (equational form ∂_s u + a ∂_x u + ½ b ∂_{xx} u = 0, Ch. IV)
+      decl: SovietLean.Kolmogorov1931.kolmogorov_backward_pde_inhomogeneous_eq_zero
+    - label: Weak Kolmogorov forward (Fokker–Planck) identity against C²_c test functions (Ch. IV)
+      decl: SovietLean.Kolmogorov1931.kolmogorov_forward_weak
+    - label: Fokker–Planck formal adjoint identity via double integration by parts (Ch. IV)
+      decl: SovietLean.Kolmogorov1931.fokker_planck_integration_by_parts
+    - label: Du Bois-Reymond localization lemma for C²_c test functions
+      decl: SovietLean.Kolmogorov1931.du_bois_reymond_c2
+    - label: Pointwise Kolmogorov forward (Fokker–Planck) parabolic PDE (Ch. IV)
+      decl: SovietLean.Kolmogorov1931.kolmogorov_forward_fokker_planck
+    - label: End-to-end Kolmogorov forward (Fokker–Planck) PDE from diffusion moments (Ch. IV)
+      decl: SovietLean.Kolmogorov1931.kolmogorov_forward_fokker_planck_of_moments
+    - label: Positivity of the Brownian motion / heat kernel
+      decl: SovietLean.Kolmogorov1931.heatKernel_pos
+    - label: Normalization of the Brownian motion / heat kernel
+      decl: SovietLean.Kolmogorov1931.heatKernel_integral
+    - label: Chapman–Kolmogorov convolution for the heat kernel
+      decl: SovietLean.Kolmogorov1931.heatKernel_chapman_kolmogorov
+    - label: Backward heat / Kolmogorov PDE for Brownian motion
+      decl: SovietLean.Kolmogorov1931.heatKernel_backward_pde
+    - label: Forward Fokker–Planck / heat PDE for Brownian motion
+      decl: SovietLean.Kolmogorov1931.heatKernel_forward_pde
+    - label: Normalization of the Ornstein–Uhlenbeck transition density
+      decl: SovietLean.Kolmogorov1931.ouKernel_integral
+    - label: Kolmogorov backward PDE for the Ornstein–Uhlenbeck transition density
+      decl: SovietLean.Kolmogorov1931.ouKernel_backward_pde
+    - label: Kolmogorov forward (Fokker–Planck) PDE for the Ornstein–Uhlenbeck transition density
+      decl: SovietLean.Kolmogorov1931.ouKernel_forward_pde
+    - label: Normalization of the Ornstein–Uhlenbeck stationary Gaussian density
+      decl: SovietLean.Kolmogorov1931.ouStationary_integral
+    - label: Stationary Fokker–Planck equation for the Ornstein–Uhlenbeck invariant density
+      decl: SovietLean.Kolmogorov1931.ouStationary_fokker_planck
 contributors: [Michal Shavit]
 help_wanted: >
-  Formalize the continuous-state diffusion theory (Chapter IV of the paper): derive the
-  Kolmogorov backward parabolic PDE and the forward (Fokker–Planck) parabolic PDE for transition
-  densities p(s, x, t, y) from the Chapman–Kolmogorov integral equation and the infinitesimal
-  drift and diffusion moments. Also verify the exact section and equation numbers in the 1931
-  Mathematische Annalen text against a physical scan and refine the result labels accordingly.
+  Verify the exact chapter, section (§), and equation numbers in the 1931 Mathematische Annalen
+  text against a physical scan and refine the result labels accordingly.

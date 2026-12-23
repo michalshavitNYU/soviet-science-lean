@@ -81,6 +81,34 @@ hyperelliptic quadratures (§3).
    - **Dynamically symmetric ball ($I_1 = I_2 = I_3 = I_0$):** $\Delta = I_0 / (I_0 + D)$ is
      constant on $S^2$, $\operatorname{div} X = 0$, and the body-frame angular velocity
      $\omega(t) = \omega(0)$ is strictly constant (`symmetric_ball_omega_const`).
+5. **Chaplygin's reducing multiplier & Borisov–Mamaev Hamiltonization on $K \cdot \gamma = 0$ (§2–§3):**
+   - Setting $L = \Delta(\gamma)^{-1/2} K$ and reparametrizing time by $d\tau = \Delta(\gamma)^{-1/2}\, dt$
+     ($dt/d\tau = \Delta(\gamma)^{1/2}$), the physical kinetic energy becomes the polynomial
+     Borisov–Mamaev Hamiltonian $H_{\mathrm{BM}}(L, \gamma) = \frac{1}{2}\Delta(\gamma)(L \cdot J^{-1}L)
+     + \frac{1}{2} D (L \cdot J^{-1}\gamma)^2$ (`borisovMamaevH_eq_kineticEnergy`).
+   - On the zero-area level $K \cdot \gamma = 0$ ($L \cdot \gamma = 0$), the time-rescaled Chaplygin
+     system coincides identically with the canonical $\mathfrak{e}(3)$ Lie–Poisson Hamiltonian system
+     $\frac{dL}{d\tau} = L \times \nabla_L H_{\mathrm{BM}} + \gamma \times \nabla_\gamma H_{\mathrm{BM}}$,
+     $\frac{d\gamma}{d\tau} = \gamma \times \nabla_L H_{\mathrm{BM}}$ (`borisov_mamaev_defect_identity`,
+     `borisov_mamaev_hamiltonization`), conserving $H_{\mathrm{BM}}$, $\|\gamma\|^2$, $L \cdot \gamma$,
+     and (on $L \cdot \gamma = 0$) $\Delta(\gamma)\|L\|^2 = \|K\|^2$ (`borisov_mamaev_integrals`),
+     with identically vanishing 6D Liouville divergence $\operatorname{div}_{(L, \gamma)} = 0$
+     (`borisov_mamaev_div_zero`).
+6. **Sphero-conical separation of variables & genus-2 hyperelliptic quadratures (§3):**
+   - Standard sphero-conical inversion and Vieta identities on $\|K\|^2 = k^2$ (`spheroConical_K_sq`,
+     `spheroConical_weighted_K_sq`).
+   - Chaplygin's weighted sphero-conical coordinates $(s_1, s_2)$ on the Poisson sphere $\|\gamma\|^2 = 1$,
+     defined as the two roots of $R(\gamma, s) = \sum_{i=1}^3 \frac{I_i \gamma_i^2}{J_i - s} = 0$
+     ($J_i = I_i + D$, equivalently standard sphero-conical coordinates $\lambda_r = (s_r - D)^{-1}$ of
+     $\gamma$ with poles $I_i^{-1}$): existence and interlacing $D < J_1 < s_1 < J_2 < s_2 < J_3$
+     (`chaplyginR_exists_roots`), exact inversion formulas (`chaplygin_spheroConical_gamma_sq`),
+     factorization $\Delta(\gamma) = \frac{I_1 I_2 I_3}{J_1 J_2 J_3}\frac{s_1 s_2}{(s_1 - D)(s_2 - D)}$
+     (`chaplyginDelta_spheroConical`), exact orthogonal eigenbasis of $A_\gamma^{-1}|_{\gamma^\perp}$
+     (`chaplygin_eigenvec_contactInv`, `chaplygin_diagonalization`), separated genus-2 hyperelliptic
+     ODEs $(s_1 - s_2)^2 (ds_r/d\tau)^2 = \Phi_{\mathrm{Chap}}(s_r)$ (`chaplygin_separation`,
+     `chaplygin_separation_rescaled`), reciprocal degree-5 polynomial $\Psi_{\mathrm{Chap}}(u)$
+     (`chaplyginPoly5_inv`), and Abel–Jacobi holomorphic 1-form quadratures
+     (`chaplygin_abel_jacobi_quadrature`).
 -/
 
 @[expose] public section
@@ -1444,5 +1472,1558 @@ theorem symmetric_ball_contactMomentum_eq {I₀ D : ℝ} (hI₀ : 0 < I₀) (hD 
     (simp only [contactMomentum, inertiaDiag, Vec3.add_x, Vec3.add_y, Vec3.add_z,
       Vec3.sub_x, Vec3.sub_y, Vec3.sub_z, Vec3.smul_x, Vec3.smul_y, Vec3.smul_z]
      rw [hspin, hω]; ring)
+
+/-! ### 6. Chaplygin's reducing multiplier & Borisov–Mamaev Hamiltonization (1903, §2–§3) -/
+
+/-- The **Borisov–Mamaev Hamiltonian** in rescaled momentum `L = Δ(γ)^(-1/2) K` and unit normal `γ`:
+`H_BM(L, γ) = ½ Δ(γ) (L · J⁻¹ L) + ½ D (L · J⁻¹ γ)²`.
+Notice that all denominators `Δ(γ)` cancel identically, leaving a polynomial in `(L, γ)`. -/
+noncomputable def borisovMamaevH (I₁ I₂ I₃ D : ℝ) (L γ : Vec3) : ℝ :=
+  (1 / 2) * chaplyginDelta I₁ I₂ I₃ D γ * dot L (diagInv I₁ I₂ I₃ D L) +
+    (1 / 2) * D * (dot L (diagInv I₁ I₂ I₃ D γ)) ^ 2
+
+/-- Exact `L`-gradient `∇_L H_BM(L, γ) = Δ(γ) J⁻¹ L + D (L · J⁻¹ γ) J⁻¹ γ`. -/
+noncomputable def borisovMamaevGradL (I₁ I₂ I₃ D : ℝ) (L γ : Vec3) : Vec3 :=
+  chaplyginDelta I₁ I₂ I₃ D γ • diagInv I₁ I₂ I₃ D L +
+    (D * dot L (diagInv I₁ I₂ I₃ D γ)) • diagInv I₁ I₂ I₃ D γ
+
+/-- Exact `γ`-gradient `∇_γ H_BM(L, γ) = -D (L · J⁻¹ L) J⁻¹ γ + D (L · J⁻¹ γ) J⁻¹ L`. -/
+noncomputable def borisovMamaevGradG (I₁ I₂ I₃ D : ℝ) (L γ : Vec3) : Vec3 :=
+  (-D * dot L (diagInv I₁ I₂ I₃ D L)) • diagInv I₁ I₂ I₃ D γ +
+    (D * dot L (diagInv I₁ I₂ I₃ D γ)) • diagInv I₁ I₂ I₃ D L
+
+/-- The canonical `e(3)` Lie–Poisson Hamiltonian vector field (`L`-component) for `H_BM`:
+`F_{e(3)}(L, γ) = L × ∇_L H_BM + γ × ∇_γ H_BM`. -/
+noncomputable def borisovMamaevFieldL (I₁ I₂ I₃ D : ℝ) (L γ : Vec3) : Vec3 :=
+  cross L (borisovMamaevGradL I₁ I₂ I₃ D L γ) + cross γ (borisovMamaevGradG I₁ I₂ I₃ D L γ)
+
+/-- The canonical `e(3)` Lie–Poisson Hamiltonian vector field (`γ`-component) for `H_BM`:
+`G_{e(3)}(L, γ) = γ × ∇_L H_BM`. -/
+noncomputable def borisovMamaevFieldG (I₁ I₂ I₃ D : ℝ) (L γ : Vec3) : Vec3 :=
+  cross γ (borisovMamaevGradL I₁ I₂ I₃ D L γ)
+
+/-- The time-rescaled Chaplygin vector field (`L`-component) in `(L = Δ^(-1/2) K, γ)` coordinates
+under Chaplygin's reducing-multiplier time reparametrization `dt = Δ(γ)^(1/2) dτ`:
+`dL/dτ = L × ∇_L H_BM - (1 / (2 Δ)) (∇_γ Δ · G_{e(3)}) L`. -/
+noncomputable def chaplyginRescaledFieldL (I₁ I₂ I₃ D : ℝ) (L γ : Vec3) : Vec3 :=
+  cross L (borisovMamaevGradL I₁ I₂ I₃ D L γ) -
+    ((1 / (2 * chaplyginDelta I₁ I₂ I₃ D γ)) *
+      dot (chaplyginDeltaGrad I₁ I₂ I₃ D γ) (borisovMamaevFieldG I₁ I₂ I₃ D L γ)) • L
+
+/-- `∇_L H_BM(L, γ) = Δ(γ) A_γ⁻¹ L` whenever `Δ(γ) ≠ 0`. -/
+theorem borisovMamaevGradL_eq_delta_contactInv (I₁ I₂ I₃ D : ℝ) (L γ : Vec3)
+    (hΔ : chaplyginDelta I₁ I₂ I₃ D γ ≠ 0) :
+    borisovMamaevGradL I₁ I₂ I₃ D L γ =
+      chaplyginDelta I₁ I₂ I₃ D γ • contactInv I₁ I₂ I₃ D γ L := by
+  ext <;>
+    (simp only [borisovMamaevGradL, contactInv, diagInv, dot,
+       Vec3.add_x, Vec3.add_y, Vec3.add_z, Vec3.smul_x, Vec3.smul_y, Vec3.smul_z]
+     field_simp [hΔ])
+
+/-- With `L = Δ(γ)^(-1/2) K`, the `L`-gradient of `H_BM` equals `Δ(γ)^(1/2) ω`. -/
+theorem borisovMamaevGradL_rescaled (I₁ I₂ I₃ D : ℝ) (γ ω : Vec3)
+    (hJ₁ : I₁ + D ≠ 0) (hJ₂ : I₂ + D ≠ 0) (hJ₃ : I₃ + D ≠ 0)
+    (hΔ : 0 < chaplyginDelta I₁ I₂ I₃ D γ) :
+    borisovMamaevGradL I₁ I₂ I₃ D
+      ((Real.sqrt (chaplyginDelta I₁ I₂ I₃ D γ))⁻¹ • contactMomentum I₁ I₂ I₃ D γ ω) γ =
+      Real.sqrt (chaplyginDelta I₁ I₂ I₃ D γ) • ω := by
+  set Δ := chaplyginDelta I₁ I₂ I₃ D γ
+  have hne : Δ ≠ 0 := ne_of_gt hΔ
+  have hsq : Real.sqrt Δ ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr hΔ)
+  have hsq2 : Real.sqrt Δ ^ 2 = Δ := Real.sq_sqrt hΔ.le
+  rw [borisovMamaevGradL_eq_delta_contactInv I₁ I₂ I₃ D _ γ hne]
+  have hlin : contactInv I₁ I₂ I₃ D γ ((Real.sqrt Δ)⁻¹ • contactMomentum I₁ I₂ I₃ D γ ω) =
+      (Real.sqrt Δ)⁻¹ • contactInv I₁ I₂ I₃ D γ (contactMomentum I₁ I₂ I₃ D γ ω) := by
+    ext <;>
+      (simp only [contactInv, diagInv, dot,
+         Vec3.add_x, Vec3.add_y, Vec3.add_z, Vec3.smul_x, Vec3.smul_y, Vec3.smul_z]
+       ring)
+  rw [hlin, chaplygin_inverse_left I₁ I₂ I₃ D γ ω hJ₁ hJ₂ hJ₃ hne]
+  have hsc : Δ * (Real.sqrt Δ)⁻¹ = Real.sqrt Δ := by
+    calc
+      Δ * (Real.sqrt Δ)⁻¹ = Real.sqrt Δ ^ 2 * (Real.sqrt Δ)⁻¹ := by rw [hsq2]
+      _ = Real.sqrt Δ := by field_simp [hsq]
+  ext <;> (simp only [Vec3.smul_x, Vec3.smul_y, Vec3.smul_z]; rw [← mul_assoc, hsc])
+
+/-- **Energy equivalence:** for `L = Δ(γ)^(-1/2) K` (`Δ(γ) > 0`), the Borisov–Mamaev Hamiltonian
+`H_BM(L, γ)` equals the physical kinetic energy `E = ½ K · ω`. -/
+theorem borisovMamaevH_eq_kineticEnergy (I₁ I₂ I₃ D : ℝ) (γ ω : Vec3)
+    (hJ₁ : I₁ + D ≠ 0) (hJ₂ : I₂ + D ≠ 0) (hJ₃ : I₃ + D ≠ 0)
+    (hΔ : 0 < chaplyginDelta I₁ I₂ I₃ D γ) :
+    borisovMamaevH I₁ I₂ I₃ D
+      ((Real.sqrt (chaplyginDelta I₁ I₂ I₃ D γ))⁻¹ • contactMomentum I₁ I₂ I₃ D γ ω) γ =
+      kineticEnergy I₁ I₂ I₃ D γ ω := by
+  set Δ := chaplyginDelta I₁ I₂ I₃ D γ
+  set K := contactMomentum I₁ I₂ I₃ D γ ω
+  set L := (Real.sqrt Δ)⁻¹ • K
+  have hsq : Real.sqrt Δ ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr hΔ)
+  have hgrad := borisovMamaevGradL_rescaled I₁ I₂ I₃ D γ ω hJ₁ hJ₂ hJ₃ hΔ
+  have hquad : borisovMamaevH I₁ I₂ I₃ D L γ =
+      (1 / 2) * dot L (borisovMamaevGradL I₁ I₂ I₃ D L γ) := by
+    simp only [borisovMamaevH, borisovMamaevGradL, diagInv, dot,
+      Vec3.add_x, Vec3.add_y, Vec3.add_z, Vec3.smul_x, Vec3.smul_y, Vec3.smul_z]
+    ring
+  rw [hquad, hgrad]
+  unfold kineticEnergy
+  have hdot : dot L (Real.sqrt Δ • ω) = dot K ω := by
+    simp only [L, dot, Vec3.smul_x, Vec3.smul_y, Vec3.smul_z]
+    field_simp [hsq]
+  rw [hdot]
+
+/-- Genuine Mathlib partial derivatives of `H_BM(L, γ)` with respect to `L₁, L₂, L₃`. -/
+theorem hasDerivAt_borisovMamaevH_L (I₁ I₂ I₃ D : ℝ) (L γ : Vec3) :
+    HasDerivAt (fun t => borisovMamaevH I₁ I₂ I₃ D ⟨t, L.y, L.z⟩ γ)
+      (borisovMamaevGradL I₁ I₂ I₃ D L γ).x L.x ∧
+    HasDerivAt (fun t => borisovMamaevH I₁ I₂ I₃ D ⟨L.x, t, L.z⟩ γ)
+      (borisovMamaevGradL I₁ I₂ I₃ D L γ).y L.y ∧
+    HasDerivAt (fun t => borisovMamaevH I₁ I₂ I₃ D ⟨L.x, L.y, t⟩ γ)
+      (borisovMamaevGradL I₁ I₂ I₃ D L γ).z L.z := by
+  set Δ := chaplyginDelta I₁ I₂ I₃ D γ
+  refine ⟨?_, ?_, ?_⟩
+  · have hq : HasDerivAt (fun t => dot ⟨t, L.y, L.z⟩ (diagInv I₁ I₂ I₃ D ⟨t, L.y, L.z⟩))
+        (2 * L.x / (I₁ + D)) L.x := by
+      have h1 := ((hasDerivAt_id' L.x).fun_mul ((hasDerivAt_id' L.x).div_const (I₁ + D))).fun_add
+        (hasDerivAt_const L.x (L.y * (L.y / (I₂ + D))))
+      have h2 := h1.fun_add (hasDerivAt_const L.x (L.z * (L.z / (I₃ + D))))
+      exact hasDerivAt_of_eq h2 (by ring)
+    have hl : HasDerivAt (fun t => dot ⟨t, L.y, L.z⟩ (diagInv I₁ I₂ I₃ D γ))
+        (γ.x / (I₁ + D)) L.x := by
+      have h1 := ((hasDerivAt_id' L.x).mul_const (γ.x / (I₁ + D))).fun_add
+        (hasDerivAt_const L.x (L.y * (γ.y / (I₂ + D))))
+      have h2 := h1.fun_add (hasDerivAt_const L.x (L.z * (γ.z / (I₃ + D))))
+      exact hasDerivAt_of_eq h2 (by ring)
+    exact hasDerivAt_of_eq
+      ((hq.const_mul ((1 / 2) * Δ)).fun_add ((hl.pow 2).const_mul ((1 / 2) * D)))
+      (by simp only [borisovMamaevGradL, diagInv, dot, Vec3.add_x, Vec3.smul_x]; ring)
+  · have hq : HasDerivAt (fun t => dot ⟨L.x, t, L.z⟩ (diagInv I₁ I₂ I₃ D ⟨L.x, t, L.z⟩))
+        (2 * L.y / (I₂ + D)) L.y := by
+      have h1 := (hasDerivAt_const L.y (L.x * (L.x / (I₁ + D)))).fun_add
+        ((hasDerivAt_id' L.y).fun_mul ((hasDerivAt_id' L.y).div_const (I₂ + D)))
+      have h2 := h1.fun_add (hasDerivAt_const L.y (L.z * (L.z / (I₃ + D))))
+      exact hasDerivAt_of_eq h2 (by ring)
+    have hl : HasDerivAt (fun t => dot ⟨L.x, t, L.z⟩ (diagInv I₁ I₂ I₃ D γ))
+        (γ.y / (I₂ + D)) L.y := by
+      have h1 := (hasDerivAt_const L.y (L.x * (γ.x / (I₁ + D)))).fun_add
+        ((hasDerivAt_id' L.y).mul_const (γ.y / (I₂ + D)))
+      have h2 := h1.fun_add (hasDerivAt_const L.y (L.z * (γ.z / (I₃ + D))))
+      exact hasDerivAt_of_eq h2 (by ring)
+    exact hasDerivAt_of_eq
+      ((hq.const_mul ((1 / 2) * Δ)).fun_add ((hl.pow 2).const_mul ((1 / 2) * D)))
+      (by simp only [borisovMamaevGradL, diagInv, dot, Vec3.add_y, Vec3.smul_y]; ring)
+  · have hq : HasDerivAt (fun t => dot ⟨L.x, L.y, t⟩ (diagInv I₁ I₂ I₃ D ⟨L.x, L.y, t⟩))
+        (2 * L.z / (I₃ + D)) L.z := by
+      have h1 := (hasDerivAt_const L.z (L.x * (L.x / (I₁ + D)))).fun_add
+        (hasDerivAt_const L.z (L.y * (L.y / (I₂ + D))))
+      have h2 := h1.fun_add
+        ((hasDerivAt_id' L.z).fun_mul ((hasDerivAt_id' L.z).div_const (I₃ + D)))
+      exact hasDerivAt_of_eq h2 (by ring)
+    have hl : HasDerivAt (fun t => dot ⟨L.x, L.y, t⟩ (diagInv I₁ I₂ I₃ D γ))
+        (γ.z / (I₃ + D)) L.z := by
+      have h1 := (hasDerivAt_const L.z (L.x * (γ.x / (I₁ + D)))).fun_add
+        (hasDerivAt_const L.z (L.y * (γ.y / (I₂ + D))))
+      have h2 := h1.fun_add ((hasDerivAt_id' L.z).mul_const (γ.z / (I₃ + D)))
+      exact hasDerivAt_of_eq h2 (by ring)
+    exact hasDerivAt_of_eq
+      ((hq.const_mul ((1 / 2) * Δ)).fun_add ((hl.pow 2).const_mul ((1 / 2) * D)))
+      (by simp only [borisovMamaevGradL, diagInv, dot, Vec3.add_z, Vec3.smul_z]; ring)
+
+/-- Genuine Mathlib partial derivatives of `H_BM(L, γ)` with respect to `γ₁, γ₂, γ₃`. -/
+theorem hasDerivAt_borisovMamaevH_G (I₁ I₂ I₃ D : ℝ) (L γ : Vec3) :
+    HasDerivAt (fun t => borisovMamaevH I₁ I₂ I₃ D L ⟨t, γ.y, γ.z⟩)
+      (borisovMamaevGradG I₁ I₂ I₃ D L γ).x γ.x ∧
+    HasDerivAt (fun t => borisovMamaevH I₁ I₂ I₃ D L ⟨γ.x, t, γ.z⟩)
+      (borisovMamaevGradG I₁ I₂ I₃ D L γ).y γ.y ∧
+    HasDerivAt (fun t => borisovMamaevH I₁ I₂ I₃ D L ⟨γ.x, γ.y, t⟩)
+      (borisovMamaevGradG I₁ I₂ I₃ D L γ).z γ.z := by
+  set Q := dot L (diagInv I₁ I₂ I₃ D L)
+  refine ⟨?_, ?_, ?_⟩
+  · have hΔ := hasDerivAt_chaplyginDelta_gx I₁ I₂ I₃ D γ
+    have hl : HasDerivAt (fun t => dot L (diagInv I₁ I₂ I₃ D ⟨t, γ.y, γ.z⟩))
+        (L.x / (I₁ + D)) γ.x := by
+      have h1 := (((hasDerivAt_id' γ.x).div_const (I₁ + D)).const_mul L.x).fun_add
+        (hasDerivAt_const γ.x (L.y * (γ.y / (I₂ + D))))
+      have h2 := h1.fun_add (hasDerivAt_const γ.x (L.z * (γ.z / (I₃ + D))))
+      exact hasDerivAt_of_eq h2 (by ring)
+    exact hasDerivAt_of_eq
+      (((hΔ.const_mul (1 / 2)).mul_const Q).fun_add ((hl.pow 2).const_mul ((1 / 2) * D)))
+      (by simp only [borisovMamaevGradG, chaplyginDeltaGrad, diagInv, dot,
+            Vec3.add_x, Vec3.smul_x, Q]; ring)
+  · have hΔ := hasDerivAt_chaplyginDelta_gy I₁ I₂ I₃ D γ
+    have hl : HasDerivAt (fun t => dot L (diagInv I₁ I₂ I₃ D ⟨γ.x, t, γ.z⟩))
+        (L.y / (I₂ + D)) γ.y := by
+      have h1 := (hasDerivAt_const γ.y (L.x * (γ.x / (I₁ + D)))).fun_add
+        (((hasDerivAt_id' γ.y).div_const (I₂ + D)).const_mul L.y)
+      have h2 := h1.fun_add (hasDerivAt_const γ.y (L.z * (γ.z / (I₃ + D))))
+      exact hasDerivAt_of_eq h2 (by ring)
+    exact hasDerivAt_of_eq
+      (((hΔ.const_mul (1 / 2)).mul_const Q).fun_add ((hl.pow 2).const_mul ((1 / 2) * D)))
+      (by simp only [borisovMamaevGradG, chaplyginDeltaGrad, diagInv, dot,
+            Vec3.add_y, Vec3.smul_y, Q]; ring)
+  · have hΔ := hasDerivAt_chaplyginDelta_gz I₁ I₂ I₃ D γ
+    have hl : HasDerivAt (fun t => dot L (diagInv I₁ I₂ I₃ D ⟨γ.x, γ.y, t⟩))
+        (L.z / (I₃ + D)) γ.z := by
+      have h1 := (hasDerivAt_const γ.z (L.x * (γ.x / (I₁ + D)))).fun_add
+        (hasDerivAt_const γ.z (L.y * (γ.y / (I₂ + D))))
+      have h2 := h1.fun_add (((hasDerivAt_id' γ.z).div_const (I₃ + D)).const_mul L.z)
+      exact hasDerivAt_of_eq h2 (by ring)
+    exact hasDerivAt_of_eq
+      (((hΔ.const_mul (1 / 2)).mul_const Q).fun_add ((hl.pow 2).const_mul ((1 / 2) * D)))
+      (by simp only [borisovMamaevGradG, chaplyginDeltaGrad, diagInv, dot,
+            Vec3.add_z, Vec3.smul_z, Q]; ring)
+
+/-- **Exact algebraic defect between the `e(3)` Lie–Poisson field and the rescaled Chaplygin field:**
+for all `L, γ ∈ ℝ³` with `Δ(γ) ≠ 0`,
+`F_{e(3)}(L, γ) - F_{Chap, L}(L, γ) = -D (L · γ) (a₂ a₃ (L × γ)₁, a₃ a₁ (L × γ)₂, a₁ a₂ (L × γ)₃)`,
+where `a_i = 1 / (I_i + D)`. Note that the denominator `Δ(γ)` cancels identically. -/
+theorem borisov_mamaev_defect_identity (I₁ I₂ I₃ D : ℝ) (L γ : Vec3)
+    (hΔ : chaplyginDelta I₁ I₂ I₃ D γ ≠ 0) :
+    borisovMamaevFieldL I₁ I₂ I₃ D L γ - chaplyginRescaledFieldL I₁ I₂ I₃ D L γ =
+      (-D * dot L γ) •
+        ⟨(cross L γ).x / ((I₂ + D) * (I₃ + D)),
+         (cross L γ).y / ((I₃ + D) * (I₁ + D)),
+         (cross L γ).z / ((I₁ + D) * (I₂ + D))⟩ := by
+  have hdot : dot (chaplyginDeltaGrad I₁ I₂ I₃ D γ) (borisovMamaevFieldG I₁ I₂ I₃ D L γ) =
+      -2 * D * chaplyginDelta I₁ I₂ I₃ D γ *
+        dot (diagInv I₁ I₂ I₃ D γ) (cross γ (diagInv I₁ I₂ I₃ D L)) := by
+    simp only [chaplyginDeltaGrad, borisovMamaevFieldG, borisovMamaevGradL, diagInv, cross, dot,
+      Vec3.add_x, Vec3.add_y, Vec3.add_z, Vec3.smul_x, Vec3.smul_y, Vec3.smul_z]
+    ring
+  have hcoeff : (1 / (2 * chaplyginDelta I₁ I₂ I₃ D γ)) *
+      dot (chaplyginDeltaGrad I₁ I₂ I₃ D γ) (borisovMamaevFieldG I₁ I₂ I₃ D L γ) =
+      -D * dot (diagInv I₁ I₂ I₃ D γ) (cross γ (diagInv I₁ I₂ I₃ D L)) := by
+    rw [hdot]; field_simp [hΔ]
+  unfold borisovMamaevFieldL chaplyginRescaledFieldL
+  rw [hcoeff]
+  ext <;>
+    (simp only [borisovMamaevGradG, diagInv, cross, dot,
+       Vec3.add_x, Vec3.add_y, Vec3.add_z, Vec3.sub_x, Vec3.sub_y, Vec3.sub_z,
+       Vec3.smul_x, Vec3.smul_y, Vec3.smul_z, div_eq_mul_inv, mul_inv]
+     ring)
+
+/-- **Exact coincidence on the zero-area level `L · γ = 0`:**
+the time-rescaled Chaplygin vector field equals the canonical `e(3)` Lie–Poisson Hamiltonian
+vector field identically whenever `L · γ = 0` and `Δ(γ) ≠ 0`. -/
+theorem chaplygin_rescaled_eq_e3_on_zero_area (I₁ I₂ I₃ D : ℝ) (L γ : Vec3)
+    (hΔ : chaplyginDelta I₁ I₂ I₃ D γ ≠ 0) (harea : dot L γ = 0) :
+    chaplyginRescaledFieldL I₁ I₂ I₃ D L γ = borisovMamaevFieldL I₁ I₂ I₃ D L γ := by
+  have hdef := borisov_mamaev_defect_identity I₁ I₂ I₃ D L γ hΔ
+  rw [harea, mul_zero] at hdef
+  ext
+  · have hx := congrArg Vec3.x hdef; simp only [Vec3.sub_x, Vec3.smul_x, zero_mul] at hx; linarith
+  · have hy := congrArg Vec3.y hdef; simp only [Vec3.sub_y, Vec3.smul_y, zero_mul] at hy; linarith
+  · have hz := congrArg Vec3.z hdef; simp only [Vec3.sub_z, Vec3.smul_z, zero_mul] at hz; linarith
+
+/-- **Canonical `e(3)` Lie–Poisson Hamiltonian system for `H_BM` at rescaled time `τ`.** -/
+structure BorisovMamaevAt (I₁ I₂ I₃ D : ℝ) (L γ : ℝ → Vec3) (τ : ℝ) : Prop where
+  dLx : HasDerivAt (fun s => (L s).x) (borisovMamaevFieldL I₁ I₂ I₃ D (L τ) (γ τ)).x τ
+  dLy : HasDerivAt (fun s => (L s).y) (borisovMamaevFieldL I₁ I₂ I₃ D (L τ) (γ τ)).y τ
+  dLz : HasDerivAt (fun s => (L s).z) (borisovMamaevFieldL I₁ I₂ I₃ D (L τ) (γ τ)).z τ
+  dgx : HasDerivAt (fun s => (γ s).x) (borisovMamaevFieldG I₁ I₂ I₃ D (L τ) (γ τ)).x τ
+  dgy : HasDerivAt (fun s => (γ s).y) (borisovMamaevFieldG I₁ I₂ I₃ D (L τ) (γ τ)).y τ
+  dgz : HasDerivAt (fun s => (γ s).z) (borisovMamaevFieldG I₁ I₂ I₃ D (L τ) (γ τ)).z τ
+
+/-- **Borisov–Mamaev Hamiltonization Theorem (trajectory level, `K · γ = 0`):**
+Given a Chaplygin sphere solution `(ω, γ)` at physical time `t(τ)` with Chaplygin time
+reparametrization `dt/dτ = √Δ(γ(t(τ)))` (`Δ > 0`) on the zero-area level `K · γ = 0`, the
+rescaled variables `L(s) = Δ(γ(t(s)))^(-1/2) K(t(s))` and `γ̃(s) = γ(t(s))` satisfy the exact
+canonical `e(3)` Lie–Poisson Hamiltonian equations for `H_BM` at `τ`, with
+`H_BM(L(τ), γ̃(τ)) = E(t(τ))`. -/
+theorem borisov_mamaev_hamiltonization {I₁ I₂ I₃ D : ℝ} {ω γ : ℝ → Vec3} {t : ℝ → ℝ} {τ : ℝ}
+    (h : ChaplyginSphereAt I₁ I₂ I₃ D ω γ (t τ))
+    (ht : HasDerivAt t (Real.sqrt (chaplyginDelta I₁ I₂ I₃ D (γ (t τ)))) τ)
+    (hJ₁ : I₁ + D ≠ 0) (hJ₂ : I₂ + D ≠ 0) (hJ₃ : I₃ + D ≠ 0)
+    (hΔ : 0 < chaplyginDelta I₁ I₂ I₃ D (γ (t τ)))
+    (harea : dot (contactMomentum I₁ I₂ I₃ D (γ (t τ)) (ω (t τ))) (γ (t τ)) = 0) :
+    let L := fun s =>
+      (Real.sqrt (chaplyginDelta I₁ I₂ I₃ D (γ (t s))))⁻¹ •
+        contactMomentum I₁ I₂ I₃ D (γ (t s)) (ω (t s))
+    let γt := fun s => γ (t s)
+    BorisovMamaevAt I₁ I₂ I₃ D L γt τ ∧
+    borisovMamaevH I₁ I₂ I₃ D (L τ) (γt τ) = kineticEnergy I₁ I₂ I₃ D (γ (t τ)) (ω (t τ)) := by
+  intro L γt
+  set Δ := chaplyginDelta I₁ I₂ I₃ D (γ (t τ))
+  set K := fun s => contactMomentum I₁ I₂ I₃ D (γ s) (ω s)
+  have hne : Δ ≠ 0 := ne_of_gt hΔ
+  have hsq : Real.sqrt Δ ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr hΔ)
+  have hsq2 : Real.sqrt Δ ^ 2 = Δ := Real.sq_sqrt hΔ.le
+  have hgrad := borisovMamaevGradL_rescaled I₁ I₂ I₃ D (γ (t τ)) (ω (t τ)) hJ₁ hJ₂ hJ₃ hΔ
+  have hareaL : dot (L τ) (γt τ) = 0 := by
+    simp only [L, γt, dot, Vec3.smul_x, Vec3.smul_y, Vec3.smul_z]
+    have ha : (K (t τ)).x * (γ (t τ)).x + (K (t τ)).y * (γ (t τ)).y +
+        (K (t τ)).z * (γ (t τ)).z = 0 := harea
+    calc
+      (Real.sqrt Δ)⁻¹ * (K (t τ)).x * (γ (t τ)).x +
+          (Real.sqrt Δ)⁻¹ * (K (t τ)).y * (γ (t τ)).y +
+          (Real.sqrt Δ)⁻¹ * (K (t τ)).z * (γ (t τ)).z
+          = (Real.sqrt Δ)⁻¹ * ((K (t τ)).x * (γ (t τ)).x + (K (t τ)).y * (γ (t τ)).y +
+              (K (t τ)).z * (γ (t τ)).z) := by ring
+      _ = 0 := by rw [ha, mul_zero]
+  -- Chain rule for `γt(s) = γ(t(s))`:
+  have hgx : HasDerivAt (fun s => (γt s).x) (borisovMamaevFieldG I₁ I₂ I₃ D (L τ) (γt τ)).x τ := by
+    have hc := h.dgx.comp τ ht
+    refine hasDerivAt_of_eq hc ?_
+    show (cross (γ (t τ)) (ω (t τ))).x * Real.sqrt Δ =
+      (cross (γ (t τ)) (borisovMamaevGradL I₁ I₂ I₃ D (L τ) (γ (t τ)))).x
+    rw [hgrad]
+    simp only [cross, Vec3.smul_x, Vec3.smul_y, Vec3.smul_z]; ring
+  have hgy : HasDerivAt (fun s => (γt s).y) (borisovMamaevFieldG I₁ I₂ I₃ D (L τ) (γt τ)).y τ := by
+    have hc := h.dgy.comp τ ht
+    refine hasDerivAt_of_eq hc ?_
+    show (cross (γ (t τ)) (ω (t τ))).y * Real.sqrt Δ =
+      (cross (γ (t τ)) (borisovMamaevGradL I₁ I₂ I₃ D (L τ) (γ (t τ)))).y
+    rw [hgrad]
+    simp only [cross, Vec3.smul_x, Vec3.smul_y, Vec3.smul_z]; ring
+  have hgz : HasDerivAt (fun s => (γt s).z) (borisovMamaevFieldG I₁ I₂ I₃ D (L τ) (γt τ)).z τ := by
+    have hc := h.dgz.comp τ ht
+    refine hasDerivAt_of_eq hc ?_
+    show (cross (γ (t τ)) (ω (t τ))).z * Real.sqrt Δ =
+      (cross (γ (t τ)) (borisovMamaevGradL I₁ I₂ I₃ D (L τ) (γ (t τ)))).z
+    rw [hgrad]
+    simp only [cross, Vec3.smul_x, Vec3.smul_y, Vec3.smul_z]; ring
+  -- Derivative of `Δ(γt(s))` and `(√Δ(γt(s)))⁻¹` with respect to `τ`:
+  have hdΔ : HasDerivAt (fun s => chaplyginDelta I₁ I₂ I₃ D (γt s))
+      (dot (chaplyginDeltaGrad I₁ I₂ I₃ D (γt τ))
+        (borisovMamaevFieldG I₁ I₂ I₃ D (L τ) (γt τ))) τ := by
+    unfold chaplyginDelta
+    have h1 := ((hgx.pow 2).div_const (I₁ + D)).fun_add ((hgy.pow 2).div_const (I₂ + D))
+    have h2 := h1.fun_add ((hgz.pow 2).div_const (I₃ + D))
+    have h3 := (hasDerivAt_const τ (1 : ℝ)).fun_sub (h2.const_mul D)
+    exact hasDerivAt_of_eq h3 (by unfold dot chaplyginDeltaGrad; ring)
+  have hdμ : HasDerivAt (fun s => (Real.sqrt (chaplyginDelta I₁ I₂ I₃ D (γt s)))⁻¹)
+      (-(Real.sqrt Δ)⁻¹ / (2 * Δ) *
+        dot (chaplyginDeltaGrad I₁ I₂ I₃ D (γt τ))
+          (borisovMamaevFieldG I₁ I₂ I₃ D (L τ) (γt τ))) τ := by
+    have hs := ((Real.hasDerivAt_sqrt hne).comp τ hdΔ).fun_inv hsq
+    refine hasDerivAt_of_eq hs ?_
+    rw [Function.comp_apply, hsq2]
+    field_simp [hsq, hne]
+  -- Chain rule for `K(t(s))`:
+  have hKx := h.dKx.comp τ ht
+  have hKy := h.dKy.comp τ ht
+  have hKz := h.dKz.comp τ ht
+  -- Coincidence of `chaplyginRescaledFieldL` with `borisovMamaevFieldL` on `L · γ = 0`:
+  have hcoinc := chaplygin_rescaled_eq_e3_on_zero_area I₁ I₂ I₃ D (L τ) (γt τ) hne hareaL
+  -- Product rule for `L(s) = (√Δ(γt(s)))⁻¹ • K(t(s))`:
+  have hLx : HasDerivAt (fun s => (L s).x) (borisovMamaevFieldL I₁ I₂ I₃ D (L τ) (γt τ)).x τ := by
+    rw [← hcoinc]
+    refine hasDerivAt_of_eq (hdμ.fun_mul hKx) ?_
+    simp only [chaplyginRescaledFieldL, L, γt, Vec3.sub_x, Vec3.smul_x, cross]
+    have hgy' : (borisovMamaevGradL I₁ I₂ I₃ D ((Real.sqrt Δ)⁻¹ • K (t τ)) (γ (t τ))).y =
+        Real.sqrt Δ * (ω (t τ)).y := congrArg Vec3.y hgrad
+    have hgz' : (borisovMamaevGradL I₁ I₂ I₃ D ((Real.sqrt Δ)⁻¹ • K (t τ)) (γ (t τ))).z =
+        Real.sqrt Δ * (ω (t τ)).z := congrArg Vec3.z hgrad
+    rw [hgy', hgz']
+    simp only [Vec3.smul_y, Vec3.smul_z, Δ]
+    ring
+  have hLy : HasDerivAt (fun s => (L s).y) (borisovMamaevFieldL I₁ I₂ I₃ D (L τ) (γt τ)).y τ := by
+    rw [← hcoinc]
+    refine hasDerivAt_of_eq (hdμ.fun_mul hKy) ?_
+    simp only [chaplyginRescaledFieldL, L, γt, Vec3.sub_y, Vec3.smul_y, cross]
+    have hgx' : (borisovMamaevGradL I₁ I₂ I₃ D ((Real.sqrt Δ)⁻¹ • K (t τ)) (γ (t τ))).x =
+        Real.sqrt Δ * (ω (t τ)).x := congrArg Vec3.x hgrad
+    have hgz' : (borisovMamaevGradL I₁ I₂ I₃ D ((Real.sqrt Δ)⁻¹ • K (t τ)) (γ (t τ))).z =
+        Real.sqrt Δ * (ω (t τ)).z := congrArg Vec3.z hgrad
+    rw [hgx', hgz']
+    simp only [Vec3.smul_x, Vec3.smul_z, Δ]
+    ring
+  have hLz : HasDerivAt (fun s => (L s).z) (borisovMamaevFieldL I₁ I₂ I₃ D (L τ) (γt τ)).z τ := by
+    rw [← hcoinc]
+    refine hasDerivAt_of_eq (hdμ.fun_mul hKz) ?_
+    simp only [chaplyginRescaledFieldL, L, γt, Vec3.sub_z, Vec3.smul_z, cross]
+    have hgx' : (borisovMamaevGradL I₁ I₂ I₃ D ((Real.sqrt Δ)⁻¹ • K (t τ)) (γ (t τ))).x =
+        Real.sqrt Δ * (ω (t τ)).x := congrArg Vec3.x hgrad
+    have hgy' : (borisovMamaevGradL I₁ I₂ I₃ D ((Real.sqrt Δ)⁻¹ • K (t τ)) (γ (t τ))).y =
+        Real.sqrt Δ * (ω (t τ)).y := congrArg Vec3.y hgrad
+    rw [hgx', hgy']
+    simp only [Vec3.smul_x, Vec3.smul_y, Δ]
+    ring
+  exact ⟨⟨hLx, hLy, hLz, hgx, hgy, hgz⟩,
+    borisovMamaevH_eq_kineticEnergy I₁ I₂ I₃ D (γ (t τ)) (ω (t τ)) hJ₁ hJ₂ hJ₃ hΔ⟩
+
+/-- **Conservation of all four integrals under the canonical `e(3)` Borisov–Mamaev flow:**
+Along any solution `BorisovMamaevAt I₁ I₂ I₃ D L γ τ`:
+1. `dH_BM/dτ = 0` (energy),
+2. `d(‖γ‖²)/dτ = 0` (`e(3)` Casimir 1),
+3. `d(L · γ)/dτ = 0` (`e(3)` Casimir 2 — invariance of the zero-area leaf),
+4. On `L · γ = 0`, `d(Δ(γ) ‖L‖²)/dτ = 0` (4th integral matching `‖K‖² = const`). -/
+theorem borisov_mamaev_integrals {I₁ I₂ I₃ D : ℝ} {L γ : ℝ → Vec3} {τ : ℝ}
+    (h : BorisovMamaevAt I₁ I₂ I₃ D L γ τ) :
+    HasDerivAt (fun s => borisovMamaevH I₁ I₂ I₃ D (L s) (γ s)) 0 τ ∧
+    HasDerivAt (fun s => normSq (γ s)) 0 τ ∧
+    HasDerivAt (fun s => dot (L s) (γ s)) 0 τ ∧
+    (dot (L τ) (γ τ) = 0 →
+      HasDerivAt (fun s => chaplyginDelta I₁ I₂ I₃ D (γ s) * normSq (L s)) 0 τ) := by
+  have hdΔ : HasDerivAt (fun s => chaplyginDelta I₁ I₂ I₃ D (γ s))
+      (dot (chaplyginDeltaGrad I₁ I₂ I₃ D (γ τ))
+        (borisovMamaevFieldG I₁ I₂ I₃ D (L τ) (γ τ))) τ := by
+    unfold chaplyginDelta
+    have h1 := ((h.dgx.pow 2).div_const (I₁ + D)).fun_add ((h.dgy.pow 2).div_const (I₂ + D))
+    have h2 := h1.fun_add ((h.dgz.pow 2).div_const (I₃ + D))
+    have h3 := (hasDerivAt_const τ (1 : ℝ)).fun_sub (h2.const_mul D)
+    exact hasDerivAt_of_eq h3 (by unfold dot chaplyginDeltaGrad; ring)
+  have hdQ : HasDerivAt (fun s => dot (L s) (diagInv I₁ I₂ I₃ D (L s)))
+      (2 * dot (diagInv I₁ I₂ I₃ D (L τ)) (borisovMamaevFieldL I₁ I₂ I₃ D (L τ) (γ τ))) τ := by
+    have h1 := (h.dLx.fun_mul (h.dLx.div_const (I₁ + D))).fun_add
+      (h.dLy.fun_mul (h.dLy.div_const (I₂ + D)))
+    have h2 := h1.fun_add (h.dLz.fun_mul (h.dLz.div_const (I₃ + D)))
+    exact hasDerivAt_of_eq h2 (by unfold dot diagInv; ring)
+  have hdS : HasDerivAt (fun s => dot (L s) (diagInv I₁ I₂ I₃ D (γ s)))
+      (dot (borisovMamaevFieldL I₁ I₂ I₃ D (L τ) (γ τ)) (diagInv I₁ I₂ I₃ D (γ τ)) +
+        dot (L τ) (diagInv I₁ I₂ I₃ D (borisovMamaevFieldG I₁ I₂ I₃ D (L τ) (γ τ)))) τ := by
+    have h1 := (h.dLx.fun_mul (h.dgx.div_const (I₁ + D))).fun_add
+      (h.dLy.fun_mul (h.dgy.div_const (I₂ + D)))
+    have h2 := h1.fun_add (h.dLz.fun_mul (h.dgz.div_const (I₃ + D)))
+    exact hasDerivAt_of_eq h2 (by unfold dot diagInv; ring)
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · -- `dH_BM/dτ = ∇_L H_BM · F_{e(3)} + ∇_γ H_BM · G_{e(3)} = 0`
+    have hdH := ((hdΔ.const_mul (1 / 2)).fun_mul hdQ).fun_add ((hdS.pow 2).const_mul ((1 / 2) * D))
+    refine hasDerivAt_of_eq hdH ?_
+    simp only [borisovMamaevFieldL, borisovMamaevFieldG, borisovMamaevGradL, borisovMamaevGradG,
+      chaplyginDeltaGrad, diagInv, cross, dot,
+      Vec3.add_x, Vec3.add_y, Vec3.add_z, Vec3.smul_x, Vec3.smul_y, Vec3.smul_z]
+    ring
+  · -- `d(‖γ‖²)/dτ = 2 γ · (γ × ∇_L H_BM) = 0`
+    have hd := hasDerivAt_normSq_vec h.dgx h.dgy h.dgz
+    refine hasDerivAt_of_eq hd ?_
+    unfold borisovMamaevFieldG
+    rw [dot_cross_self_left, mul_zero]
+  · -- `d(L · γ)/dτ = F_{e(3)} · γ + L · G_{e(3)} = 0`
+    have hd := hasDerivAt_dot_vec h.dLx h.dLy h.dLz h.dgx h.dgy h.dgz
+    refine hasDerivAt_of_eq hd ?_
+    simp only [borisovMamaevFieldL, borisovMamaevFieldG, cross, dot,
+      Vec3.add_x, Vec3.add_y, Vec3.add_z]
+    ring
+  · -- On `L · γ = 0`: `d(Δ ‖L‖²)/dτ = 0`
+    intro harea
+    have hdLsq := hasDerivAt_normSq_vec h.dLx h.dLy h.dLz
+    have hd := hdΔ.fun_mul hdLsq
+    refine hasDerivAt_of_eq hd ?_
+    have ha : (L τ).x * (γ τ).x + (L τ).y * (γ τ).y + (L τ).z * (γ τ).z = 0 := harea
+    have hident :
+        dot (chaplyginDeltaGrad I₁ I₂ I₃ D (γ τ))
+          (borisovMamaevFieldG I₁ I₂ I₃ D (L τ) (γ τ)) * normSq (L τ) +
+        chaplyginDelta I₁ I₂ I₃ D (γ τ) *
+          (2 * dot (L τ) (borisovMamaevFieldL I₁ I₂ I₃ D (L τ) (γ τ))) =
+        2 * D * ((L τ).x * (γ τ).x + (L τ).y * (γ τ).y + (L τ).z * (γ τ).z) *
+          chaplyginDelta I₁ I₂ I₃ D (γ τ) *
+          ((L τ).x * (L τ).y * (γ τ).z * ((I₁ + D)⁻¹ * (I₃ + D)⁻¹ - (I₂ + D)⁻¹ * (I₃ + D)⁻¹) +
+           (L τ).y * (L τ).z * (γ τ).x * ((I₂ + D)⁻¹ * (I₁ + D)⁻¹ - (I₃ + D)⁻¹ * (I₁ + D)⁻¹) +
+           (L τ).z * (L τ).x * (γ τ).y * ((I₃ + D)⁻¹ * (I₂ + D)⁻¹ - (I₁ + D)⁻¹ * (I₂ + D)⁻¹)) := by
+      simp only [borisovMamaevFieldL, borisovMamaevFieldG, borisovMamaevGradL, borisovMamaevGradG,
+        chaplyginDeltaGrad, chaplyginDelta, diagInv, cross, normSq, dot,
+        Vec3.add_x, Vec3.add_y, Vec3.add_z, Vec3.smul_x, Vec3.smul_y, Vec3.smul_z, div_eq_mul_inv]
+      ring
+    rw [hident, ha]; ring
+
+private lemma hasDerivAt_borisovMamaevFieldL_diag (I₁ I₂ I₃ D : ℝ) (L γ : Vec3) :
+    HasDerivAt (fun t => (borisovMamaevFieldL I₁ I₂ I₃ D ⟨t, L.y, L.z⟩ γ).x)
+      (-D / (I₁ + D) * (1 / (I₂ + D) - 1 / (I₃ + D)) *
+        (-2 * L.x * γ.y * γ.z + L.y * γ.x * γ.z + L.z * γ.x * γ.y)) L.x ∧
+    HasDerivAt (fun t => (borisovMamaevFieldL I₁ I₂ I₃ D ⟨L.x, t, L.z⟩ γ).y)
+      (D / (I₂ + D) * (1 / (I₁ + D) - 1 / (I₃ + D)) *
+        (L.x * γ.y * γ.z - 2 * L.y * γ.x * γ.z + L.z * γ.x * γ.y)) L.y ∧
+    HasDerivAt (fun t => (borisovMamaevFieldL I₁ I₂ I₃ D ⟨L.x, L.y, t⟩ γ).z)
+      (D / (I₃ + D) * (1 / (I₁ + D) - 1 / (I₂ + D)) *
+        (-L.x * γ.y * γ.z - L.y * γ.x * γ.z + 2 * L.z * γ.x * γ.y)) L.z := by
+  set a₁ := 1 / (I₁ + D)
+  set a₂ := 1 / (I₂ + D)
+  set a₃ := 1 / (I₃ + D)
+  set Δ := chaplyginDelta I₁ I₂ I₃ D γ
+  refine ⟨?_, ?_, ?_⟩
+  · have heq : (fun t => (borisovMamaevFieldL I₁ I₂ I₃ D ⟨t, L.y, L.z⟩ γ).x) =
+        fun t =>
+          L.y * (Δ * (L.z * a₃) + D * (t * (γ.x * a₁) + L.y * (γ.y * a₂) + L.z * (γ.z * a₃)) * (γ.z * a₃)) -
+          L.z * (Δ * (L.y * a₂) + D * (t * (γ.x * a₁) + L.y * (γ.y * a₂) + L.z * (γ.z * a₃)) * (γ.y * a₂)) +
+          (γ.y * ((-D * (t * (t * a₁) + L.y * (L.y * a₂) + L.z * (L.z * a₃))) * (γ.z * a₃) +
+                  D * (t * (γ.x * a₁) + L.y * (γ.y * a₂) + L.z * (γ.z * a₃)) * (L.z * a₃)) -
+           γ.z * ((-D * (t * (t * a₁) + L.y * (L.y * a₂) + L.z * (L.z * a₃))) * (γ.y * a₂) +
+                  D * (t * (γ.x * a₁) + L.y * (γ.y * a₂) + L.z * (γ.z * a₃)) * (L.y * a₂))) := by
+      funext t
+      simp only [borisovMamaevFieldL, borisovMamaevGradL, borisovMamaevGradG, diagInv, cross, dot,
+        Vec3.add_x, Vec3.add_y, Vec3.add_z, Vec3.smul_x, Vec3.smul_y, Vec3.smul_z, a₁, a₂, a₃, Δ]
+      ring
+    rw [heq]
+    have hS : HasDerivAt (fun t => t * (γ.x * a₁) + L.y * (γ.y * a₂) + L.z * (γ.z * a₃))
+        (γ.x * a₁) L.x :=
+      hasDerivAt_of_eq
+        ((((hasDerivAt_id' L.x).mul_const (γ.x * a₁)).fun_add (hasDerivAt_const L.x _)).fun_add
+          (hasDerivAt_const L.x _)) (by ring)
+    have hQ : HasDerivAt (fun t => t * (t * a₁) + L.y * (L.y * a₂) + L.z * (L.z * a₃))
+        (2 * L.x * a₁) L.x :=
+      hasDerivAt_of_eq
+        ((((hasDerivAt_id' L.x).fun_mul ((hasDerivAt_id' L.x).mul_const a₁)).fun_add
+          (hasDerivAt_const L.x _)).fun_add (hasDerivAt_const L.x _)) (by ring)
+    have ht1 := ((hasDerivAt_const L.x (Δ * (L.z * a₃))).fun_add
+      ((hS.const_mul D).mul_const (γ.z * a₃))).const_mul L.y
+    have ht2 := ((hasDerivAt_const L.x (Δ * (L.y * a₂))).fun_add
+      ((hS.const_mul D).mul_const (γ.y * a₂))).const_mul L.z
+    have ht3 := (((hQ.const_mul (-D)).mul_const (γ.z * a₃)).fun_add
+      ((hS.const_mul D).mul_const (L.z * a₃))).const_mul γ.y
+    have ht4 := (((hQ.const_mul (-D)).mul_const (γ.y * a₂)).fun_add
+      ((hS.const_mul D).mul_const (L.y * a₂))).const_mul γ.z
+    exact hasDerivAt_of_eq ((ht1.fun_sub ht2).fun_add (ht3.fun_sub ht4)) (by
+      simp only [a₁, a₂, a₃]; ring)
+  · have heq : (fun t => (borisovMamaevFieldL I₁ I₂ I₃ D ⟨L.x, t, L.z⟩ γ).y) =
+        fun t =>
+          L.z * (Δ * (L.x * a₁) + D * (L.x * (γ.x * a₁) + t * (γ.y * a₂) + L.z * (γ.z * a₃)) * (γ.x * a₁)) -
+          L.x * (Δ * (L.z * a₃) + D * (L.x * (γ.x * a₁) + t * (γ.y * a₂) + L.z * (γ.z * a₃)) * (γ.z * a₃)) +
+          (γ.z * ((-D * (L.x * (L.x * a₁) + t * (t * a₂) + L.z * (L.z * a₃))) * (γ.x * a₁) +
+                  D * (L.x * (γ.x * a₁) + t * (γ.y * a₂) + L.z * (γ.z * a₃)) * (L.x * a₁)) -
+           γ.x * ((-D * (L.x * (L.x * a₁) + t * (t * a₂) + L.z * (L.z * a₃))) * (γ.z * a₃) +
+                  D * (L.x * (γ.x * a₁) + t * (γ.y * a₂) + L.z * (γ.z * a₃)) * (L.z * a₃))) := by
+      funext t
+      simp only [borisovMamaevFieldL, borisovMamaevGradL, borisovMamaevGradG, diagInv, cross, dot,
+        Vec3.add_x, Vec3.add_y, Vec3.add_z, Vec3.smul_x, Vec3.smul_y, Vec3.smul_z, a₁, a₂, a₃, Δ]
+      ring
+    rw [heq]
+    have hS : HasDerivAt (fun t => L.x * (γ.x * a₁) + t * (γ.y * a₂) + L.z * (γ.z * a₃))
+        (γ.y * a₂) L.y :=
+      hasDerivAt_of_eq
+        (((hasDerivAt_const L.y _).fun_add ((hasDerivAt_id' L.y).mul_const (γ.y * a₂))).fun_add
+          (hasDerivAt_const L.y _)) (by ring)
+    have hQ : HasDerivAt (fun t => L.x * (L.x * a₁) + t * (t * a₂) + L.z * (L.z * a₃))
+        (2 * L.y * a₂) L.y :=
+      hasDerivAt_of_eq
+        (((hasDerivAt_const L.y _).fun_add
+          ((hasDerivAt_id' L.y).fun_mul ((hasDerivAt_id' L.y).mul_const a₂))).fun_add
+          (hasDerivAt_const L.y _)) (by ring)
+    have ht1 := ((hasDerivAt_const L.y (Δ * (L.x * a₁))).fun_add
+      ((hS.const_mul D).mul_const (γ.x * a₁))).const_mul L.z
+    have ht2 := ((hasDerivAt_const L.y (Δ * (L.z * a₃))).fun_add
+      ((hS.const_mul D).mul_const (γ.z * a₃))).const_mul L.x
+    have ht3 := (((hQ.const_mul (-D)).mul_const (γ.x * a₁)).fun_add
+      ((hS.const_mul D).mul_const (L.x * a₁))).const_mul γ.z
+    have ht4 := (((hQ.const_mul (-D)).mul_const (γ.z * a₃)).fun_add
+      ((hS.const_mul D).mul_const (L.z * a₃))).const_mul γ.x
+    exact hasDerivAt_of_eq ((ht1.fun_sub ht2).fun_add (ht3.fun_sub ht4)) (by
+      simp only [a₁, a₂, a₃]; ring)
+  · have heq : (fun t => (borisovMamaevFieldL I₁ I₂ I₃ D ⟨L.x, L.y, t⟩ γ).z) =
+        fun t =>
+          L.x * (Δ * (L.y * a₂) + D * (L.x * (γ.x * a₁) + L.y * (γ.y * a₂) + t * (γ.z * a₃)) * (γ.y * a₂)) -
+          L.y * (Δ * (L.x * a₁) + D * (L.x * (γ.x * a₁) + L.y * (γ.y * a₂) + t * (γ.z * a₃)) * (γ.x * a₁)) +
+          (γ.x * ((-D * (L.x * (L.x * a₁) + L.y * (L.y * a₂) + t * (t * a₃))) * (γ.y * a₂) +
+                  D * (L.x * (γ.x * a₁) + L.y * (γ.y * a₂) + t * (γ.z * a₃)) * (L.y * a₂)) -
+           γ.y * ((-D * (L.x * (L.x * a₁) + L.y * (L.y * a₂) + t * (t * a₃))) * (γ.x * a₁) +
+                  D * (L.x * (γ.x * a₁) + L.y * (γ.y * a₂) + t * (γ.z * a₃)) * (L.x * a₁))) := by
+      funext t
+      simp only [borisovMamaevFieldL, borisovMamaevGradL, borisovMamaevGradG, diagInv, cross, dot,
+        Vec3.add_x, Vec3.add_y, Vec3.add_z, Vec3.smul_x, Vec3.smul_y, Vec3.smul_z, a₁, a₂, a₃, Δ]
+      ring
+    rw [heq]
+    have hS : HasDerivAt (fun t => L.x * (γ.x * a₁) + L.y * (γ.y * a₂) + t * (γ.z * a₃))
+        (γ.z * a₃) L.z :=
+      hasDerivAt_of_eq
+        (((hasDerivAt_const L.z _).fun_add (hasDerivAt_const L.z _)).fun_add
+          ((hasDerivAt_id' L.z).mul_const (γ.z * a₃))) (by ring)
+    have hQ : HasDerivAt (fun t => L.x * (L.x * a₁) + L.y * (L.y * a₂) + t * (t * a₃))
+        (2 * L.z * a₃) L.z :=
+      hasDerivAt_of_eq
+        (((hasDerivAt_const L.z _).fun_add (hasDerivAt_const L.z _)).fun_add
+          ((hasDerivAt_id' L.z).fun_mul ((hasDerivAt_id' L.z).mul_const a₃))) (by ring)
+    have ht1 := ((hasDerivAt_const L.z (Δ * (L.y * a₂))).fun_add
+      ((hS.const_mul D).mul_const (γ.y * a₂))).const_mul L.x
+    have ht2 := ((hasDerivAt_const L.z (Δ * (L.x * a₁))).fun_add
+      ((hS.const_mul D).mul_const (γ.x * a₁))).const_mul L.y
+    have ht3 := (((hQ.const_mul (-D)).mul_const (γ.y * a₂)).fun_add
+      ((hS.const_mul D).mul_const (L.y * a₂))).const_mul γ.x
+    have ht4 := (((hQ.const_mul (-D)).mul_const (γ.x * a₁)).fun_add
+      ((hS.const_mul D).mul_const (L.x * a₁))).const_mul γ.y
+    exact hasDerivAt_of_eq ((ht1.fun_sub ht2).fun_add (ht3.fun_sub ht4)) (by
+      simp only [a₁, a₂, a₃]; ring)
+
+private lemma hasDerivAt_borisovMamaevFieldG_diag (I₁ I₂ I₃ D : ℝ) (L γ : Vec3) :
+    HasDerivAt (fun t => (borisovMamaevFieldG I₁ I₂ I₃ D L ⟨t, γ.y, γ.z⟩).x)
+      (D / (I₁ + D) * (-L.x / (I₂ + D) * γ.y * γ.z + L.x / (I₃ + D) * γ.y * γ.z +
+        2 * L.y / (I₂ + D) * γ.x * γ.z - 2 * L.z / (I₃ + D) * γ.x * γ.y)) γ.x ∧
+    HasDerivAt (fun t => (borisovMamaevFieldG I₁ I₂ I₃ D L ⟨γ.x, t, γ.z⟩).y)
+      (D / (I₂ + D) * (-2 * L.x / (I₁ + D) * γ.y * γ.z + L.y / (I₁ + D) * γ.x * γ.z -
+        L.y / (I₃ + D) * γ.x * γ.z + 2 * L.z / (I₃ + D) * γ.x * γ.y)) γ.y ∧
+    HasDerivAt (fun t => (borisovMamaevFieldG I₁ I₂ I₃ D L ⟨γ.x, γ.y, t⟩).z)
+      (-D / (I₃ + D) * (-2 * L.x / (I₁ + D) * γ.y * γ.z + 2 * L.y / (I₂ + D) * γ.x * γ.z +
+        L.z / (I₁ + D) * γ.x * γ.y - L.z / (I₂ + D) * γ.x * γ.y)) γ.z := by
+  set a₁ := 1 / (I₁ + D)
+  set a₂ := 1 / (I₂ + D)
+  set a₃ := 1 / (I₃ + D)
+  refine ⟨?_, ?_, ?_⟩
+  · have hΔ := hasDerivAt_chaplyginDelta_gx I₁ I₂ I₃ D γ
+    have hS : HasDerivAt (fun t => dot L (diagInv I₁ I₂ I₃ D ⟨t, γ.y, γ.z⟩))
+        (L.x * a₁) γ.x := by
+      have h1 := (((hasDerivAt_id' γ.x).div_const (I₁ + D)).const_mul L.x).fun_add
+        (hasDerivAt_const γ.x (L.y * (γ.y / (I₂ + D))))
+      have h2 := h1.fun_add (hasDerivAt_const γ.x (L.z * (γ.z / (I₃ + D))))
+      exact hasDerivAt_of_eq h2 (by simp only [a₁]; ring)
+    have hwy := (hΔ.mul_const (L.y / (I₂ + D))).fun_add ((hS.const_mul D).mul_const (γ.y / (I₂ + D)))
+    have hwz := (hΔ.mul_const (L.z / (I₃ + D))).fun_add ((hS.const_mul D).mul_const (γ.z / (I₃ + D)))
+    exact hasDerivAt_of_eq ((hwz.const_mul γ.y).fun_sub (hwy.const_mul γ.z)) (by
+      simp only [chaplyginDeltaGrad, a₁]; ring)
+  · have hΔ := hasDerivAt_chaplyginDelta_gy I₁ I₂ I₃ D γ
+    have hS : HasDerivAt (fun t => dot L (diagInv I₁ I₂ I₃ D ⟨γ.x, t, γ.z⟩))
+        (L.y * a₂) γ.y := by
+      have h1 := (hasDerivAt_const γ.y (L.x * (γ.x / (I₁ + D)))).fun_add
+        (((hasDerivAt_id' γ.y).div_const (I₂ + D)).const_mul L.y)
+      have h2 := h1.fun_add (hasDerivAt_const γ.y (L.z * (γ.z / (I₃ + D))))
+      exact hasDerivAt_of_eq h2 (by simp only [a₂]; ring)
+    have hwx := (hΔ.mul_const (L.x / (I₁ + D))).fun_add ((hS.const_mul D).mul_const (γ.x / (I₁ + D)))
+    have hwz := (hΔ.mul_const (L.z / (I₃ + D))).fun_add ((hS.const_mul D).mul_const (γ.z / (I₃ + D)))
+    exact hasDerivAt_of_eq ((hwx.const_mul γ.z).fun_sub (hwz.const_mul γ.x)) (by
+      simp only [chaplyginDeltaGrad, a₂]; ring)
+  · have hΔ := hasDerivAt_chaplyginDelta_gz I₁ I₂ I₃ D γ
+    have hS : HasDerivAt (fun t => dot L (diagInv I₁ I₂ I₃ D ⟨γ.x, γ.y, t⟩))
+        (L.z * a₃) γ.z := by
+      have h1 := (hasDerivAt_const γ.z (L.x * (γ.x / (I₁ + D)))).fun_add
+        (hasDerivAt_const γ.z (L.y * (γ.y / (I₂ + D))))
+      have h2 := h1.fun_add (((hasDerivAt_id' γ.z).div_const (I₃ + D)).const_mul L.z)
+      exact hasDerivAt_of_eq h2 (by simp only [a₃]; ring)
+    have hwx := (hΔ.mul_const (L.x / (I₁ + D))).fun_add ((hS.const_mul D).mul_const (γ.x / (I₁ + D)))
+    have hwy := (hΔ.mul_const (L.y / (I₂ + D))).fun_add ((hS.const_mul D).mul_const (γ.y / (I₂ + D)))
+    exact hasDerivAt_of_eq ((hwy.const_mul γ.x).fun_sub (hwx.const_mul γ.y)) (by
+      simp only [chaplyginDeltaGrad, a₃]; ring)
+
+/-- **Liouville 6D volume preservation in `(L, γ)` coordinates:**
+the canonical `e(3)` Lie–Poisson Hamiltonian vector field `(F_{e(3)}, G_{e(3)})` for `H_BM` has
+**identically zero 6-dimensional phase-space divergence** `div_{(L, γ)} = 0` everywhere on `ℝ⁶`,
+confirming that Chaplygin's reducing multiplier transforms the non-volume-preserving flow into a
+genuinely Liouville-measure-preserving Hamiltonian flow. -/
+theorem borisov_mamaev_div_zero (I₁ I₂ I₃ D : ℝ) (L γ : Vec3) :
+    phaseDiv (borisovMamaevFieldL I₁ I₂ I₃ D) (borisovMamaevFieldG I₁ I₂ I₃ D) L γ = 0 := by
+  obtain ⟨hL1, hL2, hL3⟩ := hasDerivAt_borisovMamaevFieldL_diag I₁ I₂ I₃ D L γ
+  obtain ⟨hG1, hG2, hG3⟩ := hasDerivAt_borisovMamaevFieldG_diag I₁ I₂ I₃ D L γ
+  unfold phaseDiv divK divG
+  rw [hL1.deriv, hL2.deriv, hL3.deriv, hG1.deriv, hG2.deriv, hG3.deriv]
+  ring
+
+/-! ### 7. Sphero-conical separation of variables & genus-2 hyperelliptic quadratures (1903, §3) -/
+
+/-! #### 7a. Standard sphero-conical coordinates on a sphere -/
+
+/-- Quadratic sphero-conical equation on `ℝ³` with poles `a₁, a₂, a₃`:
+`K₁² / (a₁ - u) + K₂² / (a₂ - u) + K₃² / (a₃ - u) = 0`. -/
+noncomputable def spheroConicalEq (a₁ a₂ a₃ : ℝ) (K : Vec3) (u : ℝ) : ℝ :=
+  K.x ^ 2 / (a₁ - u) + K.y ^ 2 / (a₂ - u) + K.z ^ 2 / (a₃ - u)
+
+/-- Cleared-denominator quadratic polynomial for sphero-conical coordinates:
+`K₁² (a₂ - u)(a₃ - u) + K₂² (a₃ - u)(a₁ - u) + K₃² (a₁ - u)(a₂ - u)`. -/
+def spheroConicalPoly (a₁ a₂ a₃ : ℝ) (K : Vec3) (u : ℝ) : ℝ :=
+  K.x ^ 2 * (a₂ - u) * (a₃ - u) + K.y ^ 2 * (a₃ - u) * (a₁ - u) +
+    K.z ^ 2 * (a₁ - u) * (a₂ - u)
+
+private lemma quadratic_factor_of_two_roots (A B C r₁ r₂ : ℝ) (hr : r₁ ≠ r₂)
+    (h1 : A * r₁ ^ 2 + B * r₁ + C = 0) (h2 : A * r₂ ^ 2 + B * r₂ + C = 0) :
+    ∀ x, A * x ^ 2 + B * x + C = A * (x - r₁) * (x - r₂) := by
+  have hsub : (r₁ - r₂) * (A * (r₁ + r₂) + B) = 0 := by linear_combination h1 - h2
+  have hB : B = -A * (r₁ + r₂) := by
+    have h0 := (mul_eq_zero.mp hsub).resolve_left (sub_ne_zero.mpr hr)
+    linarith
+  have hC : C = A * r₁ * r₂ := by
+    rw [hB] at h1; linarith
+  intro x
+  rw [hB, hC]; ring
+
+/-- **Exact sphero-conical inversion formulas on `‖K‖² = k²`:**
+If `u₁ ≠ u₂` are the two roots of `K₁²/(a₁ - u) + K₂²/(a₂ - u) + K₃²/(a₃ - u) = 0` with distinct
+poles `a₁, a₂, a₃`, then `K_i² = k² (a_i - u₁)(a_i - u₂) / ∏_{j ≠ i} (a_i - a_j)`. -/
+theorem spheroConical_K_sq (a₁ a₂ a₃ k2 u₁ u₂ : ℝ) (K : Vec3)
+    (hK : normSq K = k2) (h12 : a₁ ≠ a₂) (h23 : a₂ ≠ a₃) (h31 : a₃ ≠ a₁)
+    (hu : u₁ ≠ u₂)
+    (h1a : a₁ ≠ u₁) (h1b : a₂ ≠ u₁) (h1c : a₃ ≠ u₁)
+    (h2a : a₁ ≠ u₂) (h2b : a₂ ≠ u₂) (h2c : a₃ ≠ u₂)
+    (hr1 : spheroConicalEq a₁ a₂ a₃ K u₁ = 0) (hr2 : spheroConicalEq a₁ a₂ a₃ K u₂ = 0) :
+    K.x ^ 2 = k2 * (a₁ - u₁) * (a₁ - u₂) / ((a₁ - a₂) * (a₁ - a₃)) ∧
+    K.y ^ 2 = k2 * (a₂ - u₁) * (a₂ - u₂) / ((a₂ - a₁) * (a₂ - a₃)) ∧
+    K.z ^ 2 = k2 * (a₃ - u₁) * (a₃ - u₂) / ((a₃ - a₁) * (a₃ - a₂)) := by
+  have hk2 : K.x ^ 2 + K.y ^ 2 + K.z ^ 2 = k2 := by simpa [normSq_eq] using hK
+  have hp : ∀ u, spheroConicalPoly a₁ a₂ a₃ K u =
+      k2 * u ^ 2 + (-((a₂ + a₃) * K.x ^ 2 + (a₃ + a₁) * K.y ^ 2 + (a₁ + a₂) * K.z ^ 2)) * u +
+      (a₂ * a₃ * K.x ^ 2 + a₃ * a₁ * K.y ^ 2 + a₁ * a₂ * K.z ^ 2) := by
+    intro u; unfold spheroConicalPoly; rw [← hk2]; ring
+  have hp1 : spheroConicalPoly a₁ a₂ a₃ K u₁ = 0 := by
+    unfold spheroConicalPoly
+    have h1 : a₁ - u₁ ≠ 0 := sub_ne_zero.mpr h1a
+    have h2 : a₂ - u₁ ≠ 0 := sub_ne_zero.mpr h1b
+    have h3 : a₃ - u₁ ≠ 0 := sub_ne_zero.mpr h1c
+    have hmul : spheroConicalEq a₁ a₂ a₃ K u₁ * ((a₁ - u₁) * (a₂ - u₁) * (a₃ - u₁)) = 0 := by
+      rw [hr1, zero_mul]
+    unfold spheroConicalEq at hmul
+    field_simp [h1, h2, h3] at hmul
+    linarith
+  have hp2 : spheroConicalPoly a₁ a₂ a₃ K u₂ = 0 := by
+    unfold spheroConicalPoly
+    have h1 : a₁ - u₂ ≠ 0 := sub_ne_zero.mpr h2a
+    have h2 : a₂ - u₂ ≠ 0 := sub_ne_zero.mpr h2b
+    have h3 : a₃ - u₂ ≠ 0 := sub_ne_zero.mpr h2c
+    have hmul : spheroConicalEq a₁ a₂ a₃ K u₂ * ((a₁ - u₂) * (a₂ - u₂) * (a₃ - u₂)) = 0 := by
+      rw [hr2, zero_mul]
+    unfold spheroConicalEq at hmul
+    field_simp [h1, h2, h3] at hmul
+    linarith
+  have hfac := quadratic_factor_of_two_roots k2
+    (-((a₂ + a₃) * K.x ^ 2 + (a₃ + a₁) * K.y ^ 2 + (a₁ + a₂) * K.z ^ 2))
+    (a₂ * a₃ * K.x ^ 2 + a₃ * a₁ * K.y ^ 2 + a₁ * a₂ * K.z ^ 2)
+    u₁ u₂ hu (by rw [← hp]; exact hp1) (by rw [← hp]; exact hp2)
+  have hpoly : ∀ u, spheroConicalPoly a₁ a₂ a₃ K u = k2 * (u - u₁) * (u - u₂) := fun u => by
+    rw [hp u, hfac u]
+  have hd12 : a₁ - a₂ ≠ 0 := sub_ne_zero.mpr h12
+  have hd23 : a₂ - a₃ ≠ 0 := sub_ne_zero.mpr h23
+  have hd31 : a₃ - a₁ ≠ 0 := sub_ne_zero.mpr h31
+  refine ⟨?_, ?_, ?_⟩
+  · have ev := hpoly a₁; unfold spheroConicalPoly at ev
+    field_simp [hd12, hd31.symm]; linear_combination ev
+  · have ev := hpoly a₂; unfold spheroConicalPoly at ev
+    have hd21 : a₂ - a₁ ≠ 0 := sub_ne_zero.mpr h12.symm
+    field_simp [hd21, hd23]; linear_combination ev
+  · have ev := hpoly a₃; unfold spheroConicalPoly at ev
+    have hd32 : a₃ - a₂ ≠ 0 := sub_ne_zero.mpr h23.symm
+    field_simp [hd31, hd32]; linear_combination ev
+
+/-- **Exact Vieta identity for sphero-conical coordinates:**
+`a₁ K₁² + a₂ K₂² + a₃ K₃² = k² (a₁ + a₂ + a₃ - u₁ - u₂)`. -/
+theorem spheroConical_weighted_K_sq (a₁ a₂ a₃ k2 u₁ u₂ : ℝ) (K : Vec3)
+    (hK : normSq K = k2) (h12 : a₁ ≠ a₂) (h23 : a₂ ≠ a₃) (h31 : a₃ ≠ a₁)
+    (hu : u₁ ≠ u₂)
+    (h1a : a₁ ≠ u₁) (h1b : a₂ ≠ u₁) (h1c : a₃ ≠ u₁)
+    (h2a : a₁ ≠ u₂) (h2b : a₂ ≠ u₂) (h2c : a₃ ≠ u₂)
+    (hr1 : spheroConicalEq a₁ a₂ a₃ K u₁ = 0) (hr2 : spheroConicalEq a₁ a₂ a₃ K u₂ = 0) :
+    a₁ * K.x ^ 2 + a₂ * K.y ^ 2 + a₃ * K.z ^ 2 = k2 * (a₁ + a₂ + a₃ - u₁ - u₂) := by
+  obtain ⟨hx, hy, hz⟩ :=
+    spheroConical_K_sq a₁ a₂ a₃ k2 u₁ u₂ K hK h12 h23 h31 hu h1a h1b h1c h2a h2b h2c hr1 hr2
+  rw [hx, hy, hz]
+  have hd12 : a₁ - a₂ ≠ 0 := sub_ne_zero.mpr h12
+  have hd23 : a₂ - a₃ ≠ 0 := sub_ne_zero.mpr h23
+  have hd31 : a₃ - a₁ ≠ 0 := sub_ne_zero.mpr h31
+  have hd13 : a₁ - a₃ ≠ 0 := sub_ne_zero.mpr h31.symm
+  have hd21 : a₂ - a₁ ≠ 0 := sub_ne_zero.mpr h12.symm
+  have hd32 : a₃ - a₂ ≠ 0 := sub_ne_zero.mpr h23.symm
+  field_simp [hd12, hd23, hd31, hd13, hd21, hd32]
+  ring
+
+/-! #### 7b. Chaplygin's §3 weighted sphero-conical coordinates on the Poisson sphere -/
+
+/-- Chaplygin's rational coordinate function on the Poisson sphere `‖γ‖² = 1`:
+`R(γ, s) = I₁ γ₁² / (J₁ - s) + I₂ γ₂² / (J₂ - s) + I₃ γ₃² / (J₃ - s)`, where `J_i = I_i + D`.
+Its two roots `s₁, s₂` are the inverse eigenvalues of `A_γ⁻¹` restricted to `γ⊥` and separate
+Chaplygin's equations on the zero-area level `K · γ = 0` into genus-2 hyperelliptic quadratures. -/
+noncomputable def chaplyginR (I₁ I₂ I₃ D : ℝ) (γ : Vec3) (s : ℝ) : ℝ :=
+  I₁ * γ.x ^ 2 / ((I₁ + D) - s) +
+  I₂ * γ.y ^ 2 / ((I₂ + D) - s) +
+  I₃ * γ.z ^ 2 / ((I₃ + D) - s)
+
+/-- Derivative `∂R/∂s = I₁ γ₁² / (J₁ - s)² + I₂ γ₂² / (J₂ - s)² + I₃ γ₃² / (J₃ - s)²`. -/
+noncomputable def chaplyginRDeriv (I₁ I₂ I₃ D : ℝ) (γ : Vec3) (s : ℝ) : ℝ :=
+  I₁ * γ.x ^ 2 / ((I₁ + D) - s) ^ 2 +
+  I₂ * γ.y ^ 2 / ((I₂ + D) - s) ^ 2 +
+  I₃ * γ.z ^ 2 / ((I₃ + D) - s) ^ 2
+
+/-- Cleared-denominator quadratic polynomial of `chaplyginR`:
+`I₁ γ₁² (J₂ - s)(J₃ - s) + I₂ γ₂² (J₃ - s)(J₁ - s) + I₃ γ₃² (J₁ - s)(J₂ - s)`. -/
+def chaplyginRPoly (I₁ I₂ I₃ D : ℝ) (γ : Vec3) (s : ℝ) : ℝ :=
+  I₁ * γ.x ^ 2 * ((I₂ + D) - s) * ((I₃ + D) - s) +
+  I₂ * γ.y ^ 2 * ((I₃ + D) - s) * ((I₁ + D) - s) +
+  I₃ * γ.z ^ 2 * ((I₁ + D) - s) * ((I₂ + D) - s)
+
+/-- Exact equivalence with standard sphero-conical coordinates of `γ` with inverse inertia poles
+`(I₁⁻¹, I₂⁻¹, I₃⁻¹)` via `λ = (s - D)⁻¹`: `R(γ, s) = -λ · spheroConicalEq I₁⁻¹ I₂⁻¹ I₃⁻¹ γ λ`. -/
+theorem chaplyginR_eq_spheroConical (I₁ I₂ I₃ D s : ℝ) (γ : Vec3)
+    (hI₁ : I₁ ≠ 0) (hI₂ : I₂ ≠ 0) (hI₃ : I₃ ≠ 0)
+    (hsD : s ≠ D) (hs1 : I₁ + D ≠ s) (hs2 : I₂ + D ≠ s) (hs3 : I₃ + D ≠ s) :
+    chaplyginR I₁ I₂ I₃ D γ s =
+      -(s - D)⁻¹ * spheroConicalEq I₁⁻¹ I₂⁻¹ I₃⁻¹ γ (s - D)⁻¹ := by
+  have hd : s - D ≠ 0 := sub_ne_zero.mpr hsD
+  have hterm : ∀ (I g : ℝ), I ≠ 0 → I + D ≠ s →
+      I * g ^ 2 / ((I + D) - s) = -(s - D)⁻¹ * (g ^ 2 / (I⁻¹ - (s - D)⁻¹)) := by
+    intro I g hI hsI
+    have h1 : (I + D) - s ≠ 0 := sub_ne_zero.mpr hsI
+    have hk : I⁻¹ - (s - D)⁻¹ ≠ 0 := by
+      intro h; have : s - D = I := by field_simp [hI, hd] at h; linarith
+      exact h1 (by linarith)
+    have hdiff : I⁻¹ - (s - D)⁻¹ = -((I + D) - s) / (I * (s - D)) := by
+      field_simp [hI, hd]; ring
+    rw [hdiff]
+    field_simp [hI, hd, h1]
+  unfold chaplyginR spheroConicalEq
+  rw [hterm I₁ γ.x hI₁ hs1, hterm I₂ γ.y hI₂ hs2, hterm I₃ γ.z hI₃ hs3]
+  ring
+
+/-- **Existence and interlacing of Chaplygin's sphero-conical coordinates (`s₁, s₂`):**
+For distinct ordered moments `0 < I₁ < I₂ < I₃` and any generic point `γ` (`γ₁, γ₂, γ₃ ≠ 0`),
+there exist two strictly interlaced roots `s₁ ∈ (J₁, J₂)` and `s₂ ∈ (J₂, J₃)` of
+`chaplyginR I₁ I₂ I₃ D γ s = 0` (so `D < J₁ < s₁ < J₂ < s₂ < J₃`). -/
+theorem chaplyginR_exists_roots (I₁ I₂ I₃ D : ℝ) (γ : Vec3)
+    (hI₁ : 0 < I₁) (h12 : I₁ < I₂) (h23 : I₂ < I₃)
+    (hx : γ.x ≠ 0) (hy : γ.y ≠ 0) (hz : γ.z ≠ 0) :
+    ∃ s₁ s₂ : ℝ,
+      I₁ + D < s₁ ∧ s₁ < I₂ + D ∧ I₂ + D < s₂ ∧ s₂ < I₃ + D ∧
+      chaplyginR I₁ I₂ I₃ D γ s₁ = 0 ∧ chaplyginR I₁ I₂ I₃ D γ s₂ = 0 := by
+  have hcont : Continuous (chaplyginRPoly I₁ I₂ I₃ D γ) := by
+    unfold chaplyginRPoly; fun_prop
+  have hI₂ : 0 < I₂ := lt_trans hI₁ h12
+  have hI₃ : 0 < I₃ := lt_trans hI₂ h23
+  have hJ1 : 0 < chaplyginRPoly I₁ I₂ I₃ D γ (I₁ + D) := by
+    have heq : chaplyginRPoly I₁ I₂ I₃ D γ (I₁ + D) =
+        I₁ * γ.x ^ 2 * (I₂ - I₁) * (I₃ - I₁) := by unfold chaplyginRPoly; ring
+    rw [heq]
+    exact mul_pos (mul_pos (mul_pos hI₁ (sq_pos_of_ne_zero hx)) (by linarith)) (by linarith)
+  have hJ2 : chaplyginRPoly I₁ I₂ I₃ D γ (I₂ + D) < 0 := by
+    have heq : chaplyginRPoly I₁ I₂ I₃ D γ (I₂ + D) =
+        -(I₂ * γ.y ^ 2 * (I₃ - I₂) * (I₂ - I₁)) := by unfold chaplyginRPoly; ring
+    rw [heq]
+    have hpos : 0 < I₂ * γ.y ^ 2 * (I₃ - I₂) * (I₂ - I₁) :=
+      mul_pos (mul_pos (mul_pos hI₂ (sq_pos_of_ne_zero hy)) (sub_pos.mpr h23)) (sub_pos.mpr h12)
+    linarith
+  have hJ3 : 0 < chaplyginRPoly I₁ I₂ I₃ D γ (I₃ + D) := by
+    have heq : chaplyginRPoly I₁ I₂ I₃ D γ (I₃ + D) =
+        I₃ * γ.z ^ 2 * (I₃ - I₁) * (I₃ - I₂) := by unfold chaplyginRPoly; ring
+    rw [heq]
+    exact mul_pos (mul_pos (mul_pos hI₃ (sq_pos_of_ne_zero hz)) (by linarith)) (by linarith)
+  have hmem1 : (0 : ℝ) ∈ Set.Ioo (chaplyginRPoly I₁ I₂ I₃ D γ (I₂ + D))
+      (chaplyginRPoly I₁ I₂ I₃ D γ (I₁ + D)) := ⟨hJ2, hJ1⟩
+  obtain ⟨s₁, hs₁I, hs₁0⟩ :=
+    intermediate_value_Ioo' (by linarith : I₁ + D ≤ I₂ + D) hcont.continuousOn hmem1
+  have hmem2 : (0 : ℝ) ∈ Set.Ioo (chaplyginRPoly I₁ I₂ I₃ D γ (I₂ + D))
+      (chaplyginRPoly I₁ I₂ I₃ D γ (I₃ + D)) := ⟨hJ2, hJ3⟩
+  obtain ⟨s₂, hs₂I, hs₂0⟩ :=
+    intermediate_value_Ioo (by linarith : I₂ + D ≤ I₃ + D) hcont.continuousOn hmem2
+  have toR : ∀ s, (I₁ + D) - s ≠ 0 → (I₂ + D) - s ≠ 0 → (I₃ + D) - s ≠ 0 →
+      chaplyginRPoly I₁ I₂ I₃ D γ s = 0 → chaplyginR I₁ I₂ I₃ D γ s = 0 := by
+    intro s h1 h2 h3 hp
+    unfold chaplyginR
+    unfold chaplyginRPoly at hp
+    field_simp [h1, h2, h3]
+    linarith
+  refine ⟨s₁, s₂, hs₁I.1, hs₁I.2, hs₂I.1, hs₂I.2, ?_, ?_⟩
+  · exact toR s₁ (by linarith [hs₁I.1]) (by linarith [hs₁I.2]) (by linarith [hs₁I.2]) hs₁0
+  · exact toR s₂ (by linarith [hs₂I.1]) (by linarith [hs₂I.1]) (by linarith [hs₂I.2]) hs₂0
+
+private lemma chaplyginRPoly_factor (I₁ I₂ I₃ D s₁ s₂ : ℝ) (γ : Vec3)
+    (hγ : normSq γ = 1) (hs : s₁ ≠ s₂)
+    (hs1D : s₁ ≠ D) (hs2D : s₂ ≠ D)
+    (h1a : I₁ + D ≠ s₁) (h1b : I₂ + D ≠ s₁) (h1c : I₃ + D ≠ s₁)
+    (h2a : I₁ + D ≠ s₂) (h2b : I₂ + D ≠ s₂) (h2c : I₃ + D ≠ s₂)
+    (hr1 : chaplyginR I₁ I₂ I₃ D γ s₁ = 0) (hr2 : chaplyginR I₁ I₂ I₃ D γ s₂ = 0) :
+    ∀ s, chaplyginRPoly I₁ I₂ I₃ D γ s =
+      I₁ * I₂ * I₃ / ((s₁ - D) * (s₂ - D)) * (s - s₁) * (s - s₂) := by
+  have h1 : γ.x ^ 2 + γ.y ^ 2 + γ.z ^ 2 = 1 := by simpa [normSq_eq] using hγ
+  set A := I₁ * γ.x ^ 2 + I₂ * γ.y ^ 2 + I₃ * γ.z ^ 2
+  set B := -(I₁ * γ.x ^ 2 * ((I₂ + D) + (I₃ + D)) +
+             I₂ * γ.y ^ 2 * ((I₃ + D) + (I₁ + D)) +
+             I₃ * γ.z ^ 2 * ((I₁ + D) + (I₂ + D)))
+  set C := I₁ * γ.x ^ 2 * (I₂ + D) * (I₃ + D) +
+           I₂ * γ.y ^ 2 * (I₃ + D) * (I₁ + D) +
+           I₃ * γ.z ^ 2 * (I₁ + D) * (I₂ + D)
+  have hpoly : ∀ s, chaplyginRPoly I₁ I₂ I₃ D γ s = A * s ^ 2 + B * s + C := by
+    intro s; unfold chaplyginRPoly; simp only [A, B, C]; ring
+  have hp1 : A * s₁ ^ 2 + B * s₁ + C = 0 := by
+    rw [← hpoly]
+    have ha : (I₁ + D) - s₁ ≠ 0 := sub_ne_zero.mpr h1a
+    have hb : (I₂ + D) - s₁ ≠ 0 := sub_ne_zero.mpr h1b
+    have hc : (I₃ + D) - s₁ ≠ 0 := sub_ne_zero.mpr h1c
+    have hmul : chaplyginR I₁ I₂ I₃ D γ s₁ *
+        (((I₁ + D) - s₁) * ((I₂ + D) - s₁) * ((I₃ + D) - s₁)) = 0 := by
+      rw [hr1, zero_mul]
+    unfold chaplyginR at hmul; unfold chaplyginRPoly
+    field_simp [ha, hb, hc] at hmul; linarith
+  have hp2 : A * s₂ ^ 2 + B * s₂ + C = 0 := by
+    rw [← hpoly]
+    have ha : (I₁ + D) - s₂ ≠ 0 := sub_ne_zero.mpr h2a
+    have hb : (I₂ + D) - s₂ ≠ 0 := sub_ne_zero.mpr h2b
+    have hc : (I₃ + D) - s₂ ≠ 0 := sub_ne_zero.mpr h2c
+    have hmul : chaplyginR I₁ I₂ I₃ D γ s₂ *
+        (((I₁ + D) - s₂) * ((I₂ + D) - s₂) * ((I₃ + D) - s₂)) = 0 := by
+      rw [hr2, zero_mul]
+    unfold chaplyginR at hmul; unfold chaplyginRPoly
+    field_simp [ha, hb, hc] at hmul; linarith
+  have hfac := quadratic_factor_of_two_roots A B C s₁ s₂ hs hp1 hp2
+  -- Evaluate at `s = D` using `‖γ‖² = 1` to determine `A = I₁ I₂ I₃ / ((s₁ - D)(s₂ - D))`:
+  have hAtD : chaplyginRPoly I₁ I₂ I₃ D γ D = I₁ * I₂ * I₃ := by
+    unfold chaplyginRPoly
+    calc
+      I₁ * γ.x ^ 2 * (I₂ + D - D) * (I₃ + D - D) +
+          I₂ * γ.y ^ 2 * (I₃ + D - D) * (I₁ + D - D) +
+          I₃ * γ.z ^ 2 * (I₁ + D - D) * (I₂ + D - D)
+          = I₁ * I₂ * I₃ * (γ.x ^ 2 + γ.y ^ 2 + γ.z ^ 2) := by ring
+      _ = I₁ * I₂ * I₃ := by rw [h1, mul_one]
+  have hAeq : A * (D - s₁) * (D - s₂) = I₁ * I₂ * I₃ := by
+    rw [← hfac D, ← hpoly D, hAtD]
+  have hA : A = I₁ * I₂ * I₃ / ((s₁ - D) * (s₂ - D)) := by
+    have hd1 : s₁ - D ≠ 0 := sub_ne_zero.mpr hs1D
+    have hd2 : s₂ - D ≠ 0 := sub_ne_zero.mpr hs2D
+    field_simp [hd1, hd2]
+    linarith
+  intro s
+  rw [hpoly s, hfac s, hA]
+
+/-- **Exact Chaplygin §3 sphero-conical inversion formulas for `γ₁², γ₂², γ₃²`:**
+On the unit sphere `‖γ‖² = 1`, for distinct roots `s₁ ≠ s₂` of `R(γ, s) = 0`,
+`γ_i² = (∏_{j ≠ i} I_j) (J_i - s₁)(J_i - s₂) / ((s₁ - D)(s₂ - D) ∏_{j ≠ i} (J_i - J_j))`. -/
+theorem chaplygin_spheroConical_gamma_sq (I₁ I₂ I₃ D s₁ s₂ : ℝ) (γ : Vec3)
+    (hγ : normSq γ = 1) (hI₁ : I₁ ≠ 0) (hI₂ : I₂ ≠ 0) (hI₃ : I₃ ≠ 0)
+    (h12 : I₁ ≠ I₂) (h23 : I₂ ≠ I₃) (h31 : I₃ ≠ I₁)
+    (hs : s₁ ≠ s₂) (hs1D : s₁ ≠ D) (hs2D : s₂ ≠ D)
+    (h1a : I₁ + D ≠ s₁) (h1b : I₂ + D ≠ s₁) (h1c : I₃ + D ≠ s₁)
+    (h2a : I₁ + D ≠ s₂) (h2b : I₂ + D ≠ s₂) (h2c : I₃ + D ≠ s₂)
+    (hr1 : chaplyginR I₁ I₂ I₃ D γ s₁ = 0) (hr2 : chaplyginR I₁ I₂ I₃ D γ s₂ = 0) :
+    γ.x ^ 2 = I₂ * I₃ * ((I₁ + D) - s₁) * ((I₁ + D) - s₂) /
+      ((s₁ - D) * (s₂ - D) * (I₁ - I₂) * (I₁ - I₃)) ∧
+    γ.y ^ 2 = I₃ * I₁ * ((I₂ + D) - s₁) * ((I₂ + D) - s₂) /
+      ((s₁ - D) * (s₂ - D) * (I₂ - I₃) * (I₂ - I₁)) ∧
+    γ.z ^ 2 = I₁ * I₂ * ((I₃ + D) - s₁) * ((I₃ + D) - s₂) /
+      ((s₁ - D) * (s₂ - D) * (I₃ - I₁) * (I₃ - I₂)) := by
+  have hfac := chaplyginRPoly_factor I₁ I₂ I₃ D s₁ s₂ γ hγ hs hs1D hs2D
+    h1a h1b h1c h2a h2b h2c hr1 hr2
+  have hd1 : s₁ - D ≠ 0 := sub_ne_zero.mpr hs1D
+  have hd2 : s₂ - D ≠ 0 := sub_ne_zero.mpr hs2D
+  have h12' : I₁ - I₂ ≠ 0 := sub_ne_zero.mpr h12
+  have h23' : I₂ - I₃ ≠ 0 := sub_ne_zero.mpr h23
+  have h31' : I₃ - I₁ ≠ 0 := sub_ne_zero.mpr h31
+  have h13' : I₁ - I₃ ≠ 0 := sub_ne_zero.mpr h31.symm
+  have h21' : I₂ - I₁ ≠ 0 := sub_ne_zero.mpr h12.symm
+  have h32' : I₃ - I₂ ≠ 0 := sub_ne_zero.mpr h23.symm
+  refine ⟨?_, ?_, ?_⟩
+  · have ev := hfac (I₁ + D); unfold chaplyginRPoly at ev
+    field_simp [hd1, hd2] at ev
+    field_simp [hd1, hd2, h12', h13']
+    exact mul_left_cancel₀ hI₁ (by linear_combination ev)
+  · have ev := hfac (I₂ + D); unfold chaplyginRPoly at ev
+    field_simp [hd1, hd2] at ev
+    field_simp [hd1, hd2, h23', h21']
+    exact mul_left_cancel₀ hI₂ (by linear_combination ev)
+  · have ev := hfac (I₃ + D); unfold chaplyginRPoly at ev
+    field_simp [hd1, hd2] at ev
+    field_simp [hd1, hd2, h31', h32']
+    exact mul_left_cancel₀ hI₃ (by linear_combination ev)
+
+/-- **Exact factorization of Chaplygin's scalar function `Δ(γ)` in sphero-conical coordinates:**
+`Δ(γ) = (I₁ I₂ I₃ / (J₁ J₂ J₃)) · (s₁ s₂) / ((s₁ - D)(s₂ - D))`. -/
+theorem chaplyginDelta_spheroConical (I₁ I₂ I₃ D s₁ s₂ : ℝ) (γ : Vec3)
+    (hγ : normSq γ = 1) (hJ₁ : I₁ + D ≠ 0) (hJ₂ : I₂ + D ≠ 0) (hJ₃ : I₃ + D ≠ 0)
+    (hs : s₁ ≠ s₂) (hs1D : s₁ ≠ D) (hs2D : s₂ ≠ D)
+    (h1a : I₁ + D ≠ s₁) (h1b : I₂ + D ≠ s₁) (h1c : I₃ + D ≠ s₁)
+    (h2a : I₁ + D ≠ s₂) (h2b : I₂ + D ≠ s₂) (h2c : I₃ + D ≠ s₂)
+    (hr1 : chaplyginR I₁ I₂ I₃ D γ s₁ = 0) (hr2 : chaplyginR I₁ I₂ I₃ D γ s₂ = 0) :
+    chaplyginDelta I₁ I₂ I₃ D γ =
+      I₁ * I₂ * I₃ * s₁ * s₂ /
+        ((I₁ + D) * (I₂ + D) * (I₃ + D) * (s₁ - D) * (s₂ - D)) := by
+  have hfac := chaplyginRPoly_factor I₁ I₂ I₃ D s₁ s₂ γ hγ hs hs1D hs2D
+    h1a h1b h1c h2a h2b h2c hr1 hr2 0
+  rw [chaplyginDelta_eq_weighted_sum I₁ I₂ I₃ D γ hJ₁ hJ₂ hJ₃ hγ]
+  unfold chaplyginRPoly at hfac
+  have hd1 : s₁ - D ≠ 0 := sub_ne_zero.mpr hs1D
+  have hd2 : s₂ - D ≠ 0 := sub_ne_zero.mpr hs2D
+  field_simp [hJ₁, hJ₂, hJ₃, hd1, hd2] at hfac ⊢
+  linarith
+
+/-- **Exact formula for `∂R/∂s` at the root `s₁`:**
+`R'(s₁) = I₁ I₂ I₃ (s₁ - s₂) / ((s₁ - D)(s₂ - D)(J₁ - s₁)(J₂ - s₁)(J₃ - s₁))`. -/
+theorem chaplyginRDeriv_spheroConical (I₁ I₂ I₃ D s₁ s₂ : ℝ) (γ : Vec3)
+    (hγ : normSq γ = 1) (hs : s₁ ≠ s₂) (hs1D : s₁ ≠ D) (hs2D : s₂ ≠ D)
+    (h1a : I₁ + D ≠ s₁) (h1b : I₂ + D ≠ s₁) (h1c : I₃ + D ≠ s₁)
+    (h2a : I₁ + D ≠ s₂) (h2b : I₂ + D ≠ s₂) (h2c : I₃ + D ≠ s₂)
+    (hr1 : chaplyginR I₁ I₂ I₃ D γ s₁ = 0) (hr2 : chaplyginR I₁ I₂ I₃ D γ s₂ = 0) :
+    chaplyginRDeriv I₁ I₂ I₃ D γ s₁ =
+      I₁ * I₂ * I₃ * (s₁ - s₂) /
+        ((s₁ - D) * (s₂ - D) * ((I₁ + D) - s₁) * ((I₂ + D) - s₁) * ((I₃ + D) - s₁)) := by
+  have hfac := chaplyginRPoly_factor I₁ I₂ I₃ D s₁ s₂ γ hγ hs hs1D hs2D
+    h1a h1b h1c h2a h2b h2c hr1 hr2
+  -- Differentiate both sides of `chaplyginRPoly ... s = C * (s - s₁) * (s - s₂)` at `s = s₁`:
+  have hdL : HasDerivAt (fun s => chaplyginRPoly I₁ I₂ I₃ D γ s)
+      (-(I₁ * γ.x ^ 2 * (((I₂ + D) - s₁) + ((I₃ + D) - s₁)) +
+         I₂ * γ.y ^ 2 * (((I₃ + D) - s₁) + ((I₁ + D) - s₁)) +
+         I₃ * γ.z ^ 2 * (((I₁ + D) - s₁) + ((I₂ + D) - s₁)))) s₁ := by
+    unfold chaplyginRPoly
+    have ht1 : HasDerivAt (fun s => I₁ * γ.x ^ 2 * ((I₂ + D) - s) * ((I₃ + D) - s))
+        (-(I₁ * γ.x ^ 2 * (((I₂ + D) - s₁) + ((I₃ + D) - s₁)))) s₁ :=
+      hasDerivAt_of_eq
+        ((((hasDerivAt_const s₁ (I₂ + D)).fun_sub (hasDerivAt_id' s₁)).const_mul (I₁ * γ.x ^ 2)).fun_mul
+          ((hasDerivAt_const s₁ (I₃ + D)).fun_sub (hasDerivAt_id' s₁))) (by ring)
+    have ht2 : HasDerivAt (fun s => I₂ * γ.y ^ 2 * ((I₃ + D) - s) * ((I₁ + D) - s))
+        (-(I₂ * γ.y ^ 2 * (((I₃ + D) - s₁) + ((I₁ + D) - s₁)))) s₁ :=
+      hasDerivAt_of_eq
+        ((((hasDerivAt_const s₁ (I₃ + D)).fun_sub (hasDerivAt_id' s₁)).const_mul (I₂ * γ.y ^ 2)).fun_mul
+          ((hasDerivAt_const s₁ (I₁ + D)).fun_sub (hasDerivAt_id' s₁))) (by ring)
+    have ht3 : HasDerivAt (fun s => I₃ * γ.z ^ 2 * ((I₁ + D) - s) * ((I₂ + D) - s))
+        (-(I₃ * γ.z ^ 2 * (((I₁ + D) - s₁) + ((I₂ + D) - s₁)))) s₁ :=
+      hasDerivAt_of_eq
+        ((((hasDerivAt_const s₁ (I₁ + D)).fun_sub (hasDerivAt_id' s₁)).const_mul (I₃ * γ.z ^ 2)).fun_mul
+          ((hasDerivAt_const s₁ (I₂ + D)).fun_sub (hasDerivAt_id' s₁))) (by ring)
+    exact hasDerivAt_of_eq ((ht1.fun_add ht2).fun_add ht3) (by ring)
+  set C := I₁ * I₂ * I₃ / ((s₁ - D) * (s₂ - D))
+  have hdR : HasDerivAt (fun s => C * (s - s₁) * (s - s₂)) (C * (s₁ - s₂)) s₁ :=
+    hasDerivAt_of_eq
+      ((((hasDerivAt_id' s₁).sub_const s₁).const_mul C).fun_mul ((hasDerivAt_id' s₁).sub_const s₂))
+      (by ring)
+  have hfun : (fun s => chaplyginRPoly I₁ I₂ I₃ D γ s) = fun s => C * (s - s₁) * (s - s₂) :=
+    funext hfac
+  rw [hfun] at hdL
+  have hderEq := hdL.unique hdR
+  -- Relate `chaplyginRDeriv ... s₁` to `-P'(s₁) / ∏ (J_i - s₁)` using `R(s₁) = 0`:
+  have ha : (I₁ + D) - s₁ ≠ 0 := sub_ne_zero.mpr h1a
+  have hb : (I₂ + D) - s₁ ≠ 0 := sub_ne_zero.mpr h1b
+  have hc : (I₃ + D) - s₁ ≠ 0 := sub_ne_zero.mpr h1c
+  have hd1 : s₁ - D ≠ 0 := sub_ne_zero.mpr hs1D
+  have hd2 : s₂ - D ≠ 0 := sub_ne_zero.mpr hs2D
+  -- Exact identity: `R'(s₁) * ∏(J_i - s₁) = P'(s₁) + R(s₁) * (sum of pairwise products)`!
+  -- Wait: `R(s) = P(s) / Q(s)` where `Q(s) = (J₁ - s)(J₂ - s)(J₃ - s)`,
+  -- so at `P(s₁) = 0`: `R'(s₁) = P'(s₁) / Q(s₁)`!
+  have hR_eq : chaplyginRDeriv I₁ I₂ I₃ D γ s₁ *
+      (((I₁ + D) - s₁) * ((I₂ + D) - s₁) * ((I₃ + D) - s₁)) =
+      -(I₁ * γ.x ^ 2 * (((I₂ + D) - s₁) + ((I₃ + D) - s₁)) +
+        I₂ * γ.y ^ 2 * (((I₃ + D) - s₁) + ((I₁ + D) - s₁)) +
+        I₃ * γ.z ^ 2 * (((I₁ + D) - s₁) + ((I₂ + D) - s₁))) +
+      chaplyginR I₁ I₂ I₃ D γ s₁ *
+        (((I₂ + D) - s₁) * ((I₃ + D) - s₁) +
+         ((I₃ + D) - s₁) * ((I₁ + D) - s₁) +
+         ((I₁ + D) - s₁) * ((I₂ + D) - s₁)) := by
+    unfold chaplyginRDeriv chaplyginR
+    field_simp [ha, hb, hc]; ring
+  rw [hr1, zero_mul, add_zero, hderEq] at hR_eq
+  dsimp only [C] at hR_eq
+  field_simp [ha, hb, hc, hd1, hd2] at hR_eq ⊢
+  linarith
+
+/-! #### 7c. Exact orthogonal eigenbasis of `A_γ⁻¹` on `γ⊥` & simultaneous diagonalization -/
+
+/-- The tangential eigenvector `v(γ, s) = (I₁ γ₁ / (J₁ - s), I₂ γ₂ / (J₂ - s), I₃ γ₃ / (J₃ - s))`
+associated to a root `s` of `chaplyginR I₁ I₂ I₃ D γ s = 0`. -/
+noncomputable def chaplyginEigenvec (I₁ I₂ I₃ D : ℝ) (γ : Vec3) (s : ℝ) : Vec3 :=
+  ⟨I₁ * γ.x / ((I₁ + D) - s), I₂ * γ.y / ((I₂ + D) - s), I₃ * γ.z / ((I₃ + D) - s)⟩
+
+/-- **Exact eigenvector identity for `A_γ` and `A_γ⁻¹` on `‖γ‖² = 1`:**
+If `R(γ, s) = 0`, then `A_γ(v(s) - γ) = s • v(s)`, and hence
+`A_γ⁻¹ v(s) = s⁻¹ • (v(s) - γ)` (so `v(s)` is an eigenvector of `A_γ⁻¹|_{γ⊥}` with eigenvalue `s⁻¹`). -/
+theorem chaplygin_eigenvec_contactInv (I₁ I₂ I₃ D s : ℝ) (γ : Vec3)
+    (hγ : normSq γ = 1) (hJ₁ : I₁ + D ≠ 0) (hJ₂ : I₂ + D ≠ 0) (hJ₃ : I₃ + D ≠ 0)
+    (hΔ : chaplyginDelta I₁ I₂ I₃ D γ ≠ 0) (hs : s ≠ 0)
+    (ha : I₁ + D ≠ s) (hb : I₂ + D ≠ s) (hc : I₃ + D ≠ s)
+    (hr : chaplyginR I₁ I₂ I₃ D γ s = 0) :
+    contactMomentum I₁ I₂ I₃ D γ (chaplyginEigenvec I₁ I₂ I₃ D γ s - γ) =
+      s • chaplyginEigenvec I₁ I₂ I₃ D γ s ∧
+    contactInv I₁ I₂ I₃ D γ (chaplyginEigenvec I₁ I₂ I₃ D γ s) =
+      s⁻¹ • (chaplyginEigenvec I₁ I₂ I₃ D γ s - γ) := by
+  have h1 : (I₁ + D) - s ≠ 0 := sub_ne_zero.mpr ha
+  have h2 : (I₂ + D) - s ≠ 0 := sub_ne_zero.mpr hb
+  have h3 : (I₃ + D) - s ≠ 0 := sub_ne_zero.mpr hc
+  have hvγ : dot (chaplyginEigenvec I₁ I₂ I₃ D γ s) γ = 0 := by
+    have heq : dot (chaplyginEigenvec I₁ I₂ I₃ D γ s) γ = chaplyginR I₁ I₂ I₃ D γ s := by
+      unfold dot chaplyginEigenvec chaplyginR; ring
+    rw [heq, hr]
+  have hdot : dot (chaplyginEigenvec I₁ I₂ I₃ D γ s - γ) γ = -1 := by
+    have hlin : dot (chaplyginEigenvec I₁ I₂ I₃ D γ s - γ) γ =
+        dot (chaplyginEigenvec I₁ I₂ I₃ D γ s) γ - normSq γ := by
+      simp only [dot, normSq, Vec3.sub_x, Vec3.sub_y, Vec3.sub_z]; ring
+    rw [hlin, hvγ, hγ]; ring
+  have hfwd : contactMomentum I₁ I₂ I₃ D γ (chaplyginEigenvec I₁ I₂ I₃ D γ s - γ) =
+      s • chaplyginEigenvec I₁ I₂ I₃ D γ s := by
+    ext
+    · simp only [contactMomentum, inertiaDiag, Vec3.add_x, Vec3.sub_x, Vec3.smul_x]
+      rw [hdot]; unfold chaplyginEigenvec; dsimp only; field_simp [h1]; ring
+    · simp only [contactMomentum, inertiaDiag, Vec3.add_y, Vec3.sub_y, Vec3.smul_y]
+      rw [hdot]; unfold chaplyginEigenvec; dsimp only; field_simp [h2]; ring
+    · simp only [contactMomentum, inertiaDiag, Vec3.add_z, Vec3.sub_z, Vec3.smul_z]
+      rw [hdot]; unfold chaplyginEigenvec; dsimp only; field_simp [h3]; ring
+  refine ⟨hfwd, ?_⟩
+  have hinv := congrArg (contactInv I₁ I₂ I₃ D γ) hfwd
+  rw [chaplygin_inverse_left I₁ I₂ I₃ D γ _ hJ₁ hJ₂ hJ₃ hΔ] at hinv
+  have hlin : contactInv I₁ I₂ I₃ D γ (s • chaplyginEigenvec I₁ I₂ I₃ D γ s) =
+      s • contactInv I₁ I₂ I₃ D γ (chaplyginEigenvec I₁ I₂ I₃ D γ s) := by
+    ext <;>
+      (simp only [contactInv, diagInv, dot,
+         Vec3.add_x, Vec3.add_y, Vec3.add_z, Vec3.smul_x, Vec3.smul_y, Vec3.smul_z]; ring)
+  rw [hlin] at hinv
+  ext
+  · have hx := congrArg Vec3.x hinv; simp only [Vec3.smul_x] at hx ⊢
+    field_simp [hs]; linarith
+  · have hy := congrArg Vec3.y hinv; simp only [Vec3.smul_y] at hy ⊢
+    field_simp [hs]; linarith
+  · have hz := congrArg Vec3.z hinv; simp only [Vec3.smul_z] at hz ⊢
+    field_simp [hs]; linarith
+
+/-- **Orthogonality and exact norm formula for the Chaplygin eigenbasis `{γ, v(s₁), v(s₂)}`:**
+1. `v(s₁) · γ = 0`, `v(s₂) · γ = 0`, and `v(s₁) · v(s₂) = 0`,
+2. `‖v(s_r)‖² = (s_r - D) · R'(s_r)`. -/
+theorem chaplygin_eigenbasis_orthogonal (I₁ I₂ I₃ D s₁ s₂ : ℝ) (γ : Vec3)
+    (hs : s₁ ≠ s₂)
+    (h1a : I₁ + D ≠ s₁) (h1b : I₂ + D ≠ s₁) (h1c : I₃ + D ≠ s₁)
+    (h2a : I₁ + D ≠ s₂) (h2b : I₂ + D ≠ s₂) (h2c : I₃ + D ≠ s₂)
+    (hr1 : chaplyginR I₁ I₂ I₃ D γ s₁ = 0) (hr2 : chaplyginR I₁ I₂ I₃ D γ s₂ = 0) :
+    dot (chaplyginEigenvec I₁ I₂ I₃ D γ s₁) γ = 0 ∧
+    dot (chaplyginEigenvec I₁ I₂ I₃ D γ s₂) γ = 0 ∧
+    dot (chaplyginEigenvec I₁ I₂ I₃ D γ s₁) (chaplyginEigenvec I₁ I₂ I₃ D γ s₂) = 0 ∧
+    normSq (chaplyginEigenvec I₁ I₂ I₃ D γ s₁) = (s₁ - D) * chaplyginRDeriv I₁ I₂ I₃ D γ s₁ ∧
+    normSq (chaplyginEigenvec I₁ I₂ I₃ D γ s₂) = (s₂ - D) * chaplyginRDeriv I₁ I₂ I₃ D γ s₂ := by
+  have ha1 : (I₁ + D) - s₁ ≠ 0 := sub_ne_zero.mpr h1a
+  have hb1 : (I₂ + D) - s₁ ≠ 0 := sub_ne_zero.mpr h1b
+  have hc1 : (I₃ + D) - s₁ ≠ 0 := sub_ne_zero.mpr h1c
+  have ha2 : (I₁ + D) - s₂ ≠ 0 := sub_ne_zero.mpr h2a
+  have hb2 : (I₂ + D) - s₂ ≠ 0 := sub_ne_zero.mpr h2b
+  have hc2 : (I₃ + D) - s₂ ≠ 0 := sub_ne_zero.mpr h2c
+  have h12 : s₁ - s₂ ≠ 0 := sub_ne_zero.mpr hs
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · have : dot (chaplyginEigenvec I₁ I₂ I₃ D γ s₁) γ = chaplyginR I₁ I₂ I₃ D γ s₁ := by
+      unfold dot chaplyginEigenvec chaplyginR; ring
+    rw [this, hr1]
+  · have : dot (chaplyginEigenvec I₁ I₂ I₃ D γ s₂) γ = chaplyginR I₁ I₂ I₃ D γ s₂ := by
+      unfold dot chaplyginEigenvec chaplyginR; ring
+    rw [this, hr2]
+  · have hident : (s₁ - s₂) *
+        dot (chaplyginEigenvec I₁ I₂ I₃ D γ s₁) (chaplyginEigenvec I₁ I₂ I₃ D γ s₂) =
+        (s₁ - D) * chaplyginR I₁ I₂ I₃ D γ s₁ - (s₂ - D) * chaplyginR I₁ I₂ I₃ D γ s₂ := by
+      unfold dot chaplyginEigenvec chaplyginR
+      field_simp [ha1, hb1, hc1, ha2, hb2, hc2]; ring
+    rw [hr1, hr2] at hident
+    exact (mul_eq_zero.mp (by linarith)).resolve_left h12
+  · have hident : normSq (chaplyginEigenvec I₁ I₂ I₃ D γ s₁) =
+        chaplyginR I₁ I₂ I₃ D γ s₁ + (s₁ - D) * chaplyginRDeriv I₁ I₂ I₃ D γ s₁ := by
+      unfold normSq dot chaplyginEigenvec chaplyginR chaplyginRDeriv
+      field_simp [ha1, hb1, hc1]; ring
+    rw [hident, hr1, zero_add]
+  · have hident : normSq (chaplyginEigenvec I₁ I₂ I₃ D γ s₂) =
+        chaplyginR I₁ I₂ I₃ D γ s₂ + (s₂ - D) * chaplyginRDeriv I₁ I₂ I₃ D γ s₂ := by
+      unfold normSq dot chaplyginEigenvec chaplyginR chaplyginRDeriv
+      field_simp [ha2, hb2, hc2]; ring
+    rw [hident, hr2, zero_add]
+
+private lemma triple_sq_eq_gram (a b c : Vec3) :
+    (dot (cross a b) c) ^ 2 =
+      normSq a * normSq b * normSq c + 2 * dot a b * dot b c * dot c a -
+      normSq a * (dot b c) ^ 2 - normSq b * (dot c a) ^ 2 - normSq c * (dot a b) ^ 2 := by
+  unfold normSq dot cross; ring
+
+private lemma cramer_vec3 (a b c r : Vec3) :
+    dot (cross a b) c • r =
+      dot r a • cross b c + dot r b • cross c a + dot r c • cross a b := by
+  ext <;> simp [cross, dot] <;> ring
+
+private lemma orthogonal_expansion_vec3 {a b c : Vec3}
+    (hab : dot a b = 0) (hbc : dot b c = 0) (hca : dot c a = 0)
+    (ha : normSq a ≠ 0) (hb : normSq b ≠ 0) (hc : normSq c ≠ 0) (x : Vec3) :
+    x = (dot x a / normSq a) • a + (dot x b / normSq b) • b + (dot x c / normSq c) • c := by
+  set r := x - ((dot x a / normSq a) • a + (dot x b / normSq b) • b + (dot x c / normSq c) • c)
+  have htr2 : (dot (cross a b) c) ^ 2 = normSq a * normSq b * normSq c := by
+    rw [triple_sq_eq_gram, hab, hbc, hca]; ring
+  have htr : dot (cross a b) c ≠ 0 := by
+    intro h0
+    have hprod : normSq a * normSq b * normSq c = 0 := by rw [← htr2, h0]; ring
+    exact mul_ne_zero (mul_ne_zero ha hb) hc hprod
+  have hra : dot r a = 0 := by
+    have h1 : dot r a = dot x a - (dot x a / normSq a) * normSq a -
+        (dot x b / normSq b) * dot b a - (dot x c / normSq c) * dot c a := by
+      simp only [r, dot, normSq, Vec3.add_x, Vec3.add_y, Vec3.add_z, Vec3.sub_x, Vec3.sub_y,
+        Vec3.sub_z, Vec3.smul_x, Vec3.smul_y, Vec3.smul_z]; ring
+    rw [h1, dot_comm b a, hab, hca]; field_simp [ha]; ring
+  have hrb : dot r b = 0 := by
+    have h1 : dot r b = dot x b - (dot x a / normSq a) * dot a b -
+        (dot x b / normSq b) * normSq b - (dot x c / normSq c) * dot c b := by
+      simp only [r, dot, normSq, Vec3.add_x, Vec3.add_y, Vec3.add_z, Vec3.sub_x, Vec3.sub_y,
+        Vec3.sub_z, Vec3.smul_x, Vec3.smul_y, Vec3.smul_z]; ring
+    rw [h1, hab, dot_comm c b, hbc]; field_simp [hb]; ring
+  have hrc : dot r c = 0 := by
+    have h1 : dot r c = dot x c - (dot x a / normSq a) * dot a c -
+        (dot x b / normSq b) * dot b c - (dot x c / normSq c) * normSq c := by
+      simp only [r, dot, normSq, Vec3.add_x, Vec3.add_y, Vec3.add_z, Vec3.sub_x, Vec3.sub_y,
+        Vec3.sub_z, Vec3.smul_x, Vec3.smul_y, Vec3.smul_z]; ring
+    rw [h1, dot_comm a c, hca, hbc]; field_simp [hc]; ring
+  have hcr := cramer_vec3 a b c r
+  rw [hra, hrb, hrc] at hcr
+  have hr0 : r = 0 := by
+    ext
+    · have hx := congrArg Vec3.x hcr; simp only [Vec3.add_x, Vec3.smul_x, zero_mul, add_zero] at hx
+      exact (mul_eq_zero.mp hx).resolve_left htr
+    · have hy := congrArg Vec3.y hcr; simp only [Vec3.add_y, Vec3.smul_y, zero_mul, add_zero] at hy
+      exact (mul_eq_zero.mp hy).resolve_left htr
+    · have hz := congrArg Vec3.z hcr; simp only [Vec3.add_z, Vec3.smul_z, zero_mul, add_zero] at hz
+      exact (mul_eq_zero.mp hz).resolve_left htr
+  ext
+  · have hx := congrArg Vec3.x hr0; simp only [r, Vec3.sub_x, Vec3.zero_x] at hx; linarith
+  · have hy := congrArg Vec3.y hr0; simp only [r, Vec3.sub_y, Vec3.zero_y] at hy; linarith
+  · have hz := congrArg Vec3.z hr0; simp only [r, Vec3.sub_z, Vec3.zero_z] at hz; linarith
+
+/-- **Simultaneous diagonalization of `‖K‖² = k²` and `2 E = K · A_γ⁻¹ K = h` on `K · γ = 0`:**
+In the orthogonal eigenbasis `{v₁, v₂}` of `γ⊥`,
+- `‖K‖² = (K · v₁)² / ‖v₁‖² + (K · v₂)² / ‖v₂‖²`,
+- `K · A_γ⁻¹ K = s₁⁻¹ (K · v₁)² / ‖v₁‖² + s₂⁻¹ (K · v₂)² / ‖v₂‖²`,
+and solving this `2 × 2` system explicitly yields:
+- `(K · v₁)² / ‖v₁‖² = s₁ (h s₂ - k²) / (s₂ - s₁)`,
+- `(K · v₂)² / ‖v₂‖² = s₂ (k² - h s₁) / (s₂ - s₁)`. -/
+theorem chaplygin_diagonalization (I₁ I₂ I₃ D s₁ s₂ k2 h : ℝ) (K γ : Vec3)
+    (hγ : normSq γ = 1) (harea : dot K γ = 0)
+    (hK : normSq K = k2) (hE : dot K (contactInv I₁ I₂ I₃ D γ K) = h)
+    (hJ₁ : I₁ + D ≠ 0) (hJ₂ : I₂ + D ≠ 0) (hJ₃ : I₃ + D ≠ 0)
+    (hΔ : chaplyginDelta I₁ I₂ I₃ D γ ≠ 0)
+    (hs : s₁ ≠ s₂) (hs10 : s₁ ≠ 0) (hs20 : s₂ ≠ 0)
+    (h1a : I₁ + D ≠ s₁) (h1b : I₂ + D ≠ s₁) (h1c : I₃ + D ≠ s₁)
+    (h2a : I₁ + D ≠ s₂) (h2b : I₂ + D ≠ s₂) (h2c : I₃ + D ≠ s₂)
+    (hr1 : chaplyginR I₁ I₂ I₃ D γ s₁ = 0) (hr2 : chaplyginR I₁ I₂ I₃ D γ s₂ = 0)
+    (hv1 : normSq (chaplyginEigenvec I₁ I₂ I₃ D γ s₁) ≠ 0)
+    (hv2 : normSq (chaplyginEigenvec I₁ I₂ I₃ D γ s₂) ≠ 0) :
+    let v₁ := chaplyginEigenvec I₁ I₂ I₃ D γ s₁
+    let v₂ := chaplyginEigenvec I₁ I₂ I₃ D γ s₂
+    (dot K v₁) ^ 2 / normSq v₁ = s₁ * (h * s₂ - k2) / (s₂ - s₁) ∧
+    (dot K v₂) ^ 2 / normSq v₂ = s₂ * (k2 - h * s₁) / (s₂ - s₁) := by
+  intro v₁ v₂
+  obtain ⟨hv1γ, hv2γ, hv12, _, _⟩ :=
+    chaplygin_eigenbasis_orthogonal I₁ I₂ I₃ D s₁ s₂ γ hs h1a h1b h1c h2a h2b h2c hr1 hr2
+  have hγn : normSq γ ≠ 0 := by rw [hγ]; norm_num
+  have hexp := orthogonal_expansion_vec3
+    (dot_comm v₁ γ ▸ hv1γ) hv12 hv2γ hγn hv1 hv2 K
+  rw [harea, zero_div] at hexp
+  set α₁ := dot K v₁ / normSq v₁
+  set α₂ := dot K v₂ / normSq v₂
+  have hKeq : K = α₁ • v₁ + α₂ • v₂ := by
+    ext
+    · have hx := congrArg Vec3.x hexp; simp only [Vec3.add_x, Vec3.smul_x, zero_mul, zero_add] at hx
+      simpa only [Vec3.add_x, Vec3.smul_x, α₁, α₂] using hx
+    · have hy := congrArg Vec3.y hexp; simp only [Vec3.add_y, Vec3.smul_y, zero_mul, zero_add] at hy
+      simpa only [Vec3.add_y, Vec3.smul_y, α₁, α₂] using hy
+    · have hz := congrArg Vec3.z hexp; simp only [Vec3.add_z, Vec3.smul_z, zero_mul, zero_add] at hz
+      simpa only [Vec3.add_z, Vec3.smul_z, α₁, α₂] using hz
+  have heq1 : (dot K v₁) ^ 2 / normSq v₁ + (dot K v₂) ^ 2 / normSq v₂ = k2 := by
+    have hns : normSq K = α₁ ^ 2 * normSq v₁ + α₂ ^ 2 * normSq v₂ + 2 * α₁ * α₂ * dot v₁ v₂ := by
+      rw [hKeq]; simp only [normSq, dot, Vec3.add_x, Vec3.add_y, Vec3.add_z,
+        Vec3.smul_x, Vec3.smul_y, Vec3.smul_z]; ring
+    rw [hv12, mul_zero, add_zero, hK] at hns
+    dsimp only [α₁, α₂] at hns
+    field_simp [hv1, hv2] at hns ⊢
+    linarith
+  obtain ⟨_, heig1⟩ := chaplygin_eigenvec_contactInv I₁ I₂ I₃ D s₁ γ hγ hJ₁ hJ₂ hJ₃ hΔ hs10
+    h1a h1b h1c hr1
+  obtain ⟨_, heig2⟩ := chaplygin_eigenvec_contactInv I₁ I₂ I₃ D s₂ γ hγ hJ₁ hJ₂ hJ₃ hΔ hs20
+    h2a h2b h2c hr2
+  have hlinInv : contactInv I₁ I₂ I₃ D γ K =
+      α₁ • contactInv I₁ I₂ I₃ D γ v₁ + α₂ • contactInv I₁ I₂ I₃ D γ v₂ := by
+    rw [hKeq]
+    ext <;>
+      (simp only [contactInv, diagInv, dot, Vec3.add_x, Vec3.add_y, Vec3.add_z,
+         Vec3.smul_x, Vec3.smul_y, Vec3.smul_z]; ring)
+  have heq2 : (dot K v₁) ^ 2 / normSq v₁ / s₁ + (dot K v₂) ^ 2 / normSq v₂ / s₂ = h := by
+    have hdotE : dot K (contactInv I₁ I₂ I₃ D γ K) =
+        α₁ * dot K (contactInv I₁ I₂ I₃ D γ v₁) + α₂ * dot K (contactInv I₁ I₂ I₃ D γ v₂) := by
+      rw [hlinInv]; simp only [dot, Vec3.add_x, Vec3.add_y, Vec3.add_z,
+        Vec3.smul_x, Vec3.smul_y, Vec3.smul_z]; ring
+    have hd1 : dot K (contactInv I₁ I₂ I₃ D γ v₁) = s₁⁻¹ * dot K v₁ := by
+      rw [heig1]
+      have hsub : dot K (s₁⁻¹ • (v₁ - γ)) = s₁⁻¹ * (dot K v₁ - dot K γ) := by
+        simp only [dot, Vec3.sub_x, Vec3.sub_y, Vec3.sub_z,
+          Vec3.smul_x, Vec3.smul_y, Vec3.smul_z]; ring
+      rw [hsub, harea, sub_zero]
+    have hd2 : dot K (contactInv I₁ I₂ I₃ D γ v₂) = s₂⁻¹ * dot K v₂ := by
+      rw [heig2]
+      have hsub : dot K (s₂⁻¹ • (v₂ - γ)) = s₂⁻¹ * (dot K v₂ - dot K γ) := by
+        simp only [dot, Vec3.sub_x, Vec3.sub_y, Vec3.sub_z,
+          Vec3.smul_x, Vec3.smul_y, Vec3.smul_z]; ring
+      rw [hsub, harea, sub_zero]
+    rw [hd1, hd2, hE] at hdotE
+    dsimp only [α₁, α₂] at hdotE
+    field_simp [hv1, hv2, hs10, hs20] at hdotE ⊢
+    linarith
+  have h21 : s₂ - s₁ ≠ 0 := sub_ne_zero.mpr hs.symm
+  refine ⟨?_, ?_⟩
+  · field_simp [h21]
+    have hcomb := congrArg (fun x => x * (s₁ * s₂)) heq2
+    field_simp [hs10, hs20] at hcomb
+    linear_combination hcomb - s₁ * heq1
+  · field_simp [h21]
+    have hcomb := congrArg (fun x => x * (s₁ * s₂)) heq2
+    field_simp [hs10, hs20] at hcomb
+    linear_combination s₂ * heq1 - hcomb
+
+/-! #### 7d. Exact genus-2 hyperelliptic polynomials & separated differential equations (§3) -/
+
+/-- **Chaplygin's exact degree-6 genus-2 hyperelliptic polynomial (`1903, §3`):**
+`Φ_Chap(s) = (4 / (J₁ J₂ J₃)) · s (s - D)(h s - k²)(J₁ - s)(J₂ - s)(J₃ - s)`,
+where `J_i = I_i + D`, `k² = ‖K‖²`, and `h = 2 E`. -/
+noncomputable def chaplyginPoly6 (I₁ I₂ I₃ D h k2 s : ℝ) : ℝ :=
+  4 / ((I₁ + D) * (I₂ + D) * (I₃ + D)) *
+    s * (s - D) * (h * s - k2) * ((I₁ + D) - s) * ((I₂ + D) - s) * ((I₃ + D) - s)
+
+/-- **Reciprocal degree-5 genus-2 hyperelliptic polynomial in `u = 1/s`** (with `a_i = (I_i + D)⁻¹`):
+`Ψ_Chap(u) = 4 (1 - D u)(k² u - h)(a₁ - u)(a₂ - u)(a₃ - u)`. -/
+noncomputable def chaplyginPoly5 (I₁ I₂ I₃ D h k2 u : ℝ) : ℝ :=
+  4 * (1 - D * u) * (k2 * u - h) *
+    ((I₁ + D)⁻¹ - u) * ((I₂ + D)⁻¹ - u) * ((I₃ + D)⁻¹ - u)
+
+/-- Exact birational transformation between the degree-6 and degree-5 genus-2 polynomials:
+`Ψ_Chap(s⁻¹) = Φ_Chap(s) / s⁶`. -/
+theorem chaplyginPoly5_inv (I₁ I₂ I₃ D h k2 s : ℝ)
+    (hJ₁ : I₁ + D ≠ 0) (hJ₂ : I₂ + D ≠ 0) (hJ₃ : I₃ + D ≠ 0) (hs : s ≠ 0) :
+    chaplyginPoly5 I₁ I₂ I₃ D h k2 s⁻¹ = chaplyginPoly6 I₁ I₂ I₃ D h k2 s / s ^ 6 := by
+  unfold chaplyginPoly5 chaplyginPoly6
+  field_simp [hJ₁, hJ₂, hJ₃, hs]
+  ring
+
+private lemma chaplygin_separation_one {I₁ I₂ I₃ D k2 h : ℝ} {ω γ : ℝ → Vec3}
+    {s₁ : ℝ → ℝ} {s₂_val t : ℝ}
+    (htraj : ChaplyginSphereAt I₁ I₂ I₃ D ω γ t)
+    (hγ : normSq (γ t) = 1)
+    (harea : dot (contactMomentum I₁ I₂ I₃ D (γ t) (ω t)) (γ t) = 0)
+    (hK : normSq (contactMomentum I₁ I₂ I₃ D (γ t) (ω t)) = k2)
+    (hE : 2 * kineticEnergy I₁ I₂ I₃ D (γ t) (ω t) = h)
+    (hI₁ : I₁ ≠ 0) (hI₂ : I₂ ≠ 0) (hI₃ : I₃ ≠ 0)
+    (hJ₁ : I₁ + D ≠ 0) (hJ₂ : I₂ + D ≠ 0) (hJ₃ : I₃ + D ≠ 0)
+    (hΔ : chaplyginDelta I₁ I₂ I₃ D (γ t) ≠ 0)
+    (hs1d : DifferentiableAt ℝ s₁ t)
+    (hR_ev : ∀ᶠ u in nhds t, chaplyginR I₁ I₂ I₃ D (γ u) (s₁ u) = 0)
+    (hr2 : chaplyginR I₁ I₂ I₃ D (γ t) s₂_val = 0)
+    (hs : s₁ t ≠ s₂_val) (hs10 : s₁ t ≠ 0) (hs20 : s₂_val ≠ 0)
+    (hs1D : s₁ t ≠ D) (hs2D : s₂_val ≠ D)
+    (h1a : I₁ + D ≠ s₁ t) (h1b : I₂ + D ≠ s₁ t) (h1c : I₃ + D ≠ s₁ t)
+    (h2a : I₁ + D ≠ s₂_val) (h2b : I₂ + D ≠ s₂_val) (h2c : I₃ + D ≠ s₂_val) :
+    (s₁ t - s₂_val) ^ 2 * chaplyginDelta I₁ I₂ I₃ D (γ t) * (deriv s₁ t) ^ 2 =
+      chaplyginPoly6 I₁ I₂ I₃ D h k2 (s₁ t) := by
+  set K := contactMomentum I₁ I₂ I₃ D (γ t) (ω t)
+  set g := γ t
+  set w := ω t
+  set u₁ := s₁ t
+  set u₂ := s₂_val
+  set v₁ := chaplyginEigenvec I₁ I₂ I₃ D g u₁
+  set v₂ := chaplyginEigenvec I₁ I₂ I₃ D g u₂
+  have hr1 : chaplyginR I₁ I₂ I₃ D g u₁ = 0 := hR_ev.self_of_nhds
+  have ha1 : (I₁ + D) - u₁ ≠ 0 := sub_ne_zero.mpr h1a
+  have hb1 : (I₂ + D) - u₁ ≠ 0 := sub_ne_zero.mpr h1b
+  have hc1 : (I₃ + D) - u₁ ≠ 0 := sub_ne_zero.mpr h1c
+  have ha2 : (I₁ + D) - u₂ ≠ 0 := sub_ne_zero.mpr h2a
+  have hb2 : (I₂ + D) - u₂ ≠ 0 := sub_ne_zero.mpr h2b
+  have hc2 : (I₃ + D) - u₂ ≠ 0 := sub_ne_zero.mpr h2c
+  have hd1 : u₁ - D ≠ 0 := sub_ne_zero.mpr hs1D
+  have hd2 : u₂ - D ≠ 0 := sub_ne_zero.mpr hs2D
+  have h12 : u₁ - u₂ ≠ 0 := sub_ne_zero.mpr hs
+  have h21 : u₂ - u₁ ≠ 0 := sub_ne_zero.mpr hs.symm
+  -- Step 1: Differentiate `chaplyginR I₁ I₂ I₃ D (γ u) (s₁ u) = 0` at `t` to obtain
+  -- `R'(u₁) · s₁'(t) = -2 · v₁ · (γ × ω) = 2 · ω · (γ × v₁)`.
+  have hR_deriv : HasDerivAt (fun u => chaplyginR I₁ I₂ I₃ D (γ u) (s₁ u))
+      (2 * dot v₁ (cross g w) + chaplyginRDeriv I₁ I₂ I₃ D g u₁ * deriv s₁ t) t := by
+    unfold chaplyginR
+    have hds := hs1d.hasDerivAt
+    have ht1 : HasDerivAt (fun u => I₁ * (γ u).x ^ 2 / ((I₁ + D) - s₁ u))
+        (2 * (I₁ * g.x / ((I₁ + D) - u₁)) * (cross g w).x +
+          I₁ * g.x ^ 2 / ((I₁ + D) - u₁) ^ 2 * deriv s₁ t) t := by
+      have hnum : HasDerivAt (fun u => I₁ * (γ u).x ^ 2) (2 * I₁ * g.x * (cross g w).x) t :=
+        hasDerivAt_of_eq ((htraj.dgx.pow 2).const_mul I₁) (by dsimp only [g, w]; ring)
+      have hden : HasDerivAt (fun u => (I₁ + D) - s₁ u) (-deriv s₁ t) t :=
+        hasDerivAt_of_eq ((hasDerivAt_const t (I₁ + D)).fun_sub hds) (by ring)
+      exact hasDerivAt_of_eq (hnum.fun_div hden ha1) (by dsimp only [g, u₁]; field_simp [ha1]; ring)
+    have ht2 : HasDerivAt (fun u => I₂ * (γ u).y ^ 2 / ((I₂ + D) - s₁ u))
+        (2 * (I₂ * g.y / ((I₂ + D) - u₁)) * (cross g w).y +
+          I₂ * g.y ^ 2 / ((I₂ + D) - u₁) ^ 2 * deriv s₁ t) t := by
+      have hnum : HasDerivAt (fun u => I₂ * (γ u).y ^ 2) (2 * I₂ * g.y * (cross g w).y) t :=
+        hasDerivAt_of_eq ((htraj.dgy.pow 2).const_mul I₂) (by dsimp only [g, w]; ring)
+      have hden : HasDerivAt (fun u => (I₂ + D) - s₁ u) (-deriv s₁ t) t :=
+        hasDerivAt_of_eq ((hasDerivAt_const t (I₂ + D)).fun_sub hds) (by ring)
+      exact hasDerivAt_of_eq (hnum.fun_div hden hb1) (by dsimp only [g, u₁]; field_simp [hb1]; ring)
+    have ht3 : HasDerivAt (fun u => I₃ * (γ u).z ^ 2 / ((I₃ + D) - s₁ u))
+        (2 * (I₃ * g.z / ((I₃ + D) - u₁)) * (cross g w).z +
+          I₃ * g.z ^ 2 / ((I₃ + D) - u₁) ^ 2 * deriv s₁ t) t := by
+      have hnum : HasDerivAt (fun u => I₃ * (γ u).z ^ 2) (2 * I₃ * g.z * (cross g w).z) t :=
+        hasDerivAt_of_eq ((htraj.dgz.pow 2).const_mul I₃) (by dsimp only [g, w]; ring)
+      have hden : HasDerivAt (fun u => (I₃ + D) - s₁ u) (-deriv s₁ t) t :=
+        hasDerivAt_of_eq ((hasDerivAt_const t (I₃ + D)).fun_sub hds) (by ring)
+      exact hasDerivAt_of_eq (hnum.fun_div hden hc1) (by dsimp only [g, u₁]; field_simp [hc1]; ring)
+    exact hasDerivAt_of_eq ((ht1.fun_add ht2).fun_add ht3) (by
+      simp only [dot, chaplyginEigenvec, chaplyginRDeriv, v₁]; ring)
+  have hR_zero : HasDerivAt (fun u => chaplyginR I₁ I₂ I₃ D (γ u) (s₁ u)) 0 t :=
+    (hasDerivAt_const t (0 : ℝ)).congr_of_eventuallyEq hR_ev
+  have hdot_eq : chaplyginRDeriv I₁ I₂ I₃ D g u₁ * deriv s₁ t = 2 * dot w (cross g v₁) := by
+    have hu := hR_deriv.unique hR_zero
+    have hcyc : dot v₁ (cross g w) = -dot w (cross g v₁) := by unfold dot cross; ring
+    linarith
+  -- Step 2: Nonvanishing of `R'(u₁)`, `R'(u₂)`, `‖v₁‖²`, `‖v₂‖²` from `chaplyginRDeriv_spheroConical`.
+  have hRp1 := chaplyginRDeriv_spheroConical I₁ I₂ I₃ D u₁ u₂ g hγ hs hs1D hs2D
+    h1a h1b h1c h2a h2b h2c hr1 hr2
+  have hRp2 := chaplyginRDeriv_spheroConical I₁ I₂ I₃ D u₂ u₁ g hγ hs.symm hs2D hs1D
+    h2a h2b h2c h1a h1b h1c hr2 hr1
+  have hRp1_ne : chaplyginRDeriv I₁ I₂ I₃ D g u₁ ≠ 0 := by
+    rw [hRp1]
+    exact div_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero hI₁ hI₂) hI₃) h12)
+      (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero hd1 hd2) ha1) hb1) hc1)
+  have hRp2_ne : chaplyginRDeriv I₁ I₂ I₃ D g u₂ ≠ 0 := by
+    rw [hRp2]
+    exact div_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero hI₁ hI₂) hI₃) h21)
+      (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero hd2 hd1) ha2) hb2) hc2)
+  obtain ⟨hv1γ, hv2γ, hv12, hv1_sq, hv2_sq⟩ :=
+    chaplygin_eigenbasis_orthogonal I₁ I₂ I₃ D u₁ u₂ g hs h1a h1b h1c h2a h2b h2c hr1 hr2
+  have hv1_ne : normSq v₁ ≠ 0 := by rw [hv1_sq]; exact mul_ne_zero hd1 hRp1_ne
+  have hv2_ne : normSq v₂ ≠ 0 := by rw [hv2_sq]; exact mul_ne_zero hd2 hRp2_ne
+  -- Step 3: Express `g × v₁` along `v₂`, obtaining `(w · (g × v₁))² = (‖v₁‖² / ‖v₂‖²) (w · v₂)²`.
+  have hγn : normSq g ≠ 0 := by rw [hγ]; norm_num
+  have hcross_exp := orthogonal_expansion_vec3
+    (dot_comm v₁ g ▸ hv1γ) hv12 hv2γ hγn hv1_ne hv2_ne (cross g v₁)
+  have hcg : dot (cross g v₁) g = 0 := by rw [dot_comm]; exact dot_cross_self_left g v₁
+  have hcv1 : dot (cross g v₁) v₁ = 0 := by rw [dot_comm]; exact dot_cross_self_right g v₁
+  rw [hcg, hcv1, zero_div] at hcross_exp
+  set c_par := dot (cross g v₁) v₂ / normSq v₂
+  have hcross_eq : cross g v₁ = c_par • v₂ := by
+    ext
+    · have hx := congrArg Vec3.x hcross_exp
+      simp only [Vec3.add_x, Vec3.smul_x, zero_div, zero_mul, zero_add] at hx
+      simpa only [Vec3.smul_x, c_par] using hx
+    · have hy := congrArg Vec3.y hcross_exp
+      simp only [Vec3.add_y, Vec3.smul_y, zero_div, zero_mul, zero_add] at hy
+      simpa only [Vec3.smul_y, c_par] using hy
+    · have hz := congrArg Vec3.z hcross_exp
+      simp only [Vec3.add_z, Vec3.smul_z, zero_div, zero_mul, zero_add] at hz
+      simpa only [Vec3.smul_z, c_par] using hz
+  have hc_par_sq : c_par ^ 2 = normSq v₁ / normSq v₂ := by
+    have hlag := lagrange_identity g v₁
+    rw [hγ, one_mul, dot_comm g v₁, hv1γ, zero_pow (by norm_num), sub_zero] at hlag
+    have hns : normSq (cross g v₁) = c_par ^ 2 * normSq v₂ := by
+      rw [hcross_eq]; simp only [normSq, dot, Vec3.smul_x, Vec3.smul_y, Vec3.smul_z]; ring
+    rw [hns] at hlag
+    field_simp [hv2_ne]; linarith
+  have hw_cross_sq : (dot w (cross g v₁)) ^ 2 = (normSq v₁ / normSq v₂) * (dot w v₂) ^ 2 := by
+    rw [hcross_eq]
+    have hsc : dot w (c_par • v₂) = c_par * dot w v₂ := by
+      simp only [dot, Vec3.smul_x, Vec3.smul_y, Vec3.smul_z]; ring
+    rw [hsc, mul_pow, hc_par_sq]
+  -- Step 4: Evaluate `w · v₂ = (K · v₂) / u₂` via `A_γ⁻¹` symmetry and eigenvector identity.
+  have hw_eq : w = contactInv I₁ I₂ I₃ D g K :=
+    (chaplygin_inverse_left I₁ I₂ I₃ D g w hJ₁ hJ₂ hJ₃ hΔ).symm
+  obtain ⟨_, heig2⟩ := chaplygin_eigenvec_contactInv I₁ I₂ I₃ D u₂ g hγ hJ₁ hJ₂ hJ₃ hΔ hs20
+    h2a h2b h2c hr2
+  have hwv2 : dot w v₂ = dot K v₂ / u₂ := by
+    rw [hw_eq, dot_comm, contactInv_symmetric, dot_comm, heig2]
+    have hsub : dot K (u₂⁻¹ • (v₂ - g)) = u₂⁻¹ * (dot K v₂ - dot K g) := by
+      simp only [dot, Vec3.sub_x, Vec3.sub_y, Vec3.sub_z,
+        Vec3.smul_x, Vec3.smul_y, Vec3.smul_z]; ring
+    rw [hsub, harea, sub_zero]; ring
+  -- Step 5: Plug in simultaneous diagonalization `(K · v₂)² / ‖v₂‖² = u₂ (k² - h u₁) / (u₂ - u₁)`
+  -- and the exact factorization of `Δ` and `R'(u₁)`.
+  have hE' : dot K (contactInv I₁ I₂ I₃ D g K) = h := by
+    rw [← hw_eq]; unfold kineticEnergy at hE; linarith
+  obtain ⟨_, hdiag2⟩ := chaplygin_diagonalization I₁ I₂ I₃ D u₁ u₂ k2 h K g hγ harea hK hE'
+    hJ₁ hJ₂ hJ₃ hΔ hs hs10 hs20 h1a h1b h1c h2a h2b h2c hr1 hr2 hv1_ne hv2_ne
+  have hDelta_fac := chaplyginDelta_spheroConical I₁ I₂ I₃ D u₁ u₂ g hγ hJ₁ hJ₂ hJ₃
+    hs hs1D hs2D h1a h1b h1c h2a h2b h2c hr1 hr2
+  have hsq_eq : (chaplyginRDeriv I₁ I₂ I₃ D g u₁) ^ 2 * (deriv s₁ t) ^ 2 =
+      4 * normSq v₁ * ((k2 - h * u₁) / (u₂ * (u₂ - u₁))) := by
+    calc
+      (chaplyginRDeriv I₁ I₂ I₃ D g u₁) ^ 2 * (deriv s₁ t) ^ 2
+          = (chaplyginRDeriv I₁ I₂ I₃ D g u₁ * deriv s₁ t) ^ 2 := by ring
+      _ = (2 * dot w (cross g v₁)) ^ 2 := by rw [hdot_eq]
+      _ = 4 * (dot w (cross g v₁)) ^ 2 := by ring
+      _ = 4 * ((normSq v₁ / normSq v₂) * (dot w v₂) ^ 2) := by rw [hw_cross_sq]
+      _ = 4 * normSq v₁ * (((dot K v₂) ^ 2 / normSq v₂) / u₂ ^ 2) := by
+          rw [hwv2]; field_simp [hv2_ne, hs20]
+      _ = 4 * normSq v₁ * ((u₂ * (k2 - h * u₁) / (u₂ - u₁)) / u₂ ^ 2) := by rw [hdiag2]
+      _ = 4 * normSq v₁ * ((k2 - h * u₁) / (u₂ * (u₂ - u₁))) := by
+          field_simp [hs20, h21]
+  rw [hv1_sq] at hsq_eq
+  -- Cancel one factor of `R'(u₁) ≠ 0`:
+  have hRp_ds2 : chaplyginRDeriv I₁ I₂ I₃ D g u₁ * (deriv s₁ t) ^ 2 =
+      4 * (u₁ - D) * (k2 - h * u₁) / (u₂ * (u₂ - u₁)) := by
+    apply mul_left_cancel₀ hRp1_ne
+    have hlhs : chaplyginRDeriv I₁ I₂ I₃ D g u₁ *
+        (chaplyginRDeriv I₁ I₂ I₃ D g u₁ * (deriv s₁ t) ^ 2) =
+        (chaplyginRDeriv I₁ I₂ I₃ D g u₁) ^ 2 * (deriv s₁ t) ^ 2 := by ring
+    rw [hlhs, hsq_eq]
+    field_simp [hs20, h21]
+  -- Multiply by `(u₁ - u₂)² * Δ / R'(u₁)` and simplify via `hDelta_fac` and `hRp1`:
+  have hmain : (u₁ - u₂) ^ 2 * chaplyginDelta I₁ I₂ I₃ D g * (deriv s₁ t) ^ 2 =
+      (u₁ - u₂) ^ 2 * (chaplyginDelta I₁ I₂ I₃ D g / chaplyginRDeriv I₁ I₂ I₃ D g u₁) *
+        (chaplyginRDeriv I₁ I₂ I₃ D g u₁ * (deriv s₁ t) ^ 2) := by
+    field_simp [hRp1_ne]
+  rw [hmain, hRp_ds2, hDelta_fac, hRp1]
+  unfold chaplyginPoly6
+  field_simp [hI₁, hI₂, hI₃, hJ₁, hJ₂, hJ₃, hd1, hd2, ha1, hb1, hc1, h12, h21, hs20]
+  ring
+
+/-- **Chaplygin's §3 Separation of Variables Theorem (physical time `t`, genus-2 hyperelliptic ODEs):**
+Along any Chaplygin sphere solution on the unit sphere `‖γ‖² = 1` and zero-area level `K · γ = 0`
+with `‖K‖² = k²` and `2 E = h`, the two sphero-conical roots `s₁(t), s₂(t)` satisfy the exact
+separated genus-2 hyperelliptic differential equations:
+- `(s₁ - s₂)² Δ(γ) (ds₁/dt)² = Φ_Chap(s₁)`,
+- `(s₁ - s₂)² Δ(γ) (ds₂/dt)² = Φ_Chap(s₂)`,
+where `Φ_Chap(s) = (4 / (J₁ J₂ J₃)) s (s - D)(h s - k²)(J₁ - s)(J₂ - s)(J₃ - s)`. -/
+theorem chaplygin_separation {I₁ I₂ I₃ D k2 h : ℝ} {ω γ : ℝ → Vec3}
+    {s₁ s₂ : ℝ → ℝ} {t : ℝ}
+    (htraj : ChaplyginSphereAt I₁ I₂ I₃ D ω γ t)
+    (hγ : normSq (γ t) = 1)
+    (harea : dot (contactMomentum I₁ I₂ I₃ D (γ t) (ω t)) (γ t) = 0)
+    (hK : normSq (contactMomentum I₁ I₂ I₃ D (γ t) (ω t)) = k2)
+    (hE : 2 * kineticEnergy I₁ I₂ I₃ D (γ t) (ω t) = h)
+    (hI₁ : I₁ ≠ 0) (hI₂ : I₂ ≠ 0) (hI₃ : I₃ ≠ 0)
+    (hJ₁ : I₁ + D ≠ 0) (hJ₂ : I₂ + D ≠ 0) (hJ₃ : I₃ + D ≠ 0)
+    (hΔ : chaplyginDelta I₁ I₂ I₃ D (γ t) ≠ 0)
+    (hs1d : DifferentiableAt ℝ s₁ t) (hs2d : DifferentiableAt ℝ s₂ t)
+    (hR1_ev : ∀ᶠ u in nhds t, chaplyginR I₁ I₂ I₃ D (γ u) (s₁ u) = 0)
+    (hR2_ev : ∀ᶠ u in nhds t, chaplyginR I₁ I₂ I₃ D (γ u) (s₂ u) = 0)
+    (hs : s₁ t ≠ s₂ t) (hs10 : s₁ t ≠ 0) (hs20 : s₂ t ≠ 0)
+    (hs1D : s₁ t ≠ D) (hs2D : s₂ t ≠ D)
+    (h1a : I₁ + D ≠ s₁ t) (h1b : I₂ + D ≠ s₁ t) (h1c : I₃ + D ≠ s₁ t)
+    (h2a : I₁ + D ≠ s₂ t) (h2b : I₂ + D ≠ s₂ t) (h2c : I₃ + D ≠ s₂ t) :
+    (s₁ t - s₂ t) ^ 2 * chaplyginDelta I₁ I₂ I₃ D (γ t) * (deriv s₁ t) ^ 2 =
+      chaplyginPoly6 I₁ I₂ I₃ D h k2 (s₁ t) ∧
+    (s₁ t - s₂ t) ^ 2 * chaplyginDelta I₁ I₂ I₃ D (γ t) * (deriv s₂ t) ^ 2 =
+      chaplyginPoly6 I₁ I₂ I₃ D h k2 (s₂ t) := by
+  refine ⟨?_, ?_⟩
+  · exact chaplygin_separation_one htraj hγ harea hK hE hI₁ hI₂ hI₃ hJ₁ hJ₂ hJ₃ hΔ
+      hs1d hR1_ev hR2_ev.self_of_nhds hs hs10 hs20 hs1D hs2D h1a h1b h1c h2a h2b h2c
+  · have h2 := chaplygin_separation_one htraj hγ harea hK hE hI₁ hI₂ hI₃ hJ₁ hJ₂ hJ₃ hΔ
+      hs2d hR2_ev hR1_ev.self_of_nhds hs.symm hs20 hs10 hs2D hs1D h2a h2b h2c h1a h1b h1c
+    have hsq : (s₁ t - s₂ t) ^ 2 = (s₂ t - s₁ t) ^ 2 := by ring
+    rw [hsq]; exact h2
+
+/-- **Chaplygin's §3 Separated Genus-2 Hyperelliptic Equations in Rescaled Time `τ`:**
+Under Chaplygin's reducing-multiplier time reparametrization `dt/dτ = √Δ(γ(t(τ)))` (`Δ > 0`),
+the factor `Δ(γ)` is absorbed into `d/dτ = √Δ d/dt`, yielding pure genus-2 hyperelliptic equations:
+- `(s₁(t(τ)) - s₂(t(τ)))² (d(s₁ ∘ t)/dτ)² = Φ_Chap(s₁(t(τ)))`,
+- `(s₁(t(τ)) - s₂(t(τ)))² (d(s₂ ∘ t)/dτ)² = Φ_Chap(s₂(t(τ)))`. -/
+theorem chaplygin_separation_rescaled {I₁ I₂ I₃ D k2 h : ℝ} {ω γ : ℝ → Vec3}
+    {s₁ s₂ t : ℝ → ℝ} {τ : ℝ}
+    (htraj : ChaplyginSphereAt I₁ I₂ I₃ D ω γ (t τ))
+    (ht : HasDerivAt t (Real.sqrt (chaplyginDelta I₁ I₂ I₃ D (γ (t τ)))) τ)
+    (hγ : normSq (γ (t τ)) = 1)
+    (harea : dot (contactMomentum I₁ I₂ I₃ D (γ (t τ)) (ω (t τ))) (γ (t τ)) = 0)
+    (hK : normSq (contactMomentum I₁ I₂ I₃ D (γ (t τ)) (ω (t τ))) = k2)
+    (hE : 2 * kineticEnergy I₁ I₂ I₃ D (γ (t τ)) (ω (t τ)) = h)
+    (hI₁ : I₁ ≠ 0) (hI₂ : I₂ ≠ 0) (hI₃ : I₃ ≠ 0)
+    (hJ₁ : I₁ + D ≠ 0) (hJ₂ : I₂ + D ≠ 0) (hJ₃ : I₃ + D ≠ 0)
+    (hΔ : 0 < chaplyginDelta I₁ I₂ I₃ D (γ (t τ)))
+    (hs1d : DifferentiableAt ℝ s₁ (t τ)) (hs2d : DifferentiableAt ℝ s₂ (t τ))
+    (hR1_ev : ∀ᶠ u in nhds (t τ), chaplyginR I₁ I₂ I₃ D (γ u) (s₁ u) = 0)
+    (hR2_ev : ∀ᶠ u in nhds (t τ), chaplyginR I₁ I₂ I₃ D (γ u) (s₂ u) = 0)
+    (hs : s₁ (t τ) ≠ s₂ (t τ)) (hs10 : s₁ (t τ) ≠ 0) (hs20 : s₂ (t τ) ≠ 0)
+    (hs1D : s₁ (t τ) ≠ D) (hs2D : s₂ (t τ) ≠ D)
+    (h1a : I₁ + D ≠ s₁ (t τ)) (h1b : I₂ + D ≠ s₁ (t τ)) (h1c : I₃ + D ≠ s₁ (t τ))
+    (h2a : I₁ + D ≠ s₂ (t τ)) (h2b : I₂ + D ≠ s₂ (t τ)) (h2c : I₃ + D ≠ s₂ (t τ)) :
+    (s₁ (t τ) - s₂ (t τ)) ^ 2 * (deriv (s₁ ∘ t) τ) ^ 2 =
+      chaplyginPoly6 I₁ I₂ I₃ D h k2 (s₁ (t τ)) ∧
+    (s₁ (t τ) - s₂ (t τ)) ^ 2 * (deriv (s₂ ∘ t) τ) ^ 2 =
+      chaplyginPoly6 I₁ I₂ I₃ D h k2 (s₂ (t τ)) := by
+  obtain ⟨hsep1, hsep2⟩ := chaplygin_separation htraj hγ harea hK hE hI₁ hI₂ hI₃ hJ₁ hJ₂ hJ₃
+    (ne_of_gt hΔ) hs1d hs2d hR1_ev hR2_ev hs hs10 hs20 hs1D hs2D h1a h1b h1c h2a h2b h2c
+  have hsq : Real.sqrt (chaplyginDelta I₁ I₂ I₃ D (γ (t τ))) ^ 2 =
+      chaplyginDelta I₁ I₂ I₃ D (γ (t τ)) := Real.sq_sqrt hΔ.le
+  have hd1 : deriv (s₁ ∘ t) τ =
+      deriv s₁ (t τ) * Real.sqrt (chaplyginDelta I₁ I₂ I₃ D (γ (t τ))) :=
+    (hs1d.hasDerivAt.comp τ ht).deriv
+  have hd2 : deriv (s₂ ∘ t) τ =
+      deriv s₂ (t τ) * Real.sqrt (chaplyginDelta I₁ I₂ I₃ D (γ (t τ))) :=
+    (hs2d.hasDerivAt.comp τ ht).deriv
+  refine ⟨?_, ?_⟩
+  · rw [hd1, mul_pow, hsq]; linarith
+  · rw [hd2, mul_pow, hsq]; linarith
+
+/-- **Abel–Jacobi holomorphic 1-form quadratures on the genus-2 hyperelliptic curve
+`y² = Φ_Chap(s)` (and equivalently `Y² = Ψ_Chap(u)` under `u = 1/s`):**
+Given `s₁ ≠ s₂` and nonvanishing branch values `y₁, y₂` satisfying
+`(s₁ - s₂) s₁' = y₁` and `(s₂ - s₁) s₂' = y₂` (with `y_r² = Φ_Chap(s_r)`), the two canonical
+holomorphic differentials on the genus-2 hyperelliptic curve linearize the flow:
+1. `s₁' / y₁ + s₂' / y₂ = 0`,
+2. `s₁ s₁' / y₁ + s₂ s₂' / y₂ = 1`. -/
+theorem chaplygin_abel_jacobi_quadrature (s₁ s₂ ds₁ ds₂ y₁ y₂ : ℝ)
+    (hs : s₁ ≠ s₂) (hy1 : y₁ ≠ 0) (hy2 : y₂ ≠ 0)
+    (h1 : (s₁ - s₂) * ds₁ = y₁) (h2 : (s₂ - s₁) * ds₂ = y₂) :
+    ds₁ / y₁ + ds₂ / y₂ = 0 ∧
+    s₁ * ds₁ / y₁ + s₂ * ds₂ / y₂ = 1 := by
+  have h12 : s₁ - s₂ ≠ 0 := sub_ne_zero.mpr hs
+  have hds1 : ds₁ / y₁ = 1 / (s₁ - s₂) := by
+    field_simp [hy1, h12]; linarith
+  have hds2 : ds₂ / y₂ = -1 / (s₁ - s₂) := by
+    field_simp [hy2, h12]; linarith
+  refine ⟨?_, ?_⟩
+  · rw [hds1, hds2]; ring
+  · calc
+      s₁ * ds₁ / y₁ + s₂ * ds₂ / y₂
+          = s₁ * (ds₁ / y₁) + s₂ * (ds₂ / y₂) := by ring
+      _ = s₁ * (1 / (s₁ - s₂)) + s₂ * (-1 / (s₁ - s₂)) := by rw [hds1, hds2]
+      _ = 1 := by field_simp [h12]; ring
 
 end SovietLean.Chaplygin1903

@@ -22,7 +22,9 @@ nonholonomic mechanics, invariant measures, and nonholonomic Hamiltonization.
 Although the 1903 original is strictly in the public domain, no translation is included here yet;
 this entry provides mathematical notes and a complete Lean 4 formalization of the rolling
 kinematics, operator inversion, all four first integrals (§1), Chaplygin's invariant measure and
-non-Hamiltonian divergence (§2), and special cases.
+non-Hamiltonian divergence (§2), special cases, the Borisov–Mamaev $\mathfrak{e}(3)$
+Hamiltonization on $K \cdot \gamma = 0$ via Chaplygin's reducing multiplier (§2–§3), and
+Chaplygin's sphero-conical separation of variables into genus-2 hyperelliptic quadratures (§3).
 
 ## Mathematical summary
 
@@ -119,6 +121,78 @@ Setting $a_i = 1 / (I_i + D)$:
   (while $\gamma$ precesses around $\omega(0)$ and
   $K(t) + D(\omega(0) \cdot \gamma(0))\gamma(t) = (I_0 + D)\omega(0)$).
 
+### 5. Chaplygin's reducing multiplier & Borisov–Mamaev Hamiltonization on $K \cdot \gamma = 0$ (§2–§3)
+
+Introduce the rescaled momentum variable and Chaplygin's reducing-multiplier time reparametrization
+(Borisov & Mamaev 2001):
+$$L := \Delta(\gamma)^{-1/2} K, \qquad d\tau = \Delta(\gamma)^{-1/2}\, dt \quad \Bigl(\frac{dt}{d\tau} = \Delta(\gamma)^{1/2}\Bigr).$$
+Substituting $K = \Delta(\gamma)^{1/2} L$ into the kinetic energy $E = \frac{1}{2} K \cdot A_\gamma^{-1} K$
+cancels all denominators $\Delta(\gamma)$ identically, yielding the polynomial **Borisov–Mamaev Hamiltonian**
+$$H_{\mathrm{BM}}(L, \gamma) := \frac{1}{2} \Delta(\gamma)\,(L \cdot J^{-1} L) + \frac{1}{2} D\,(L \cdot J^{-1} \gamma)^2 = E,$$
+with $\nabla_L H_{\mathrm{BM}} = \Delta(\gamma) A_\gamma^{-1} L = \Delta(\gamma)^{1/2} \omega$ and
+$\nabla_\gamma H_{\mathrm{BM}} = -D(L \cdot J^{-1} L) J^{-1}\gamma + D(L \cdot J^{-1}\gamma) J^{-1} L$.
+
+Comparing the time-rescaled Chaplygin vector field in $(L, \gamma)$ coordinates against the
+canonical $\mathfrak{e}(3)$ Lie–Poisson Hamiltonian vector field
+$$F_{\mathfrak{e}(3)}(L, \gamma) = L \times \nabla_L H_{\mathrm{BM}} + \gamma \times \nabla_\gamma H_{\mathrm{BM}},
+  \qquad G_{\mathfrak{e}(3)}(L, \gamma) = \gamma \times \nabla_L H_{\mathrm{BM}},$$
+yields the exact algebraic defect identity (where $\Delta(\gamma)$ cancels identically):
+$$F_{\mathfrak{e}(3)}(L, \gamma) - F_{\mathrm{Chap}, L}(L, \gamma)
+  = -D(L \cdot \gamma)\Bigl(a_2 a_3 (L \times \gamma)_1,\, a_3 a_1 (L \times \gamma)_2,\, a_1 a_2 (L \times \gamma)_3\Bigr).$$
+Consequently:
+- On the zero-area level $K \cdot \gamma = 0$ ($L \cdot \gamma = 0$), the rescaled Chaplygin system
+  **coincides identically** with the canonical $\mathfrak{e}(3)$ Lie–Poisson Hamiltonian system for
+  $H_{\mathrm{BM}}$ (`borisov_mamaev_hamiltonization`).
+- The $\mathfrak{e}(3)$ flow conserves $H_{\mathrm{BM}}$, the two $\mathfrak{e}(3)$ Casimirs
+  $\|\gamma\|^2$ and $L \cdot \gamma$, and (on $L \cdot \gamma = 0$) the fourth integral
+  $\Delta(\gamma)\|L\|^2 = \|K\|^2$ (`borisov_mamaev_integrals`).
+- Its genuine 6-dimensional phase-space divergence vanishes identically everywhere on $\mathbb{R}^6$:
+  $\operatorname{div}_{(L, \gamma)}(F_{\mathfrak{e}(3)}, G_{\mathfrak{e}(3)}) = 0$
+  (`borisov_mamaev_div_zero`).
+
+### 6. Sphero-conical separation of variables & genus-2 hyperelliptic quadratures (§3)
+
+For distinct ordered moments $0 < I_1 < I_2 < I_3$ and $J_i = I_i + D$, define Chaplygin's
+weighted sphero-conical coordinates $(s_1, s_2)$ on the Poisson sphere $\|\gamma\|^2 = 1$ as the
+two roots of
+$$R(\gamma, s) := \frac{I_1 \gamma_1^2}{J_1 - s} + \frac{I_2 \gamma_2^2}{J_2 - s}
+  + \frac{I_3 \gamma_3^2}{J_3 - s} = 0.$$
+Under $\lambda = (s - D)^{-1}$, $R(\gamma, s) = -\lambda \sum_{i=1}^3 \frac{\gamma_i^2}{I_i^{-1} - \lambda}$,
+so $\lambda_1, \lambda_2$ are the classical sphero-conical coordinates of $\gamma$ with inverse
+inertia poles $(I_1^{-1}, I_2^{-1}, I_3^{-1})$. For generic $\gamma$ ($\gamma_1 \gamma_2 \gamma_3 \neq 0$),
+the roots exist and strictly interlace: $D < J_1 < s_1 < J_2 < s_2 < J_3$ (`chaplyginR_exists_roots`).
+
+1. **Inversion & $\Delta$-factorization:** On $\|\gamma\|^2 = 1$,
+   $$\gamma_i^2 = \frac{\prod_{j \neq i} I_j}{(s_1 - D)(s_2 - D)} \cdot
+     \frac{(J_i - s_1)(J_i - s_2)}{\prod_{j \neq i}(I_i - I_j)},
+     \qquad
+     \Delta(\gamma) = \frac{I_1 I_2 I_3}{J_1 J_2 J_3} \cdot \frac{s_1 s_2}{(s_1 - D)(s_2 - D)}.$$
+2. **Orthogonal eigenbasis of $A_\gamma^{-1}|_{\gamma^\perp}$ & simultaneous diagonalization:**
+   The tangential vectors $v(s_r) = \bigl(\frac{I_1 \gamma_1}{J_1 - s_r}, \frac{I_2 \gamma_2}{J_2 - s_r}, \frac{I_3 \gamma_3}{J_3 - s_r}\bigr)$
+   form an orthogonal basis of $\gamma^\perp$ with $\|v(s_r)\|^2 = (s_r - D) R'(s_r)$ and satisfy the
+   exact eigenvector identity $A_\gamma(v(s_r) - \gamma) = s_r v(s_r)$, i.e.,
+   $$A_\gamma^{-1} v(s_r) = s_r^{-1}\bigl(v(s_r) - \gamma\bigr).$$
+   On $K \cdot \gamma = 0$, this simultaneously diagonalizes $\|K\|^2 = k^2$ and $2E = K \cdot A_\gamma^{-1} K = h$:
+   $$\frac{(K \cdot v_1)^2}{\|v_1\|^2} = \frac{s_1(h s_2 - k^2)}{s_2 - s_1},
+     \qquad
+     \frac{(K \cdot v_2)^2}{\|v_2\|^2} = \frac{s_2(k^2 - h s_1)}{s_2 - s_1}.$$
+3. **Separated genus-2 hyperelliptic ODEs & Abel–Jacobi quadratures:**
+   Differentiating $R(\gamma(t), s_r(t)) = 0$ along Chaplygin's flow yields (`chaplygin_separation`,
+   `chaplygin_separation_rescaled`):
+   $$(s_1 - s_2)^2 \Delta(\gamma)\left(\frac{ds_r}{dt}\right)^2
+     = (s_1 - s_2)^2 \left(\frac{ds_r}{d\tau}\right)^2
+     = \Phi_{\mathrm{Chap}}(s_r) \qquad (r = 1, 2),$$
+   where $\Phi_{\mathrm{Chap}}(s)$ is the exact degree-6 genus-2 hyperelliptic polynomial
+   $$\Phi_{\mathrm{Chap}}(s) := \frac{4}{J_1 J_2 J_3}\, s(s - D)(h s - k^2)(J_1 - s)(J_2 - s)(J_3 - s).$$
+   Under the reciprocal change of variable $u = 1/s$ (with $a_i = J_i^{-1}$), this transforms
+   birationally into the degree-5 genus-2 polynomial
+   $\Psi_{\mathrm{Chap}}(u) = 4(1 - D u)(k^2 u - h)(a_1 - u)(a_2 - u)(a_3 - u) = \Phi_{\mathrm{Chap}}(s)/s^6$
+   (`chaplyginPoly5_inv`), and the canonical holomorphic 1-forms linearize the rescaled flow into
+   Abel–Jacobi quadratures (`chaplygin_abel_jacobi_quadrature`):
+   $$\frac{ds_1}{\pm\sqrt{\Phi_{\mathrm{Chap}}(s_1)}} + \frac{ds_2}{\pm\sqrt{\Phi_{\mathrm{Chap}}(s_2)}} = 0,
+     \qquad
+     \frac{s_1\, ds_1}{\pm\sqrt{\Phi_{\mathrm{Chap}}(s_1)}} + \frac{s_2\, ds_2}{\pm\sqrt{\Phi_{\mathrm{Chap}}(s_2)}} = d\tau.$$
+
 ## What the Lean file proves
 
 | Paper | Lean declaration | Status |
@@ -140,21 +214,30 @@ Setting $a_i = 1 / (I_i + D)$:
 | Special cases — Euler limit `D = 0` | `euler_limit_equations`, `euler_limit_phaseDiv_zero` | proved |
 | Special cases — Steady principal-axis rotations | `steady_rotation_e₁`, `steady_rotation_e₂`, `steady_rotation_e₃` | proved |
 | Special cases — Dynamically symmetric ball | `symmetric_ball_chaplyginDelta`, `symmetric_ball_phaseDiv_zero`, `symmetric_ball_omega_const`, `symmetric_ball_contactMomentum_eq` | proved |
+| §2–§3 — Borisov–Mamaev Hamiltonian `H_BM(Δ^(-1/2) K, γ) = E` | `borisovMamaevH_eq_kineticEnergy`, `hasDerivAt_borisovMamaevH_L`, `hasDerivAt_borisovMamaevH_G` | proved |
+| §2–§3 — Exact defect & `e(3)` Hamiltonization on `K · γ = 0` | `borisov_mamaev_defect_identity`, `chaplygin_rescaled_eq_e3_on_zero_area`, `borisov_mamaev_hamiltonization` | proved |
+| §2–§3 — `e(3)` first integrals & 6D Liouville divergence `div = 0` | `borisov_mamaev_integrals`, `borisov_mamaev_div_zero` | proved |
+| §3 — Standard sphero-conical inversion & Vieta identities | `spheroConical_K_sq`, `spheroConical_weighted_K_sq`, `chaplyginR_eq_spheroConical` | proved |
+| §3 — Root interlacing, inversion & `Δ` factorization | `chaplyginR_exists_roots`, `chaplygin_spheroConical_gamma_sq`, `chaplyginDelta_spheroConical`, `chaplyginRDeriv_spheroConical` | proved |
+| §3 — Orthogonal eigenbasis & simultaneous diagonalization | `chaplygin_eigenvec_contactInv`, `chaplygin_eigenbasis_orthogonal`, `chaplygin_diagonalization` | proved |
+| §3 — Genus-2 hyperelliptic separation & Abel–Jacobi quadratures | `chaplyginPoly5_inv`, `chaplygin_separation`, `chaplygin_separation_rescaled`, `chaplygin_abel_jacobi_quadrature` | proved |
 
 ## How the formal statements match the paper
 
 - **Genuine calculus divergence:** Rather than hard-coding an algebraic expression for
   divergence, `divK`, `divG`, and `phaseDiv` are defined directly via Mathlib's `deriv` along
-  the six coordinate slices of $(K, \gamma) \in \mathbb{R}^3 \times \mathbb{R}^3$. All divergence
-  identities—including `chaplygin_invariant_measure_div_zero` and
-  `chaplygin_non_hamiltonian_div_ne_zero`—are proved by genuine differentiation.
+  the six coordinate slices of $(K, \gamma)$ or $(L, \gamma) \in \mathbb{R}^3 \times \mathbb{R}^3$.
+  All divergence identities—including `chaplygin_invariant_measure_div_zero`,
+  `chaplygin_non_hamiltonian_div_ne_zero`, and the Liouville volume-preservation theorem
+  `borisov_mamaev_div_zero`—are proved by genuine differentiation.
 - **No redundant smoothness hypothesis on $\omega$:** `ChaplyginSphereAt` only assumes
   differentiability of $K(t) = A_{\gamma(t)}\omega(t)$ and $\gamma(t)$ satisfying $\dot{K} =
   K \times \omega$, $\dot{\gamma} = \gamma \times \omega$. Differentiability of $\omega(t)$
   (`omega_differentiableAt_of_chaplyginSphereAt`) is deduced automatically from the
   Sherman–Morrison inverse whenever $\Delta(\gamma(t)) \neq 0$, which is guaranteed on the unit
   sphere by `chaplyginDelta_pos`.
-- **What is not yet formalized:** Chaplygin's §3 integration via sphero-conical coordinates and
-  genus-2 hyperelliptic quadratures, as well as the later Borisov–Mamaev Hamiltonization on
-  $K \cdot \gamma = 0$ via the time reparametrization $dt = \Delta(\gamma)^{1/2}\, d\tau$, are
-  left for future work.
+- **Conceptual eigenbasis proof of §3 separation:** Rather than expanding high-degree rational
+  functions blindly, `chaplygin_separation` proves separation geometrically via the exact
+  eigenvector identity $A_\gamma(v(s_r) - \gamma) = s_r v(s_r)$, simultaneous diagonalization of
+  $\|K\|^2$ and $2E$ on $\gamma^\perp$, and exact factorization of $\Delta(\gamma)$ and $R'(s_r)$.
+  Every declaration compiles with zero `sorry` and only the standard Lean axioms.

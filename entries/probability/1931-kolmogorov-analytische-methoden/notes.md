@@ -49,8 +49,9 @@ He then develops the analytical theory by state-space complexity:
 
 ## What the Lean file proves
 
-`SovietLean.Probability.Kolmogorov1931` formalizes the complete **finite-state continuous-time**
-theory of Kolmogorov (1931) over an arbitrary finite state space `n` (`[Fintype n]`):
+`SovietLean.Probability.Kolmogorov1931` formalizes both the **finite-state continuous-time**
+theory (Chapter II, over an arbitrary finite state space `n` with `[Fintype n]`) and the
+**continuous-state diffusion** theory (Chapter IV, over `ℝ`):
 
 | Paper | Lean | Status |
 |---|---|---|
@@ -67,7 +68,14 @@ theory of Kolmogorov (1931) over an arbitrary finite state space `n` (`[Fintype 
 | Time-inhomogeneous forward equation `∂/∂t P(s, t) = P(s, t) A(t)` (one-sided, two-sided, entrywise) | `inhomogeneous_forward_right`, `inhomogeneous_forward`, `inhomogeneous_forward_apply` | proved |
 | Time-inhomogeneous backward equation `∂/∂s P(s, t) = -A(s) P(s, t)` (one-sided, two-sided, entrywise) | `inhomogeneous_backward_left`, `inhomogeneous_backward`, `inhomogeneous_backward_apply` | proved |
 | Stationary distributions: `π Q = 0 ↔ ∀ t ≥ 0, π exp(t Q) = π` | `stationary_iff` | proved |
-| Continuous-state diffusion PDEs (backward parabolic & Fokker–Planck equations) | — | open |
+| Continuous-state transition density & Chapman–Kolmogorov integral equation (Ch. IV) | `IsTransitionDensity`, `IsDiffusionMoments`, `IsDiffusionMoments.diffusion_nonneg` | proved |
+| Infinitesimal diffusion generator limit `h⁻¹(∫ p g - g) → a g' + ½ b g''` (Ch. IV) | `diffusion_generator_limit` | proved |
+| Kolmogorov backward parabolic PDE (time-homogeneous & time-inhomogeneous, Ch. IV) | `kolmogorov_backward_pde`, `kolmogorov_backward_pde_inhomogeneous`, `kolmogorov_backward_pde_inhomogeneous_eq_zero` | proved |
+| Weak Kolmogorov forward (Fokker–Planck) identity against `C²_c` test functions (Ch. IV) | `IsTestFunctionC2`, `kolmogorov_forward_weak` | proved |
+| Fokker–Planck double integration by parts & `C²_c` Du Bois-Reymond localization | `fokker_planck_integration_by_parts`, `du_bois_reymond_c2` | proved |
+| Pointwise Kolmogorov forward (Fokker–Planck) parabolic PDE (Ch. IV) | `kolmogorov_forward_fokker_planck`, `kolmogorov_forward_fokker_planck_of_moments` | proved |
+| Brownian motion / heat kernel: positivity, normalization, Chapman–Kolmogorov, heat PDE | `heatKernel`, `heatKernel_pos`, `heatKernel_integral`, `heatKernel_chapman_kolmogorov`, `heatKernel_backward_pde`, `heatKernel_forward_pde` | proved |
+| Ornstein–Uhlenbeck diffusion: normalization, backward & Fokker–Planck PDEs, stationary Gaussian | `ouKernel`, `ouKernel_integral`, `ouKernel_backward_pde`, `ouKernel_forward_pde`, `ouStationary`, `ouStationary_integral`, `ouStationary_fokker_planck` | proved |
 
 ## How the formal statements match the paper
 
@@ -112,13 +120,48 @@ theory of Kolmogorov (1931) over an arbitrary finite state space `n` (`[Fintype 
   ($\pi P(t) = \pi$ for all $t \ge 0$) by the algebraic balance equation $\pi Q = 0$, proving
   the forward direction via differentiation along the backward equation and the converse via
   right differentiation at $t = 0$.
+- **Continuous-state transition densities and Kolmogorov–Lindeberg moments (Chapter IV).**
+  `IsTransitionDensity p` formalizes a real-valued transition density $p(s, x, t, y) \ge 0$
+  ($s < t$) that is Lebesgue integrable in $y$, integrates to $1$, and satisfies the
+  Chapman–Kolmogorov integral equation $p(s, x, t, y) = \int p(s, x, r, z)\,p(r, z, t, y)\,dz$.
+  `IsDiffusionMoments p a b s x` captures Kolmogorov's local truncation conditions for every
+  $\delta > 0$: as $h \downarrow 0$, the tail $\frac{1}{h}\int_{|y-x|\ge\delta} p(s, x, s+h, y)\,dy
+  \to 0$, the truncated first moment converges to $a(s, x)$, and the truncated second moment
+  converges to $b(s, x)$ (with `IsDiffusionMoments.diffusion_nonneg` deducing $b(s, x) \ge 0$).
+- **Backward parabolic PDE (Chapter IV, First Differential Equation).** Expanding a bounded
+  continuous $g$ twice differentiable at $x$ with second-order Peano remainder on $\{|z - x| <
+  \delta\}$ and bounding the tail on $\{|z - x| \ge \delta\}$ yields the infinitesimal generator
+  limit `diffusion_generator_limit`. Combining this with the Chapman–Kolmogorov semigroup step
+  gives the time-homogeneous backward PDE `kolmogorov_backward_pde`, while a uniform second-order
+  Taylor remainder around $(s^+, x)$ gives the time-inhomogeneous backward parabolic PDE
+  `kolmogorov_backward_pde_inhomogeneous` and its equational form
+  `kolmogorov_backward_pde_inhomogeneous_eq_zero`:
+  $\partial_s u + a\,\partial_x u + \frac{1}{2} b\,\partial_{xx} u = 0$.
+- **Forward / Fokker–Planck parabolic PDE (Chapter IV, Second Differential Equation).** For any
+  compactly supported $C^2$ test function (`IsTestFunctionC2`), `kolmogorov_forward_weak` applies
+  Chapman–Kolmogorov, Fubini's theorem (`MeasureTheory.integral_integral_swap`), and dominated
+  convergence (`tendsto_integral_filter_of_dominated_convergence`) to differentiate
+  $\tau \mapsto \int p(s, x, \tau, y)\,\varphi(y)\,dy$. `fokker_planck_integration_by_parts`
+  integrates by parts twice to transfer the generator onto the formal adjoint
+  $-(a p)_y + \frac{1}{2}(b p)_{yy}$. `du_bois_reymond_c2` localizes continuous functions vanishing
+  against all $C^2_c$ test functions via the explicit polynomial bump
+  $\varphi(y) = (r^2 - (y - y_0)^2)^3_+$, yielding the pointwise Fokker–Planck PDE
+  `kolmogorov_forward_fokker_planck` and the end-to-end derivation
+  `kolmogorov_forward_fokker_planck_of_moments`.
+- **Canonical Chapter IV diffusions.** Using Mathlib's Gaussian integral
+  (`Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral`), the file verifies exact
+  positivity, normalization, Chapman–Kolmogorov convolution, and backward/forward heat PDEs for
+  the Brownian motion / heat kernel (`heatKernel`), as well as exact normalization, backward
+  Kolmogorov PDE, forward Fokker–Planck PDE, and stationary Gaussian invariant density
+  (`ouStationary`) solving $\partial_y(\theta y \pi) + \frac{\sigma^2}{2}\partial_{yy}\pi = 0$
+  for the Ornstein–Uhlenbeck process (`ouKernel`).
 
 ## To check
 
 - Exact chapter, section (`§`), and equation numbers in the 1931 *Mathematische Annalen* text
-  (vol. 104, pp. 415–458) for the finite-state Chapman–Kolmogorov, forward, and backward
-  equations, so that the result labels in `meta.yaml` can cite Kolmogorov's original numbering
-  directly.
+  (vol. 104, pp. 415–458) for both the finite-state (Chapter II) and continuous-state diffusion
+  (Chapter IV) equations, so that the result labels in `meta.yaml` can cite Kolmogorov's original
+  numbering directly.
 - Exact bibliographic details (translator name and issue/page numbers) for the 1938 Russian
   translation in *Uspekhi Matematicheskikh Nauk* and the 1992 English translation in
   *Selected Works of A. N. Kolmogorov*, Vol. II (Kluwer, 1992, pp. 62–108).

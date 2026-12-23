@@ -82,10 +82,43 @@ lean:
       decl: SovietLean.Chaplygin1903.symmetric_ball_omega_const
     - label: Dynamically symmetric ball (I₁ = I₂ = I₃) — exact contact-momentum evolution law
       decl: SovietLean.Chaplygin1903.symmetric_ball_contactMomentum_eq
+    - label: "§2–§3 — Borisov–Mamaev Hamiltonian equivalence H_BM(Δ^(-1/2) K, γ) = E"
+      decl: SovietLean.Chaplygin1903.borisovMamaevH_eq_kineticEnergy
+    - label: "§2–§3 — Exact algebraic defect between canonical e(3) Lie–Poisson field and rescaled Chaplygin field"
+      decl: SovietLean.Chaplygin1903.borisov_mamaev_defect_identity
+    - label: "§2–§3 — Exact coincidence with canonical e(3) Lie–Poisson field on zero-area level L · γ = 0"
+      decl: SovietLean.Chaplygin1903.chaplygin_rescaled_eq_e3_on_zero_area
+    - label: "§2–§3 — Borisov–Mamaev Hamiltonization on K · γ = 0 under dt = Δ(γ)^(1/2) dτ"
+      decl: SovietLean.Chaplygin1903.borisov_mamaev_hamiltonization
+    - label: "§2–§3 — Conservation of H_BM, ‖γ‖², L · γ, and Δ ‖L‖² under the canonical e(3) flow"
+      decl: SovietLean.Chaplygin1903.borisov_mamaev_integrals
+    - label: "§2–§3 — Liouville 6D volume preservation div_{(L, γ)} = 0 of the Borisov–Mamaev e(3) flow"
+      decl: SovietLean.Chaplygin1903.borisov_mamaev_div_zero
+    - label: "§3 — Standard sphero-conical coordinate inversion formulas on ‖K‖² = k²"
+      decl: SovietLean.Chaplygin1903.spheroConical_K_sq
+    - label: "§3 — Exact Vieta identity ∑ a_i K_i² = k²(a₁ + a₂ + a₃ - u₁ - u₂)"
+      decl: SovietLean.Chaplygin1903.spheroConical_weighted_K_sq
+    - label: "§3 — Equivalence of Chaplygin's R(γ, s) with sphero-conical coordinates of γ at poles I_i⁻¹"
+      decl: SovietLean.Chaplygin1903.chaplyginR_eq_spheroConical
+    - label: "§3 — Existence and interlacing D < J₁ < s₁ < J₂ < s₂ < J₃ of Chaplygin's sphero-conical roots"
+      decl: SovietLean.Chaplygin1903.chaplyginR_exists_roots
+    - label: "§3 — Exact Chaplygin sphero-conical inversion formulas for γ₁², γ₂², γ₃²"
+      decl: SovietLean.Chaplygin1903.chaplygin_spheroConical_gamma_sq
+    - label: "§3 — Exact factorization Δ(γ) = (I₁ I₂ I₃ / (J₁ J₂ J₃)) s₁ s₂ / ((s₁ - D)(s₂ - D))"
+      decl: SovietLean.Chaplygin1903.chaplyginDelta_spheroConical
+    - label: "§3 — Exact tangential eigenbasis A_γ⁻¹ v(s) = s⁻¹(v(s) - γ) on ‖γ‖² = 1"
+      decl: SovietLean.Chaplygin1903.chaplygin_eigenvec_contactInv
+    - label: "§3 — Simultaneous diagonalization of ‖K‖² = k² and 2E = h on K · γ = 0"
+      decl: SovietLean.Chaplygin1903.chaplygin_diagonalization
+    - label: "§3 — Birational equivalence Ψ_Chap(s⁻¹) = Φ_Chap(s) / s⁶ of genus-2 hyperelliptic polynomials"
+      decl: SovietLean.Chaplygin1903.chaplyginPoly5_inv
+    - label: "§3 — Chaplygin's separation of variables: (s₁ - s₂)² Δ(γ) (ds_r/dt)² = Φ_Chap(s_r)"
+      decl: SovietLean.Chaplygin1903.chaplygin_separation
+    - label: "§3 — Genus-2 hyperelliptic ODEs in rescaled time τ: (s₁ - s₂)² (ds_r/dτ)² = Φ_Chap(s_r)"
+      decl: SovietLean.Chaplygin1903.chaplygin_separation_rescaled
+    - label: "§3 — Abel–Jacobi holomorphic 1-form quadratures on the genus-2 hyperelliptic curve"
+      decl: SovietLean.Chaplygin1903.chaplygin_abel_jacobi_quadrature
 contributors: [Michal Shavit]
 help_wanted: >
   Add an open English translation produced directly from the public-domain 1903 Matematicheskii
-  Sbornik scan (vol. 24, no. 1, pp. 139–168). On the Lean side: formalize Chaplygin's §3
-  separation of variables in sphero-conical coordinates and reduction to genus-2 hyperelliptic
-  quadratures, as well as the Borisov–Mamaev Hamiltonization on the zero-area level K · γ = 0
-  via Chaplygin's reducing-multiplier time reparametrization dt = Δ(γ)^(1/2) dτ.
+  Sbornik scan (vol. 24, no. 1, pp. 139–168).
