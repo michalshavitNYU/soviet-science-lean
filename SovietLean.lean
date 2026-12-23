@@ -77,3 +77,11 @@ public import SovietLean.Logic.Matiyasevich1970Diophantine
 public import SovietLean.Mechanics.Pontryagin1956MaximumPrinciple
 public import SovietLean.Geometry.Alexandrov1938MixedDiscriminants
 public import SovietLean.NumberTheory.Vinogradov1937ThreePrimes
+public import SovietLean.Geometry.Pontryagin1934Duality
+public import SovietLean.Analysis.KreinMilman1940
+public import SovietLean.Analysis.Tikhonov1963Regularization
+public import SovietLean.NumberTheory.Linnik1941LargeSieve
+public import SovietLean.Logic.Markov1947WordProblem
+public import SovietLean.Turbulence.Zakharov1972Collapse
+public import SovietLean.HighEnergy.BPST1975Instanton
+public import SovietLean.Mechanics.Arnold1963Integrability

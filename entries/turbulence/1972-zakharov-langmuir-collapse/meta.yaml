@@ -1,0 +1,102 @@
+id: 1972-zakharov-langmuir-collapse
+subject: turbulence
+title_original: "Коллапс ленгмюровских волн"
+title_en: "Collapse of Langmuir waves"
+authors: [V. E. Zakharov]
+year: 1972
+language: ru
+source: "Zhurnal Eksperimental'noi i Teoreticheskoi Fiziki 62 (1972), no. 5, 1745–1759."
+summary: >
+  Introduces the coupled Zakharov equations for strong Langmuir plasma turbulence
+  (i ∂_t ψ + Δψ = n ψ, ∂_{tt} n - c_s² Δn = Δ(‖ψ‖²)), derives exact one-dimensional
+  subsonic bright Langmuir solitons trapped inside self-consistent ponderomotive
+  ion-density caverns (n = -2 η² sech²), establishes modulational instability of
+  uniform Langmuir waves (Ω² = k² (2 E₀² - k²) in the subsonic NLS limit and
+  (Ω² + k⁴)(Ω² + c_s² k²) = 2 E₀² k⁴ in the full coupled system), and proves the
+  Zakharov–Vlasov–Petrishchev–Talanov virial identity V''(t) = 8 H_NLS + 2(2 - d) ∫ ‖ψ‖⁴
+  yielding unconditional finite-time collapse of negative-energy Langmuir caverns
+  in dimensions d ≥ 2 together with the mass-preserving scaling trichotomy separating
+  stable 1D solitons from critical 2D and unconditionally unstable 3D collapse.
+existing_translations:
+  - "V. E. Zakharov, \"Collapse of Langmuir waves,\" Soviet Physics JETP 35 (1972), no. 5, 908–914."
+copyright:
+  status: in-copyright
+  note: >
+    Published in 1972 by V. E. Zakharov (1939–2023): still in copyright in Russia
+    (life + 70 years) and in the US (restored under URAA, 95 years from publication).
+    No translation is hosted here; the entry carries mathematical notes and a Lean 4
+    formalization only.
+translation:
+  status: none
+  translators: []
+  reviewed_by: []
+lean:
+  module: SovietLean.Turbulence.Zakharov1972Collapse
+  results:
+    - label: Exact intensity profile of the 1D subsonic Langmuir soliton (‖ψ‖² = 2(c_s² - v²) η² sech²)
+      decl: SovietLean.Zakharov1972.langmuirSoliton_normSq
+    - label: Exact 1D subsonic bright Langmuir soliton and ion cavern solve both coupled Zakharov PDEs everywhere in ℝ²
+      decl: SovietLean.Zakharov1972.langmuirSoliton_solves_zakharov
+    - label: Strict negativity and exact global minimum (-2 η²) of the ponderomotive ion-density cavern
+      decl: SovietLean.Zakharov1972.ionCavern_nonpos_and_min
+    - label: Soliton peak intensity and vanishing at the sonic threshold |v| = c_s (no supersonic solitons)
+      decl: SovietLean.Zakharov1972.langmuirSoliton_peak_and_sonic_limit
+    - label: Exact total plasmon number of the 1D Langmuir soliton (∫ ‖ψ‖² dx = 4 (c_s² - v²) η)
+      decl: SovietLean.Zakharov1972.langmuirSoliton_plasmon_number
+    - label: Static subsonic limit (c_s = 1, v = 0) solves the 1D focusing cubic NLS identically
+      decl: SovietLean.Zakharov1972.nls_soliton_solves_focusing_nls
+    - label: Hydrodynamic Zakharov ion equations imply the ion-acoustic wave equation (n_tt - c_s² Δn = Δ(‖ψ‖²))
+      decl: SovietLean.Zakharov1972.zakharov_hydro_implies_wave
+    - label: Exact pointwise Madelung / plasmon-number continuity equation in ℝ^d (∂_t(‖ψ‖²) + div(2 Im(ψ̄ ∇ψ)) = 0)
+      decl: SovietLean.Zakharov1972.nls_mass_continuity_pointwise
+    - label: 1D divergence-vanishing lemma via improper FTC for decaying fluxes
+      decl: SovietLean.Zakharov1972.integral_deriv_eq_zero_of_tendsto_zero
+    - label: Global conservation of total plasmon number (dN/dt = 0, N(t) = N(0))
+      decl: SovietLean.Zakharov1972.zakharov_plasmon_number_conserved
+    - label: Exact pointwise focusing cubic NLS energy continuity identity in ℝ^d
+      decl: SovietLean.Zakharov1972.nls_energy_continuity_pointwise
+    - label: Global conservation of the focusing cubic NLS Hamiltonian (H_NLS(t) = H_NLS(0))
+      decl: SovietLean.Zakharov1972.nls_hamiltonian_conserved
+    - label: Exact pointwise full coupled Zakharov energy continuity identity in ℝ^d
+      decl: SovietLean.Zakharov1972.zakharov_energy_continuity_pointwise
+    - label: Global conservation of the full coupled Zakharov Hamiltonian (H_Z(t) = H_Z(0))
+      decl: SovietLean.Zakharov1972.zakharov_energy_conserved
+    - label: Pointwise virial first-derivative identity in ℝ^d (V'(t) = 4 Im ∫ (x · ∇ψ) ψ̄ dx)
+      decl: SovietLean.Zakharov1972.virial_first_deriv_identity
+    - label: Pointwise virial second-derivative identity for general real potential W (V'' = 8 ∫ ‖∇ψ‖² - 4 ∫ (x · ∇W) ‖ψ‖²)
+      decl: SovietLean.Zakharov1972.virial_second_deriv_potential_pointwise
+    - label: Pointwise d-dimensional focusing cubic NLS virial second-derivative identity
+      decl: SovietLean.Zakharov1972.virial_second_deriv_identity
+    - label: Integrated Zakharov–Vlasov–Petrishchev–Talanov virial identity (V'' = 8 H_NLS + 2(2 - d) P ≤ 8 H_NLS for d ≥ 2)
+      decl: SovietLean.Zakharov1972.zakharov_virial_identity
+    - label: Pointwise ion-momentum virial identity for the full coupled Zakharov system in ℝ^d
+      decl: SovietLean.Zakharov1972.zakharov_full_virial_ion_pointwise
+    - label: Integrated full coupled Zakharov virial identity and inequality (V'' + M_ion' ≤ 4 d H_Z for d ≥ 2)
+      decl: SovietLean.Zakharov1972.zakharov_full_virial_identity
+    - label: Concave quadratic virial upper bound from V''(t) ≤ -c
+      decl: SovietLean.Zakharov1972.virial_quadratic_upper_bound
+    - label: Explicit quantitative collapse-time upper bound T ≤ (V'(0) + √(V'(0)² + 2 c V(0))) / c
+      decl: SovietLean.Zakharov1972.collapse_time_upper_bound
+    - label: Universal finite-time virial blow-up obstruction (no global nonnegative solution with V'' ≤ -c < 0)
+      decl: SovietLean.Zakharov1972.finite_time_collapse_of_second_deriv_le
+    - label: Zakharov finite-time collapse theorem in any dimension d ≥ 2 for negative-energy data (H_NLS < 0)
+      decl: SovietLean.Zakharov1972.zakharov_finite_time_collapse
+    - label: Exact Bochner-integral mass invariance and λ² / λ^d energy scaling under ψ_λ(x) = λ^(d/2) ψ(λ x) in ℝ^d
+      decl: SovietLean.Zakharov1972.nls_rescaling_integrals
+    - label: Dimension-dependent NLS scaling trichotomy (1D bounded below, 2D critical threshold, d ≥ 3 unbounded below)
+      decl: SovietLean.Zakharov1972.nls_scaling_trichotomy
+    - label: Uniform monochromatic Langmuir wave solves the focusing cubic NLS identically
+      decl: SovietLean.Zakharov1972.uniformLangmuirWave_solves_nls
+    - label: Exact first-order linearization of the focusing cubic NLS around the uniform Langmuir wave
+      decl: SovietLean.Zakharov1972.nls_linearization_about_uniform_wave
+    - label: Modulational (Benjamin–Feir / Zakharov) instability dispersion relation (Ω² = k² (2 E₀² - k²))
+      decl: SovietLean.Zakharov1972.modulational_instability_dispersion
+    - label: Exact modulational instability wavenumber band (0 < |k| < √2 E₀)
+      decl: SovietLean.Zakharov1972.modulational_instability_band_iff
+    - label: Maximum modulational growth rate Ω_max = E₀² attained uniquely at |k| = E₀
+      decl: SovietLean.Zakharov1972.modulational_instability_max_growth
+    - label: Full coupled Zakharov modulational dispersion quartic ((Ω² + k⁴)(Ω² + c_s² k²) = 2 E₀² k⁴)
+      decl: SovietLean.Zakharov1972.zakharov_full_modulational_dispersion
+    - label: Full coupled Zakharov modulational instability band (0 < |k| < √2 E₀ / c_s)
+      decl: SovietLean.Zakharov1972.zakharov_full_modulational_band_iff
+contributors: [Michal Shavit]

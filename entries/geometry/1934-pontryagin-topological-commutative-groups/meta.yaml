@@ -1,0 +1,107 @@
+id: 1934-pontryagin-topological-commutative-groups
+subject: geometry
+title_original: "The theory of topological commutative groups"
+title_en: "The theory of topological commutative groups"
+authors: [L. S. Pontryagin]
+year: 1934
+language: en
+source: >
+  Annals of Mathematics, Second Series, vol. 35, no. 2 (1934), pp. 361–388.
+summary: >
+  Lev Semyonovich Pontryagin's foundational paper establishing Pontryagin duality for topological
+  commutative groups, originally motivated by the Alexander–Pontryagin duality theorem in algebraic
+  topology. Pontryagin defines the character (dual) group of a topological abelian group as the
+  group of continuous homomorphisms into the circle group K = ℝ / ℤ ≅ S¹, equips it with the
+  compact-open topology, and proves the duality between discrete abelian groups and compact abelian
+  groups: the dual of a discrete abelian group is compact, the dual of a compact abelian group is
+  discrete, the canonical bidual evaluation map g ↦ (χ ↦ χ(g)) is an isomorphism, and subgroups
+  correspond bijectively to closed subgroups of the dual via annihilators H ↦ H^⊥ with
+  (H^⊥)^⊥ = H, H^⊥ ≅ (G / H)^, and G^ / H^⊥ ≅ H^. This formalization develops the general dual
+  group and canonical bidual evaluation map, compactness of the dual of any discrete abelian group,
+  complete finite abelian Pontryagin duality (character extension via divisibility of S¹,
+  |G^| = |G|, point separation, row and column orthogonality, bidual isomorphism, annihilator
+  duality and double annihilator theorem, Fourier inversion, and Plancherel–Parseval), and the
+  canonical compact–discrete duality between ℤ and S¹ via the classification of all continuous
+  characters of the circle.
+existing_translations: []
+copyright:
+  status: in-copyright
+  note: >
+    L. S. Pontryagin (1908–1988) published this paper in English in 1934. Because the author died
+    in 1988, the work remains under copyright in Russia (life + 70 years) and under applicable
+    copyright law. No scan or text reproduction is hosted here; the entry carries mathematical notes
+    and a Lean 4 formalization only.
+translation:
+  status: none
+  translators: []
+  reviewed_by: []
+lean:
+  module: SovietLean.Geometry.Pontryagin1934Duality
+  results:
+    - label: §1 — algebraic canonical bidual evaluation homomorphism G →* (Dual G →* S¹)
+      decl: SovietLean.Pontryagin1934.pontryaginEval
+    - label: §1 — canonical bidual homomorphism G →* Dual (Dual G)
+      decl: SovietLean.Pontryagin1934.pontryaginEvalDual
+    - label: §1 — continuous canonical bidual map G →ₜ* Dual (Dual G) for locally compact G
+      decl: SovietLean.Pontryagin1934.pontryaginEvalContinuous
+    - label: §1 — dual of a discrete commutative group equals algebraic characters
+      decl: SovietLean.Pontryagin1934.dualDiscreteEquiv
+    - label: §1 — Pontryagin's compactness theorem (dual of any discrete abelian group is compact)
+      decl: SovietLean.Pontryagin1934.dual_compact_of_discrete
+    - label: Finite case — finiteness of the character group of a finite commutative group
+      decl: SovietLean.Pontryagin1934.finite_charGroup
+    - label: "Finite case — exact count of character extensions equals subgroup index [G : H]"
+      decl: SovietLean.Pontryagin1934.natCard_char_extensions
+    - label: Finite case — every character on a subgroup H ≤ G extends to G
+      decl: SovietLean.Pontryagin1934.exists_char_extend
+    - label: Finite case — restriction of characters (G →* S¹) → (H →* S¹) is surjective
+      decl: SovietLean.Pontryagin1934.char_restrict_surjective
+    - label: Finite case — cardinality equality |G^| = |G|
+      decl: SovietLean.Pontryagin1934.card_dual_eq_card
+    - label: Finite case — sum of any nontrivial character over G vanishes
+      decl: SovietLean.Pontryagin1934.char_sum_eq_zero_of_ne_one
+    - label: Finite case — first (row) character orthogonality relation
+      decl: SovietLean.Pontryagin1934.char_orthogonality
+    - label: Finite case — characters separate points of a finite abelian group
+      decl: SovietLean.Pontryagin1934.exists_char_ne_one
+    - label: Finite case — canonical bidual evaluation map is bijective
+      decl: SovietLean.Pontryagin1934.finiteEval_bijective
+    - label: Finite case — Pontryagin bidual isomorphism G ≃* ((G →* S¹) →* S¹)
+      decl: SovietLean.Pontryagin1934.finite_pontryagin_duality
+    - label: Finite case — topological bidual isomorphism G ≃* Dual (Dual G) for finite discrete G
+      decl: SovietLean.Pontryagin1934.finite_pontryagin_duality_dual
+    - label: Finite case — second (column) character orthogonality relation
+      decl: SovietLean.Pontryagin1934.char_column_orthogonality
+    - label: Finite case — annihilator subgroup H^⊥ ≤ G^
+      decl: SovietLean.Pontryagin1934.annihilator
+    - label: Finite case — annihilator–quotient isomorphism H^⊥ ≃* (G / H)^
+      decl: SovietLean.Pontryagin1934.annihilator_equiv_quotient_dual
+    - label: Finite case — dual quotient–subgroup isomorphism (G^ / H^⊥) ≃* H^
+      decl: SovietLean.Pontryagin1934.dual_quotient_annihilator_equiv
+    - label: Finite case — annihilator cardinality identity |H| · |H^⊥| = |G|
+      decl: SovietLean.Pontryagin1934.annihilator_card_mul
+    - label: Finite case — Pontryagin's double annihilator theorem (H^⊥)^⊥ = H
+      decl: SovietLean.Pontryagin1934.double_annihilator_eq
+    - label: Finite case — discrete Fourier inversion theorem on finite abelian groups
+      decl: SovietLean.Pontryagin1934.finite_fourier_inversion
+    - label: Finite case — Parseval inner product identity on finite abelian groups
+      decl: SovietLean.Pontryagin1934.finite_parseval
+    - label: Finite case — Plancherel theorem on finite abelian groups
+      decl: SovietLean.Pontryagin1934.finite_plancherel
+    - label: §§1–2 — group isomorphism Dual ℤ ≃* S¹
+      decl: SovietLean.Pontryagin1934.dual_int_equiv_circle
+    - label: §§1–2 — homeomorphism Dual ℤ ≃ₜ S¹ in the compact-open topology
+      decl: SovietLean.Pontryagin1934.dual_int_homeomorph_circle
+    - label: §§1–2 — classification of continuous characters of S¹ (every χ is z ↦ z ^ n)
+      decl: SovietLean.Pontryagin1934.dual_circle_classification
+    - label: §§1–2 — group isomorphism Dual S¹ ≃* ℤ
+      decl: SovietLean.Pontryagin1934.dual_circle_equiv_int
+    - label: §§1–2 — Dual S¹ carries the discrete topology in the compact-open topology
+      decl: SovietLean.Pontryagin1934.dual_circle_discreteTopology
+    - label: §§1–2 — homeomorphism Dual S¹ ≃ₜ ℤ
+      decl: SovietLean.Pontryagin1934.dual_circle_homeomorph_int
+    - label: §§1–2 — compact–discrete Pontryagin biduality for ℤ
+      decl: SovietLean.Pontryagin1934.pontryagin_bidual_int
+    - label: §§1–2 — compact–discrete Pontryagin biduality for S¹
+      decl: SovietLean.Pontryagin1934.pontryagin_bidual_circle
+contributors: [Michal Shavit]

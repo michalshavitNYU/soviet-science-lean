@@ -1,0 +1,85 @@
+id: 1941-linnik-large-sieve
+subject: number-theory
+title_original: Большое решето
+title_en: The large sieve
+authors: [Yu. V. Linnik]
+year: 1941
+language: ru
+source: >-
+  Doklady Akademii Nauk SSSR 30 (1941), no. 4, 292–294.
+summary: >
+  The three-page paper introducing the Large Sieve method in analytic number theory. Motivated by
+  Vinogradov's hypothesis on the least quadratic nonresidue modulo a prime, Linnik develops a new
+  sieve principle capable of bounding the cardinality of a set of integers A ⊆ (M, M + N] that
+  avoids a growing number ω(p) of residue classes modulo primes p ≤ Q — far beyond the bounded-ω(p)
+  regime of Brun's sieve. Expressing residue-class variance through trigonometric polynomials at
+  rational points a/p, the method — later sharpened analytically by Rényi, Roth, Bombieri,
+  Davenport–Halberstam, Gallagher (1967), and Montgomery (1968) — yields the analytic large sieve
+  inequality ∑_r |S(α_r)|² ≤ (δ⁻¹ + π N) ∑ |a_n|² for δ-well-spaced frequencies, the Farey
+  inequality with constant Q² + π N, the arithmetic large sieve over prime and squarefree moduli,
+  and explicit Brun–Titchmarsh and twin-prime upper bounds.
+existing_translations: []
+copyright:
+  status: in-copyright
+  note: >-
+    Published in 1941; author Yu. V. Linnik (1915–1972) died in 1972, so the paper remains in
+    copyright (Russian term life + 70 years through 2042, and post-1930 publication in the US). No
+    translation is hosted here; the entry carries notes and Lean only.
+translation:
+  status: none
+  translators: []
+  reviewed_by: []
+lean:
+  module: SovietLean.NumberTheory.Linnik1941LargeSieve
+  results:
+    - label: Duality principle for finite complex bilinear forms (Δ ≥ 0)
+      decl: SovietLean.Linnik1941.large_sieve_duality
+    - label: Duality principle for nonempty finite index sets (automatic Δ ≥ 0)
+      decl: SovietLean.Linnik1941.large_sieve_duality_of_nonempty
+    - label: Gallagher's Sobolev inequality on intervals [x - δ/2, x + δ/2]
+      decl: SovietLean.Linnik1941.gallagher_sobolev_lemma
+    - label: Gallagher's L² Sobolev lemma for C¹ complex-valued functions
+      decl: SovietLean.Linnik1941.gallagher_sobolev_sq
+    - label: Exact orthogonality of additive characters ∫₀¹ e(k α) dα = [k = 0]
+      decl: SovietLean.Linnik1941.integral_e_int
+    - label: General Parseval identity for trigonometric polynomials on [0, 1]
+      decl: SovietLean.Linnik1941.expSum_parseval
+    - label: Frequency-shifted Parseval identity on [0, 1]
+      decl: SovietLean.Linnik1941.shifted_expSum_parseval
+    - label: Pairwise disjointness modulo 1 of intervals around δ-well-spaced points
+      decl: SovietLean.Linnik1941.wellSpaced_intervals_disjoint_mod_one
+    - label: Sum of periodic integrals over well-spaced intervals bounded by ∫₀¹ h(t) dt
+      decl: SovietLean.Linnik1941.sum_integral_wellSpaced_le
+    - label: Analytic Large Sieve inequality ∑ |S(α_r)|² ≤ (δ⁻¹ + π N) ∑ |a_n|²
+      decl: SovietLean.Linnik1941.analytic_large_sieve
+    - label: Dual Analytic Large Sieve inequality via finite bilinear duality
+      decl: SovietLean.Linnik1941.analytic_large_sieve_dual
+    - label: 1/Q² well-spacing modulo 1 of reduced Farey fractions a/q (1 ≤ q ≤ Q)
+      decl: SovietLean.Linnik1941.farey_wellSpaced
+    - label: Farey-fraction Large Sieve inequality with constant Q² + π N
+      decl: SovietLean.Linnik1941.large_sieve_farey
+    - label: Weighted finite Fourier Parseval identity on ℤ/qℤ
+      decl: SovietLean.Linnik1941.weighted_mod_fourier_parseval
+    - label: Exact prime residue-class variance identity on ℤ/pℤ
+      decl: SovietLean.Linnik1941.prime_residue_variance_identity
+    - label: Prime residue-class variance lower bound (ω / (p - ω)) |A|²
+      decl: SovietLean.Linnik1941.prime_residue_variance_lower_bound
+    - label: Montgomery's CRT multiplicative step E(A, p d) ≥ (ω / (p - ω)) E(A, d)
+      decl: SovietLean.Linnik1941.primitiveEnergy_mul_prime_ge
+    - label: Squarefree multiplicative lower bound on primitive energy E(A, q)
+      decl: SovietLean.Linnik1941.primitiveEnergy_squarefree_ge
+    - label: Linnik's Arithmetic Large Sieve — prime moduli
+      decl: SovietLean.Linnik1941.arithmetic_large_sieve_primes
+    - label: Full Squarefree-Moduli Arithmetic Large Sieve (Linnik / Montgomery)
+      decl: SovietLean.Linnik1941.arithmetic_large_sieve_squarefree
+    - label: Telescoping harmonic lower bound log(Q + 1) ≤ H_Q
+      decl: SovietLean.Linnik1941.log_add_one_le_harmonic
+    - label: Montgomery–Vaughan bound H_Q ≤ ∑_{q ≤ Q, μ²(q)=1} 1 / φ(q)
+      decl: SovietLean.Linnik1941.harmonic_le_sum_squarefree_inv_totient
+    - label: Large-sieve Brun–Titchmarsh bound for primes > Q in (M, M + N]
+      decl: SovietLean.Linnik1941.brun_titchmarsh_large_sieve_gt
+    - label: Large-sieve Brun–Titchmarsh upper bound π(M + N) - π(M) ≤ Q + (Q² + π N) / log(Q + 1)
+      decl: SovietLean.Linnik1941.brun_titchmarsh_large_sieve
+    - label: Large-sieve upper bound on twin primes in (M, M + N]
+      decl: SovietLean.Linnik1941.twin_primes_large_sieve
+contributors: [Michal Shavit]

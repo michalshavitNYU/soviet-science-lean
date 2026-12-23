@@ -1,0 +1,98 @@
+id: 1947-markov-word-problem-semigroups
+subject: logic
+title_original: О невозможности некоторых алгорифмов в теории ассоциативных систем
+title_en: On the impossibility of certain algorithms in the theory of associative systems
+authors: [A. A. Markov Jr.]
+year: 1947
+language: ru
+source: Doklady Akademii Nauk SSSR 55 (1947), no. 7, 587–590.
+summary: >
+  Independently and simultaneously with Emil Post (1947), A. A. Markov Jr. proves the
+  undecidability of Axel Thue's 1914 word problem for finitely presented semigroups ("associative
+  systems"): there exists a finite alphabet and a finite system of defining relations uᵢ ↔ vᵢ
+  such that no algorithm can decide whether two words represent the same element of the presented
+  associative system. The proof bridges directed computation and undirected semigroup equality via
+  the Post–Markov symmetrization lemma on deterministic configuration words, encodes an arbitrary
+  finite single-tape Turing machine into an explicit finite Thue system whose halting words all
+  collapse to a single canonical terminal word, and reduces the undecidable halting problem to
+  word equivalence in the resulting finitely presented monoid.
+existing_translations:
+  - >
+    "On the impossibility of certain algorithms in the theory of associative systems", Comptes
+    Rendus (Doklady) de l'Académie des Sciences de l'URSS 55 (1947), no. 7, 583–586 (simultaneous
+    English publication).
+copyright:
+  status: in-copyright
+  note: >
+    Author (A. A. Markov Jr., 1903–1979) died in 1979 and the paper was published in 1947: still
+    in copyright in Russia and the US. No translation is hosted here; the entry carries notes and
+    Lean only.
+translation:
+  status: none
+  translators: []
+  reviewed_by: []
+lean:
+  module: SovietLean.Logic.Markov1947WordProblem
+  results:
+    - label: § 1 — directed single-step rewriting in a finite Semi-Thue system
+      decl: SovietLean.Markov1947.Step
+    - label: § 1 — directed multi-step reachability in a Semi-Thue system
+      decl: SovietLean.Markov1947.Reaches
+    - label: § 1 — symmetric Thue equivalence (word equivalence in an associative system)
+      decl: SovietLean.Markov1947.ThueEquiv
+    - label: § 1 — characterization of Thue equivalence as EqvGen of directed Step
+      decl: SovietLean.Markov1947.thueEquiv_iff_eqvGen
+    - label: § 1 — Thue equivalence is an equivalence relation on words
+      decl: SovietLean.Markov1947.thueEquiv_equivalence
+    - label: § 1 — Thue equivalence is a two-sided monoid congruence on words
+      decl: SovietLean.Markov1947.thueEquiv_congruence
+    - label: § 1 — finitely presented monoid (associative system) PresentedMonoid S
+      decl: SovietLean.Markov1947.PresentedMonoid
+    - label: § 1 — equality in PresentedMonoid S coincides with ThueEquiv S
+      decl: SovietLean.Markov1947.presentedMonoid_mk_eq_iff
+    - label: § 1 — every defining rule holds as an identity in PresentedMonoid S
+      decl: SovietLean.Markov1947.presentedMonoid_rule_eq
+    - label: § 1 — universal property of PresentedMonoid S (lifting relation-respecting generator maps)
+      decl: SovietLean.Markov1947.presentedMonoid_lift
+    - label: § 1 — uniqueness of lifted monoid homomorphisms out of PresentedMonoid S
+      decl: SovietLean.Markov1947.presentedMonoid_lift_unique
+    - label: § 1 — bijective universal property equivalence for PresentedMonoid S
+      decl: SovietLean.Markov1947.presentedMonoid_liftEquiv
+    - label: Key bridge — general Deterministic Symmetrization Lemma (ReflTransGen R x h ↔ EqvGen R x h)
+      decl: SovietLean.Markov1947.deterministic_symmetrize_reaches_iff_eqvGen
+    - label: Key bridge — Post–Markov Symmetrization Lemma for Semi-Thue systems on an invariant domain
+      decl: SovietLean.Markov1947.semiThue_symmetrize_halt
+    - label: § 2 — valid configuration words with unique control symbol and boundary markers
+      decl: SovietLean.Markov1947.ValidWord
+    - label: § 2 — canonical terminal halting word [⊢, eraseR, ⊣]
+      decl: SovietLean.Markov1947.haltWord
+    - label: § 2 — initial-input word encoding for a finite Turing.TM0.Machine
+      decl: SovietLean.Markov1947.encodeInit
+    - label: § 2 — forward and backward invariance of ValidWord under Step (tmToThue M)
+      decl: SovietLean.Markov1947.tmToThue_step_valid_iff
+    - label: § 2 — determinism of Step (tmToThue M) on every ValidWord
+      decl: SovietLean.Markov1947.tmToThue_deterministic
+    - label: § 2 — terminality of haltWord in tmToThue M
+      decl: SovietLean.Markov1947.tmToThue_haltWord_terminal
+    - label: § 2 — exact directed simulation (TM0 halts on l iff tmToThue M reaches haltWord)
+      decl: SovietLean.Markov1947.tmToThue_simulation
+    - label: § 2 — Markov's Reduction Theorem (TM0 halts on l iff ThueEquiv to haltWord)
+      decl: SovietLean.Markov1947.tm_halts_iff_thueEquiv
+    - label: § 2 — algebraic reduction (TM0 halts on l iff equal to haltWord in PresentedMonoid)
+      decl: SovietLean.Markov1947.tm_halts_iff_presentedMonoid_eq
+    - label: Computability bridge — existence of a finite TM0.Machine with undecidable halting problem
+      decl: SovietLean.Markov1947.exists_undecidable_finite_tm0
+    - label: Main theorem — undecidability of fixed-target Thue equivalence (w ≈ w₀)
+      decl: SovietLean.Markov1947.markov_word_problem_fixed_target_undecidable
+    - label: Main theorem — Markov (1947) undecidability of the word problem for finite Thue systems
+      decl: SovietLean.Markov1947.markov_word_problem_undecidable
+    - label: Main theorem — undecidability of word equality in a finitely presented monoid
+      decl: SovietLean.Markov1947.markov_presentedMonoid_word_problem_undecidable
+    - label: Worked example — two-generator commutative presentation ⟨a, b | ab = ba⟩
+      decl: SovietLean.Markov1947.commSystem_comm
+contributors: [Michal Shavit]
+help_wanted: >
+  Formalize Markov's small-alphabet reduction (encoding any finite Thue system over a 2-letter
+  alphabet, as in Markov 1947 / Post 1947), Tseitin's explicit 7-relation semigroup with
+  undecidable word problem (1956), and Markov's 1951 impossibility theorem for nontrivial Markov
+  properties of finitely presented semigroups.

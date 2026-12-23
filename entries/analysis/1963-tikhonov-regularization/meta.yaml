@@ -1,0 +1,101 @@
+id: 1963-tikhonov-regularization
+subject: analysis
+title_original: О решении некорректно поставленных задач и методе регуляризации
+title_en: Solution of incorrectly formulated problems and the regularization method
+authors: [A. N. Tikhonov]
+year: 1963
+language: ru
+source: >
+  Doklady Akademii Nauk SSSR 151 (1963), no. 3, 501–504.
+summary: >
+  Introduces the variational regularization method (Tikhonov regularization) for solving
+  ill-posed linear operator equations A x = y by minimizing the smoothing functional
+  ‖A x - y‖² + α ‖x‖² (α > 0), establishes existence, uniqueness, and sharp continuous
+  dependence of the regularized solution x_α = (A* A + α I)⁻¹ A* y on the data y, and proves
+  convergence of x_{α(δ)}(y_δ) to the minimum-norm exact solution x† as noise δ → 0⁺ under
+  α(δ) → 0 and δ² / α(δ) → 0.
+existing_translations:
+  - "A. N. Tikhonov, \"Solution of incorrectly formulated problems and the regularization method\", Soviet Mathematics. Doklady 4 (1963), 1035–1038."
+copyright:
+  status: in-copyright
+  note: >
+    A. N. Tikhonov (1906–1993) died in 1993 and the paper was published in 1963: still in
+    copyright in Russia (life plus 70 years, plus 4 years for wartime work) and in the United
+    States. No translation is hosted here; the entry carries notes and Lean only.
+translation:
+  status: none
+  translators: []
+  reviewed_by: []
+lean:
+  module: SovietLean.Analysis.Tikhonov1963Regularization
+  results:
+    - label: Tikhonov smoothing functional M^α[x, y] = ‖A x − y‖² + α ‖x‖²
+      decl: SovietLean.Tikhonov1963.tikhonovFunctional
+    - label: Exact quadratic form of the normal operator A* A + α I
+      decl: SovietLean.Tikhonov1963.normalOp_inner_self
+    - label: Symmetry of the normal operator A* A + α I
+      decl: SovietLean.Tikhonov1963.normalOp_symmetric
+    - label: Coercivity of the normal operator — α ‖x‖² ≤ ⟪(A* A + α I) x, x⟫
+      decl: SovietLean.Tikhonov1963.normalOp_coercive
+    - label: Lax–Milgram coercivity of the normal bilinear form (α > 0)
+      decl: SovietLean.Tikhonov1963.normalBilin_isCoercive
+    - label: Continuous linear equivalence of the normal operator A* A + α I (α > 0)
+      decl: SovietLean.Tikhonov1963.normalOp_equiv
+    - label: Inverse normal operator bound ‖(A* A + α I)⁻¹ x‖ ≤ (1 / α) ‖x‖
+      decl: SovietLean.Tikhonov1963.normalOpEquiv_symm_norm_le
+    - label: Exact Euler–Lagrange normal equation (A* A + α I) x_α(y) = A* y
+      decl: SovietLean.Tikhonov1963.tikhonovSol_normal_eq
+    - label: Exact quadratic excess identity around the Tikhonov minimizer
+      decl: SovietLean.Tikhonov1963.tikhonovFunctional_excess
+    - label: Existence and uniqueness of the global Tikhonov minimizer (1963, §1)
+      decl: SovietLean.Tikhonov1963.tikhonov_unique_minimizer
+    - label: Automatic orthogonality of every Tikhonov solution to ker A
+      decl: SovietLean.Tikhonov1963.tikhonovSol_mem_ker_orthogonal
+    - label: Sharp data-perturbation stability ‖x_α(y₁) − x_α(y₂)‖ ≤ ‖y₁ − y₂‖ / (2√α)
+      decl: SovietLean.Tikhonov1963.tikhonov_stability_sharp
+    - label: Operator-norm bound ‖(A* A + α I)⁻¹ A*‖ ≤ 1 / (2√α)
+      decl: SovietLean.Tikhonov1963.tikhonovOperator_norm_le
+    - label: Contraction bound ‖A (A* A + α I)⁻¹ A*‖ ≤ 1
+      decl: SovietLean.Tikhonov1963.comp_tikhonovOperator_norm_le
+    - label: Characterization of minimum-norm solutions via (ker A)⊥
+      decl: SovietLean.Tikhonov1963.minNorm_solution_iff
+    - label: Uniqueness of the minimum-norm solution
+      decl: SovietLean.Tikhonov1963.minNorm_solution_unique
+    - label: Existence and uniqueness of the minimum-norm solution for y ∈ ran A
+      decl: SovietLean.Tikhonov1963.exists_minNorm_solution
+    - label: Uniform energy bounds ‖x_α(y)‖ ≤ ‖x†‖ and ‖A x_α(y) − y‖ ≤ √α ‖x†‖
+      decl: SovietLean.Tikhonov1963.tikhonovSol_norm_le_exact
+    - label: Uniform bias contraction ‖x_α(A u) − u‖ ≤ ‖u‖
+      decl: SovietLean.Tikhonov1963.tikhonovSol_error_le_norm
+    - label: Sharp source-condition convergence rate ‖x_α(A x†) − x†‖ ≤ (√α / 2) ‖w‖ for x† = A* w
+      decl: SovietLean.Tikhonov1963.tikhonov_source_condition_rate
+    - label: Hilbert-space duality (ran A*)⊥ = ker A
+      decl: SovietLean.Tikhonov1963.orthogonal_range_adjoint
+    - label: Density of ran A* in (ker A)⊥
+      decl: SovietLean.Tikhonov1963.topologicalClosure_range_adjoint
+    - label: General noiseless convergence x_α(A x†) → x† as α → 0⁺ for all x† ∈ (ker A)⊥
+      decl: SovietLean.Tikhonov1963.tikhonov_convergence_noiseless
+    - label: Tikhonov's noisy regularization convergence theorem under α(δ) → 0, δ² / α(δ) → 0 (1963, §2)
+      decl: SovietLean.Tikhonov1963.tikhonov_convergence_noisy
+    - label: Optimal O(√δ) convergence rate under source condition with α = c δ
+      decl: SovietLean.Tikhonov1963.tikhonov_optimal_rate
+    - label: Balanced optimal rate √(‖w‖ δ) at c = 1 / ‖w‖
+      decl: SovietLean.Tikhonov1963.tikhonov_optimal_rate_balanced
+    - label: Spectral action of Tikhonov regularization on a singular mode
+      decl: SovietLean.Tikhonov1963.tikhonov_singular_mode
+    - label: Finite-dimensional ridge regression / SVD filter formula
+      decl: SovietLean.Tikhonov1963.tikhonov_diagonal_filter
+    - label: Limit of the Tikhonov filter factor σ / (σ² + α) → σ⁻¹ as α → 0⁺ (σ ≠ 0)
+      decl: SovietLean.Tikhonov1963.tikhonovFilter_tendsto_inv
+    - label: Vanishing of the Tikhonov filter factor at σ = 0
+      decl: SovietLean.Tikhonov1963.tikhonovFilter_zero
+    - label: Uniform filter bound |σ / (σ² + α)| ≤ 1 / (2√α)
+      decl: SovietLean.Tikhonov1963.tikhonovFilter_abs_le
+    - label: Sharpness of the filter bound attained at σ = √α
+      decl: SovietLean.Tikhonov1963.tikhonovFilter_sqrt_eq
+contributors: [Michal Shavit]
+help_wanted: >
+  Extend the formalization to higher-order smoothing penalties ‖L x‖² (e.g. W^{1,2} Sobolev
+  stabilizers as in Tikhonov's 1963 integral-equation setting), a posteriori parameter choice
+  via Morozov's discrepancy principle (1966), Moore–Penrose pseudoinverse convergence on non-closed
+  ranges, and nonlinear Tikhonov regularization.

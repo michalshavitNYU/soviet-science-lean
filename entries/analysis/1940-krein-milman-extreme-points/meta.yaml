@@ -1,0 +1,78 @@
+id: 1940-krein-milman-extreme-points
+subject: analysis
+title_original: On extreme points of regular convex sets
+title_en: On extreme points of regular convex sets
+authors: [M. G. Krein, D. P. Milman]
+year: 1940
+language: en
+source: Studia Mathematica 9 (1940), 133–138.
+summary: >
+  Proves that every weak-*-compact convex ("regularly convex") subset of the dual of a Banach
+  space is the weak-* closed convex hull of its extreme points—a principle subsequently
+  generalized to all locally convex Hausdorff topological vector spaces as the Krein–Milman
+  theorem. This entry formalizes the Krein–Milman theorem and support-face extreme-point
+  existence (including the weak-* dual unit ball specialization), Bauer's maximum principle for
+  upper semicontinuous convex functions, D. P. Milman's (1947) partial converse and minimality
+  of the closure of extreme points, explicit extreme-point characterizations for the standard
+  simplex, hypercube, ℓ¹ unit ball, and Hilbert unit ball, and the classic corollary that c₀ is
+  not isometrically isomorphic to the strong dual of any real normed space.
+copyright:
+  status: in-copyright
+  note: >
+    M. G. Krein died in 1989 and D. P. Milman died in 1982; the paper was published in 1940
+    in English in Studia Mathematica. It remains in copyright under life + 70 years and US
+    copyright law. No full text or scan is hosted here; the entry carries notes and Lean only.
+translation:
+  status: none
+  translators: []
+  reviewed_by: []
+lean:
+  module: SovietLean.Analysis.KreinMilman1940
+  results:
+    - label: Krein–Milman existence of extreme points for nonempty compact sets
+      decl: SovietLean.KreinMilman1940.krein_milman_exists_extremePoint
+    - label: Maximizing face of a continuous linear functional is an extreme subset
+      decl: SovietLean.KreinMilman1940.isExtreme_maximizingFace_linear
+    - label: Support-face extreme-point existence (maximum of a continuous linear functional)
+      decl: SovietLean.KreinMilman1940.exists_extremePoint_maximizing_linear
+    - label: Support-face extreme-point existence (minimum of a continuous linear functional)
+      decl: SovietLean.KreinMilman1940.exists_extremePoint_minimizing_linear
+    - label: Krein–Milman theorem (compact convex set = closed convex hull of extreme points)
+      decl: SovietLean.KreinMilman1940.krein_milman_theorem
+    - label: Weak-* Krein–Milman theorem for the closed unit ball of a dual normed space
+      decl: SovietLean.KreinMilman1940.krein_milman_weakStar_unitBall
+    - label: Existence of extreme points in the closed unit ball of any strong dual space
+      decl: SovietLean.KreinMilman1940.strongDual_closedBall_extremePoints_nonempty
+    - label: Extreme points of a nontrivial dual unit ball lie on the unit sphere
+      decl: SovietLean.KreinMilman1940.strongDual_closedBall_extremePoint_norm_eq_one
+    - label: Maximizing set of a convex function is an extreme subset
+      decl: SovietLean.KreinMilman1940.isExtreme_maximizingFace_convex
+    - label: Bauer maximum principle (upper semicontinuous convex functions)
+      decl: SovietLean.KreinMilman1940.bauer_maximum_principle_usc
+    - label: Bauer maximum principle (continuous convex functions)
+      decl: SovietLean.KreinMilman1940.bauer_maximum_principle
+    - label: Compactness of the convex hull of two compact convex sets
+      decl: SovietLean.KreinMilman1940.isCompact_convexHull_union
+    - label: Compactness of the convex hull of finitely many compact convex sets
+      decl: SovietLean.KreinMilman1940.isCompact_convexHull_biUnion
+    - label: Milman's partial converse (1947) — extreme points lie in the closure of any generating set
+      decl: SovietLean.KreinMilman1940.milman_converse
+    - label: Minimality of the closure of extreme points among closed generating subsets
+      decl: SovietLean.KreinMilman1940.extremePoints_closure_isLeast
+    - label: Extreme points of the standard probability simplex Δₙ
+      decl: SovietLean.KreinMilman1940.extremePoints_stdSimplex
+    - label: Extreme points of a closed real interval [a, b]
+      decl: SovietLean.KreinMilman1940.extremePoints_Icc
+    - label: Extreme points of the hypercube [-1, 1]ⁿ (ℓ∞ unit ball)
+      decl: SovietLean.KreinMilman1940.extremePoints_linfty_ball
+    - label: Extreme points of the ℓ¹(Fin n) closed unit ball (n > 0)
+      decl: SovietLean.KreinMilman1940.extremePoints_l1_ball
+    - label: Extreme points of the closed unit ball of a nontrivial real inner product space
+      decl: SovietLean.KreinMilman1940.extremePoints_hilbert_closedBall
+    - label: Elements of c₀ = C₀(ℕ, ℝ) are real sequences converging to 0
+      decl: SovietLean.KreinMilman1940.c0_tendsto_zero
+    - label: Closed unit ball of c₀ has no extreme points
+      decl: SovietLean.KreinMilman1940.c0_unitBall_no_extremePoints
+    - label: Krein–Milman non-dualizability theorem — c₀ is not isometrically a strong dual
+      decl: SovietLean.KreinMilman1940.c0_not_isometric_strongDual
+contributors: [Michal Shavit]

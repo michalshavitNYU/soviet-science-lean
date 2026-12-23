@@ -1,0 +1,117 @@
+id: 1975-bpst-yang-mills-instanton
+subject: high-energy
+title_original: "Pseudoparticle solutions of the Yang-Mills equations"
+title_en: "Pseudoparticle solutions of the Yang–Mills equations"
+authors: [A. A. Belavin, A. M. Polyakov, A. S. Schwartz, Yu. S. Tyupkin]
+year: 1975
+language: en
+source: "Physics Letters B 59 (1975), no. 1, 85–87."
+summary: >
+  Landmark 1975 Physics Letters B paper discovering the BPST SU(2) Yang–Mills instanton
+  ("pseudoparticle") on four-dimensional Euclidean space ℝ⁴, establishing the self-dual
+  Bogomolny action lower bound S_YM ≥ 8π² |Q| via the Pontryagin topological charge Q, showing
+  that self-duality (*F = F) implies the full second-order nonlinear Yang–Mills field equations
+  via the Bianchi identity, and exhibiting the explicit finite-action 5-parameter instanton
+  solution with exact action S_YM = 8π² and unit topological charge Q = 1. Formalized in Lean 4
+  across five parts: 4D Levi-Civita and 't Hooft symbols (η, η̄) with full self-duality and
+  SU(2) commutator algebra; 4D Euclidean Hodge dual, pointwise and global Bogomolny bounds and
+  saturation equivalences; differential and dual Bianchi identities and self-duality ⇒ Yang–Mills;
+  the explicit BPST 1-instanton with genuine partial-derivative curvature, Lorenz gauge, exact
+  4D Lebesgue integration yielding S_YM = 8π² and Q = 1, and 5-parameter moduli invariance; and the
+  companion anti-instanton (*F = -F, S_YM = 8π², Q = -1).
+existing_translations: []
+copyright:
+  status: in-copyright
+  note: >
+    Published in 1975 in English (Physics Letters B 59, no. 1, 85–87) by A. A. Belavin (b. 1942),
+    A. M. Polyakov (b. 1945), A. S. Schwartz (b. 1934), and Yu. S. Tyupkin (1941–2017): still in
+    copyright in Russia (life + 70 years) and in the United States. No text or translation is hosted
+    here; the entry carries mathematical notes and a Lean 4 formalization only.
+translation:
+  status: none
+  translators: []
+  reviewed_by: []
+lean:
+  module: SovietLean.HighEnergy.BPST1975Instanton
+  results:
+    - label: Jacobi identity for the 𝔰𝔲(2) ≅ ℝ³ cross-product Lie bracket
+      decl: SovietLean.BPST1975.cross3_jacobi
+    - label: Normalization ε_{0123} = 1 of the 4D Euclidean Levi-Civita tensor
+      decl: SovietLean.BPST1975.leviCivita4_0123
+    - label: Double contraction of 4D Levi-Civita tensors ∑_{ρ,σ} ε_{μνρσ} ε_{ρσαβ} = 2(δ_{μα}δ_{νβ} - δ_{μβ}δ_{να})
+      decl: SovietLean.BPST1975.leviCivita4_double_contract
+    - label: Self-duality of the 't Hooft symbol η ((1/2) ∑_{ρ,σ} ε_{μνρσ} η^a_{ρσ} = η^a_{μν})
+      decl: SovietLean.BPST1975.eta_selfDual
+    - label: Anti-self-duality of the 't Hooft symbol η̄ ((1/2) ∑_{ρ,σ} ε_{μνρσ} η̄^a_{ρσ} = -η̄^a_{μν})
+      decl: SovietLean.BPST1975.etaBar_antiSelfDual
+    - label: "'t Hooft color contraction identity ∑_a η^a_{μν} η^a_{ρσ} = δ_{μρ}δ_{νσ} - δ_{μσ}δ_{νρ} + ε_{μνρσ}"
+      decl: SovietLean.BPST1975.eta_contract_color
+    - label: "'t Hooft SU(2) commutator identity for η"
+      decl: SovietLean.BPST1975.eta_cross_identity
+    - label: "'t Hooft SU(2) commutator identity for η̄"
+      decl: SovietLean.BPST1975.etaBar_cross_identity
+    - label: Sum of squares of the 't Hooft symbol ∑_{a,μ,ν} (η^a_{μν})² = 12
+      decl: SovietLean.BPST1975.eta_sum_sq
+    - label: 4D Euclidean Hodge dual involution **F = F on antisymmetric 2-forms
+      decl: SovietLean.BPST1975.hodgeDual_involutive
+    - label: 4D Euclidean Hodge dual L² isometry ∑_{μ,ν} (*F)_{μν}·(*F)_{μν} = ∑_{μ,ν} F_{μν}·F_{μν}
+      decl: SovietLean.BPST1975.hodgeDual_normSq
+    - label: Pointwise BPST Bogomolny identity (self-dual form) ymDensity F = (1/8) ∑ ‖F - *F‖² + topDensity F
+      decl: SovietLean.BPST1975.bpst_bogomolny_identity
+    - label: Pointwise BPST Bogomolny identity (anti-self-dual form) ymDensity F = (1/8) ∑ ‖F + *F‖² - topDensity F
+      decl: SovietLean.BPST1975.bpst_bogomolny_identity_anti
+    - label: Pointwise BPST Bogomolny density bound |topDensity F| ≤ ymDensity F
+      decl: SovietLean.BPST1975.bpst_density_bound
+    - label: Pointwise saturation equivalence ymDensity F = topDensity F ↔ *F = F
+      decl: SovietLean.BPST1975.bpst_density_eq_topDensity_iff
+    - label: Pointwise anti-self-dual saturation equivalence ymDensity F = -topDensity F ↔ *F = -F
+      decl: SovietLean.BPST1975.bpst_density_eq_neg_topDensity_iff
+    - label: Global BPST Bogomolny action bound 8π² |Q[F]| ≤ S_YM[F] on ℝ⁴
+      decl: SovietLean.BPST1975.bpst_action_bound
+    - label: Global self-dual saturation equivalence S_YM[F] = 8π² Q[F] ↔ ∀ x, *F(x) = F(x)
+      decl: SovietLean.BPST1975.bpst_action_eq_iff_selfDual
+    - label: Global anti-self-dual saturation equivalence S_YM[F] = -8π² Q[F] ↔ ∀ x, *F(x) = -F(x)
+      decl: SovietLean.BPST1975.bpst_action_eq_iff_antiSelfDual
+    - label: Differential Bianchi identity D_ρ F_{μν} + D_μ F_{νρ} + D_ν F_{ρμ} = 0 for any C² SU(2) connection
+      decl: SovietLean.BPST1975.yangMills_bianchi_identity
+    - label: Dual Bianchi identity ∑_μ D_μ (*F)_{μν} = 0 for any C² SU(2) connection
+      decl: SovietLean.BPST1975.yangMills_dual_bianchi
+    - label: Self-duality (*F = F) implies the full second-order nonlinear Yang–Mills field equations ∑_μ D_μ F_{μν} = 0
+      decl: SovietLean.BPST1975.selfDual_implies_yangMills
+    - label: Anti-self-duality (*F = -F) implies the full second-order nonlinear Yang–Mills field equations ∑_μ D_μ F_{μν} = 0
+      decl: SovietLean.BPST1975.antiSelfDual_implies_yangMills
+    - label: Lorenz (Landau) gauge condition ∑_μ ∂_μ A_μ = 0 for the regular-gauge BPST 1-instanton
+      decl: SovietLean.BPST1975.bpst_instanton_lorenz_gauge
+    - label: Exact BPST 1-instanton curvature F^a_{μν}(x) = -4 ρ² η^a_{μν} / (‖x‖² + ρ²)² via genuine partial derivatives
+      decl: SovietLean.BPST1975.bpst_instanton_curvature
+    - label: Everywhere self-duality (*F = F) of the explicit BPST 1-instanton
+      decl: SovietLean.BPST1975.bpst_instanton_selfDual
+    - label: Explicit BPST 1-instanton solves the full second-order nonlinear Yang–Mills equations ∑_μ D_μ F_{μν} = 0
+      decl: SovietLean.BPST1975.bpst_instanton_solves_yangMills
+    - label: Exact BPST 1-instanton action density ymDensity F(x) = 48 ρ⁴ / (‖x‖² + ρ²)⁴
+      decl: SovietLean.BPST1975.bpst_instanton_ymDensity
+    - label: Exact BPST 1-instanton topological density topDensity F(x) = 48 ρ⁴ / (‖x‖² + ρ²)⁴
+      decl: SovietLean.BPST1975.bpst_instanton_topDensity
+    - label: Exact 4D Euclidean integral ∫_{ℝ⁴} 1 / (‖x‖² + a)⁴ dx = π² / (6 a²)
+      decl: SovietLean.BPST1975.integral_bpst_profile
+    - label: Exact BPST 1-instanton Euclidean Yang–Mills action S_YM = 8π² (independent of scale ρ ≠ 0)
+      decl: SovietLean.BPST1975.bpst_instanton_action
+    - label: Exact BPST 1-instanton unit topological charge Q = 1 (independent of scale ρ ≠ 0)
+      decl: SovietLean.BPST1975.bpst_instanton_topologicalCharge
+    - label: Exact Bogomolny saturation S_YM = 8π² |Q| for the BPST 1-instanton
+      decl: SovietLean.BPST1975.bpst_instanton_saturates_bogomolny
+    - label: 5-parameter moduli invariance of BPST 1-instanton action S_YM = 8π² across all centers x₀ ∈ ℝ⁴ and scales ρ ≠ 0
+      decl: SovietLean.BPST1975.bpst_instanton_at_action
+    - label: 5-parameter moduli invariance of BPST 1-instanton topological charge Q = 1 across all centers x₀ ∈ ℝ⁴ and scales ρ ≠ 0
+      decl: SovietLean.BPST1975.bpst_instanton_at_topologicalCharge
+    - label: Exact curvature F̄^a_{μν}(x) = -4 ρ² η̄^a_{μν} / (‖x‖² + ρ²)² of the BPST 1-anti-instanton
+      decl: SovietLean.BPST1975.bpst_antiInstanton_curvature
+    - label: Everywhere anti-self-duality (*F̄ = -F̄) of the BPST 1-anti-instanton
+      decl: SovietLean.BPST1975.bpst_antiInstanton_antiSelfDual
+    - label: BPST 1-anti-instanton solves the full second-order nonlinear Yang–Mills equations
+      decl: SovietLean.BPST1975.bpst_antiInstanton_solves_yangMills
+    - label: Exact BPST 1-anti-instanton Yang–Mills action S_YM = 8π²
+      decl: SovietLean.BPST1975.bpst_antiInstanton_action
+    - label: Exact BPST 1-anti-instanton topological charge Q = -1
+      decl: SovietLean.BPST1975.bpst_antiInstanton_topologicalCharge
+contributors: [Michal Shavit]

@@ -1,0 +1,106 @@
+id: 1963-arnold-small-denominators
+subject: mechanics
+title_original: "Малые знаменатели и проблемы устойчивости движения в классической и небесной механике"
+title_en: "Small denominators and problems of stability of motion in classical and celestial mechanics"
+authors: [V. I. Arnold]
+year: 1963
+language: ru
+source: >
+  V. I. Arnold, "Малые знаменатели и проблемы устойчивости движения в классической и небесной
+  механике" [Small denominators and problems of stability of motion in classical and celestial
+  mechanics], Uspekhi Matematicheskikh Nauk 18 (1963), no. 6(114), 91–192.
+links:
+  - https://doi.org/10.1070/RM1963v018n06ABEH001143
+summary: >
+  Monumental 1963 Uspekhi survey developing KAM theory and establishing the modern geometric
+  foundations of Liouville–Arnold integrability in classical Hamiltonian mechanics. Formalizes
+  canonical symplectic geometry and Sp(2n) (including Liouville's unit-determinant theorem),
+  the Poisson Lie–Leibniz algebra and Jacobi identity, Liouville's divergence-free flow theorem,
+  Lagrangian subspaces and the Liouville–Arnold involutivity theorem, Arnold's topological
+  classification of compact connected abelian quotients ℝⁿ / Γ ≃ 𝕋ⁿ via full-rank discrete
+  lattices, Kronecker–Weyl ergodicity of non-resonant quasi-periodic torus flows, and canonical
+  action–angle coordinates for integrable n-DOF harmonic oscillators.
+existing_translations:
+  - >
+    V. I. Arnold, "Small denominators and problems of stability of motion in classical and
+    celestial mechanics", Russian Mathematical Surveys 18 (1963), no. 6, 85–191.
+  - >
+    V. I. Arnold, Mathematical Methods of Classical Mechanics, Chapter 10 (§§49–50) and
+    Appendix 8 (Springer, 1978/1989) (classic textbook exposition of Liouville–Arnold
+    integrability, invariant tori, and action–angle variables).
+copyright:
+  status: in-copyright
+  note: >
+    Published in 1963 by V. I. Arnold (1937–2010): still in copyright in Russia (life + 70
+    years) and in the United States. No translation is hosted here; the entry carries
+    mathematical notes and a Lean 4 formalization only.
+translation:
+  status: none
+  translators: []
+  reviewed_by: []
+lean:
+  module: SovietLean.Mechanics.Arnold1963Integrability
+  results:
+    - label: Symplectic matrix Jᵀ = -J, J² = -I, and det J = 1
+      decl: SovietLean.Arnold1963.sympJ_det
+    - label: Antisymmetry of the canonical symplectic bilinear form ω(u, v) = -ω(v, u)
+      decl: SovietLean.Arnold1963.sympForm_antisymm
+    - label: Nondegeneracy of the canonical symplectic form ω
+      decl: SovietLean.Arnold1963.sympForm_nondegenerate
+    - label: Group closure of Sp(2n) under multiplication, transpose, and inversion
+      decl: SovietLean.Arnold1963.isSymplecticMatrix_transpose
+    - label: Liouville orientation & volume preservation — det M = 1 for every M ∈ Sp(2n)
+      decl: SovietLean.Arnold1963.isSymplecticMatrix_det_eq_one
+    - label: Antisymmetry of the canonical Poisson bracket {F, G} = -{G, F}
+      decl: SovietLean.Arnold1963.poissonBracket_antisymm
+    - label: Leibniz derivation rule {F, G · H} = G · {F, H} + {F, G} · H
+      decl: SovietLean.Arnold1963.poissonBracket_mul
+    - label: Jacobi identity {F, {G, H}} + {G, {H, F}} + {H, {F, G}} = 0 for C² observables
+      decl: SovietLean.Arnold1963.poissonBracket_jacobi
+    - label: Time evolution d/dt F(z(t)) = {F, H}(z(t)) along Hamiltonian trajectories
+      decl: SovietLean.Arnold1963.hamFlow_deriv_eq_poisson
+    - label: Conservation of Hamiltonian energy H(z(t)) = H(z(0))
+      decl: SovietLean.Arnold1963.hamFlow_energy_conserved
+    - label: First-integral characterization — F conserved along z iff {F, H}(z(t)) = 0
+      decl: SovietLean.Arnold1963.firstIntegral_iff_poisson_zero
+    - label: Liouville's theorem — every C² Hamiltonian vector field is divergence-free (div X_H = 0)
+      decl: SovietLean.Arnold1963.hamVec_div_zero
+    - label: Symplectic orthogonal dimension theorem dim W + dim Wᗮ = 2n
+      decl: SovietLean.Arnold1963.finrank_sympOrthogonal
+    - label: Maximal isotropic dimension bound dim W ≤ n
+      decl: SovietLean.Arnold1963.isIsotropic_finrank_le
+    - label: Lagrangian subspace characterization IsLagrangian W ↔ Wᗮ = W
+      decl: SovietLean.Arnold1963.isLagrangian_iff_eq_sympOrthogonal
+    - label: Liouville–Arnold involutivity theorem — n commuting integrals span an n-dimensional Lagrangian tangent space
+      decl: SovietLean.Arnold1963.involution_spans_lagrangian
+    - label: Arnold's discrete-subgroup lemma — every discrete subgroup Γ ≤ ℝⁿ is a free lattice of rank k ≤ n
+      decl: SovietLean.Arnold1963.discrete_addSubgroup_free_basis
+    - label: Compact quotient ℝⁿ / Γ ⇒ Γ is a full-rank lattice (k = n)
+      decl: SovietLean.Arnold1963.compact_quotient_full_rank
+    - label: Arnold's invariant-torus classification — topological group isomorphism ℝⁿ / Γ ≃ₜ 𝕋ⁿ
+      decl: SovietLean.Arnold1963.arnold_torus_homeomorph
+    - label: Converse — any full-rank lattice Γ ≤ ℝⁿ has compact quotient ℝⁿ / Γ
+      decl: SovietLean.Arnold1963.full_rank_lattice_compact_quotient
+    - label: Quasi-periodic linear flow θ(t) = θ₀ + t ω (mod ℤⁿ) on the invariant n-torus 𝕋ⁿ
+      decl: SovietLean.Arnold1963.torus_quasiperiodic_flow
+    - label: Kronecker–Weyl ergodicity — Birkhoff time average equals space average for non-resonant torus flows
+      decl: SovietLean.Arnold1963.nonresonant_time_average_eq_space_average
+    - label: Pairwise involutivity {H_i, H_j} = 0 of the n mode energies of an n-DOF harmonic oscillator
+      decl: SovietLean.Arnold1963.harmonicModeH_involution
+    - label: Exact Fréchet derivative of the action–angle coordinate map (θ, I) ↦ (q, p)
+      decl: SovietLean.Arnold1963.actionAngleMap_hasFDerivAt
+    - label: Symplecticity of the action–angle Jacobian DΦᵀ J DΦ = J
+      decl: SovietLean.Arnold1963.actionAngle_isSymplecticMatrix
+    - label: Volume preservation det DΦ = 1 (dp ∧ dq = dI ∧ dθ) for action–angle coordinates
+      decl: SovietLean.Arnold1963.actionAngle_jacobian_det_eq_one
+    - label: Hamiltonian reduction H(Φ(θ, I)) = ∑ ω_i I_i depending only on actions I
+      decl: SovietLean.Arnold1963.actionAngle_hamiltonian
+    - label: Canonical action–angle flow — I_i' = 0, θ_i' = ω_i and exact pushforward to harmonic-oscillator trajectories
+      decl: SovietLean.Arnold1963.action_angle_canonical
+contributors: [Michal Shavit]
+help_wanted: >
+  Formalize the global Liouville–Arnold theorem on an abstract 2n-dimensional symplectic
+  manifold (constructing the free transitive ℝⁿ-action on compact connected regular level sets
+  M_c via commuting Hamiltonian flows and the local symplectic action–angle chart via Poincaré's
+  lemma on the Lagrangian fibration), as well as the quantitative KAM small-denominator iteration
+  and Diophantine persistence of invariant tori under small analytic perturbations.
