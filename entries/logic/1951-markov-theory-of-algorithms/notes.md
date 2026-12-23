@@ -65,10 +65,10 @@ $\mathfrak{C}$ outputs $v$.
 ## What the Lean file proves
 
 The Lean file `SovietLean/Logic/Markov1951Algorithms.lean` formalizes Markov's normal
-algorithms, their structural properties, the full bidirectional Composition Theorem, and several
-canonical examples. Every definition is computable and every theorem is proved with zero `sorry` and only standard
-Lean axioms (in fact every theorem except `constAlg_computes` uses at most `propext` and
-`Quot.sound`).
+algorithms, their structural properties, the full bidirectional Composition Theorem (1951, § 3),
+Markov's Branching and Iteration combination theorems (1954, Ch. III), Markov's Universal Normal
+Algorithm Theorem (1954, Ch. IV, Theorem 1), and several canonical examples. Every definition is
+computable and every theorem is proved with zero `sorry` and only standard Lean axioms.
 
 | Paper | Lean | Status |
 |---|---|---|
@@ -87,7 +87,10 @@ Lean axioms (in fact every theorem except `constAlg_computes` uses at most `prop
 | Canonical example: unary addition (`|^m + |^n ↦ |^(m + n)`) | `unaryAddAlg`, `unaryAddAlg_computes` | proved |
 | Canonical example: unary doubling (`|^n ↦ |^(2n)` in `n + 2` steps) | `unaryDoubleAlg`, `unaryDoubleAlg_evaluatesTo`, `unaryDoubleAlg_computes` | proved |
 | Composition example: unary quadrupling (`composeAlg` of doubling) | `unaryQuadAlg`, `unaryQuadAlg_computes` | proved |
-| Branching combination, universal normal algorithm, Turing equivalence (1954) | — | open |
+| 1954 Ch. III: branching / conditional combination (`C(w) = [] → A(w)`, else `B(w)`) | `BranchAux`, `branchAlg`, `branchAlg_iff`, `branchAlg_true_iff`, `branchAlg_false_iff`, `branchAlg_diverges_of_test`, `branchAlg_iff_of_complete` | proved |
+| 1954 Ch. III: iteration / while-loop combination (`while C(w) ≠ [] do w := A(w)`) | `IterComputes`, `iterComputes_unique`, `IterAux`, `iterAlg`, `iterAlg_iff_any`, `iterAlg_iff`, `iterAlg_iff_of_complete` | proved |
+| 1954 Ch. IV, Thm. 1: canonical transcription & universal normal algorithm | `UnivCtrl`, `UnivAlpha`, `encodeAlg`, `encodeInput`, `universalAlg`, `universalAlg_iff_any`, `universalAlg_iff`, `universalAlg_iff_of_complete` | proved |
+| Equivalence with Turing machines or partial recursive functions (1954 Ch. V–VI) | — | open |
 
 How the formal statements match the paper:
 
@@ -123,6 +126,30 @@ How the formal statements match the paper:
      since every rule in Groups 1–5 requires at least one auxiliary symbol.
   Both directions of the strong equivalence $\mathfrak{C}(w) \simeq \mathfrak{B}(\mathfrak{A}(w))$
   follow cleanly by structural simulation and strong induction on the step count (`composeAlg_iff`).
+- **Branching and iteration combinations (`branchAlg`, `iterAlg`).** Both constructions duplicate
+  the input word `w.map Sum.inl` into a preserved copy (`saveLetter`) and a working copy for the
+  test algorithm `C` (`cLetter`) using left-moving letter couriers (`carry a`), simulate `C`
+  framed next to the saved copy via the general framing lemma `stepApply?_encAlg_frame`, and
+  inspect whether `C`'s output is empty via `checkC`. In `branchAlg`, empty output sweeps `toA`
+  across `saveLetter` to run `A`, while nonempty output erases the remaining `cLetter`s via
+  `eraseB` and sweeps `toB` to run `B`; `branchAlg_iff`, `branchAlg_true_iff`,
+  `branchAlg_false_iff`, and `branchAlg_diverges_of_test` establish the full bidirectional
+  equivalence including divergence preservation. In `iterAlg`, empty output converts `saveLetter`
+  back to `Sum.inl` and halts via `[toOut] →· []`, whereas nonempty output runs `A` and then
+  sweeps `reInit` back to `w'.map Sum.inl` so the lowest-priority rule re-enters the loop;
+  `iterAlg_iff` proves exact equivalence with the inductive while-loop relation `IterComputes`.
+- **Universal normal algorithm (`universalAlg`).** Over the fixed extended alphabet `UnivAlpha α`
+  (independent of the simulated algorithm `A`), `encodeAlg A` transcribes every rule `r` of `A`
+  into `[encodeTag r.isFinal] ++ r.lhs.map .pLet ++ [.arrow] ++ r.rhs.map .qLet ++ [.ruleEnd]`,
+  and `encodeInput A w := encodeAlg A ++ [.progSep] ++ w.map .letter`. Every runtime configuration
+  contains at most one active control head `UnivAlpha.ctrl c` (`c : UnivCtrl α`), enabling a
+  single uniform dispatch lemma (`step_universalAlg_ctrl`) across all 29 control blocks. The
+  single fixed algorithm `universalAlg alph` scans rules top-to-bottom (`univ_stepApply`), scans
+  `w` left-to-right for leftmost occurrences (`univ_replaceFirst`), checks pattern prefixes
+  character-by-character (`univ_stripPrefix`), splices in the replacement (`univ_onMatch`), and
+  either rewinds to rule 1 (ordinary formula) or erases the encoded program and halts (concluding
+  formula or no applicable rule). `universalAlg_iff` proves bidirectional simulation for every
+  `AlgOver alph A` and `WordOver alph w`.
 
 ## Legacy
 

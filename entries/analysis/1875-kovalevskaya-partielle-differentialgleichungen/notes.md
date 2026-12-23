@@ -91,6 +91,13 @@ Every listed result is proved; there is no `sorry` and no custom axiom.
 | § I, p. 9: initial condition $\psi(0, y) = by/(1 - y)$ of the explicit majorant branch | `majorantSol_initial` | proved |
 | § I, p. 9: implicit equation $(b + \psi)((1 - \psi) y + a x) = (1 - \psi)\psi$ | `majorantSol_implicit` | proved |
 | § I, p. 9, Eq. (6.): explicit branch solves $\partial_x \psi = \frac{a}{1 - \psi}\partial_y \psi$ | `majorantSol_pde` | proved |
+| § I, pp. 5–7, Theorem A: existence and uniqueness of the recursive formal solution `ckSol F G` | `ckSol_isFormalSolution`, `ckSol_unique` | proved |
+| § I, pp. 7–8, Theorem B: bivariate majorization ($+, \cdot, (\cdot)^q, \partial_y$, composition) & comparison | `bivMajorizes_{add,mul,pow,derivY,comp}`, `ckSol_majorized`, `ckSolReal_le_of_supersolution` | proved |
+| § I, pp. 8–10: explicit algebraic Catalan majorant $V(x, y) = \frac{1 - \sqrt{1 - 2 A(y + c x)}}{A}$ | `majorantV_{pde_exact,supersolution_scalar,summable,eq_algebraic}` | proved |
+| § I, pp. 7–10: bivariate analytic composition & termwise complex differentiation | `fpsComp_bivEval`, `bivEval_hasDerivAt_x`, `bivEval_hasDerivAt_y` | proved |
+| § I, pp. 5–10, **Theorems A & B (Cauchy–Kovalevskaya theorem)**: absolute convergence & analytic PDE solution | `cauchy_kovalevskaya_converges`, `cauchy_kovalevskaya_analytic_solution` | proved |
+| § I, pp. 7–11, Addenda A–B: arbitrary analytic initial datum $u(0, y) = \varphi(y)$ via shift $u = v + \varphi$ | `ckSol_with_initial_unique`, `cauchy_kovalevskaya_with_initial_data` | proved |
+| § I, Eqs. (1.), ($1^a.$), **Theorems A & B for $r$-component systems**: recursive solution, symmetry reduction, and analytic PDE existence | `ckSysSol_{isFormalSolution,unique,majorized}`, `cauchy_kovalevskaya_system_analytic_solution` | proved |
 | § III, p. 22: uniqueness and closed form $a_{m,k} = \frac{(k+2m)!}{k!\,m!} a_{0,k+2m}$ for formal heat solutions | `formal_heat_solution_unique` | proved |
 | § III, p. 22: formal heat coefficients for $\varphi_0(y) = \frac{1}{1-y}$ ($a_{m,0} = \frac{(2m)!}{m!}$) | `formal_heat_solution_geometric` | proved |
 | § III, p. 22: $\frac{d^n}{dy^n}\frac{1}{1-y} = \frac{n!}{(1-y)^{n+1}}$ | `iteratedDeriv_inv_one_sub` | proved |
@@ -126,6 +133,29 @@ Every listed result is proved; there is no `sorry` and no custom axiom.
   discriminant from $(1 - (1 - b) y - a x)^2 - 4 b (1 - y)(y + a x)$ to
   $(1 - (1 + b) y - a x)^2 - 4 a b x$ is completely exact and verified by `majorantSol_implicit`
   and `majorantSol_pde`.
+- **Full § I Cauchy–Kovalevskaya convergence proof (Theorems A & B, Addenda A–B).**
+  - For a first-order quasilinear PDE $\partial_x u = F(y, u) \partial_y u + G(y, u)$ with
+    $u(0, y) = 0$, the unique recursive formal solution `ckSol F G` is constructed by structural
+    recursion on the $x$-degree $m$ (`ckSol_isFormalSolution`, `ckSol_unique`), and likewise
+    `ckSysSol F G` for an $r$-component normal system $\partial_x u_i = \sum_j F_{i, j}(y, u)
+    \partial_y u_j + G_i(y, u)$ with $u_i(0, y) = 0$ (`ckSysSol_isFormalSolution`,
+    `ckSysSol_unique`).
+  - To transfer convergence from the geometric majorant $M / (1 - (y + \sum_l u_l)/\rho)$ (from
+    Part 1's `cauchy_kovalevskaya_majorant`) to `ckSol F G` and `ckSysSol F G`, we form the
+    explicit algebraic majorant $V(x, y) = W(y + c x) = \frac{1 - \sqrt{1 - 2 A(y + c x)}}{A}$
+    with $c = (r + 1) M$ and $A = (r + 1)^2 / \rho$ (`majorantV`), whose Taylor coefficients are
+    explicit nonnegative Catalan numbers $V_{m, k} = (A/2)^{m+k-1} C_{m+k-1} \binom{m+k}{m} c^m$.
+    Since $V \succeq y$ and $(1 - A W) W' = 1$, $V$ satisfies the exact formal PDE
+    $\partial_x V = \frac{M}{1 - (r + 1) V / \rho}(r \partial_y V + 1)$ (`majorantV_pde_exact`),
+    majorizing both the scalar majorant solution (`ckSol_majorized`,
+    `majorantV_supersolution_scalar`) and every component of the $r$-component system by
+    Kovalevskaya's symmetry collapse (`ckSysSol_majorized`).
+  - Using fiberwise summation (`fpsComp_bivEval`, `fpsCompMulti_bivEval`) and termwise complex
+    differentiation (`bivEval_hasDerivAt_x`, `bivEval_hasDerivAt_y`), the convergent power series
+    sums are proved to be genuine complex-differentiable analytic solutions of the PDE
+    (`cauchy_kovalevskaya_analytic_solution`, `cauchy_kovalevskaya_system_analytic_solution`), and
+    shifting $u = v + \varphi$ handles arbitrary analytic initial data $\varphi(y)$ with
+    $\varphi(0) = 0$ (`cauchy_kovalevskaya_with_initial_data`).
 - **Heat-equation counterexamples (§ III, pp. 22–24).** We verify the exact derivative formula
   $\frac{d^n}{dy^n}(1-y)^{-1} = \frac{n!}{(1-y)^{n+1}}$ using Mathlib's `iteratedDeriv`, and
   prove divergence (`¬ Summable`) for every $x \ne 0$ and $y \ne 1$ by showing the term moduli

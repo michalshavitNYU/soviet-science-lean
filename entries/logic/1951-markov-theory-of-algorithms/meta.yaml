@@ -77,8 +77,41 @@ lean:
       decl: SovietLean.Markov1951.unaryDoubleAlg_computes
     - label: Composition example — unary quadrupling built by composing unaryDoubleAlg with itself
       decl: SovietLean.Markov1951.unaryQuadAlg_computes
+    - label: Branching combination (1954, Ch. III) — construction of conditional normal algorithm branchAlg
+      decl: SovietLean.Markov1951.branchAlg
+    - label: "Branching combination (1954, Ch. III) — strong bidirectional equivalence (C(w) = [] → A(w), C(w) ≠ [] → B(w), divergence preserved)"
+      decl: SovietLean.Markov1951.branchAlg_iff
+    - label: "Branching combination — true-branch equivalence (Computes C w [] → branchAlg ≃ A)"
+      decl: SovietLean.Markov1951.branchAlg_true_iff
+    - label: "Branching combination — false-branch equivalence (Computes C w r with r ≠ [] → branchAlg ≃ B)"
+      decl: SovietLean.Markov1951.branchAlg_false_iff
+    - label: Branching combination — divergence preservation when the test algorithm C does not halt
+      decl: SovietLean.Markov1951.branchAlg_diverges_of_test
+    - label: Branching combination corollary when alph enumerates the full type α
+      decl: SovietLean.Markov1951.branchAlg_iff_of_complete
+    - label: Iteration combination (1954, Ch. III) — uniqueness of semantic while-loop result IterComputes
+      decl: SovietLean.Markov1951.iterComputes_unique
+    - label: Iteration combination (1954, Ch. III) — construction of while-loop normal algorithm iterAlg
+      decl: SovietLean.Markov1951.iterAlg
+    - label: "Iteration combination (1954, Ch. III) — full output characterization of iterAlg"
+      decl: SovietLean.Markov1951.iterAlg_iff_any
+    - label: "Iteration combination (1954, Ch. III) — strong equivalence Computes (iterAlg alph C A) (w.map inl) (out.map inl) ↔ IterComputes C A w out"
+      decl: SovietLean.Markov1951.iterAlg_iff
+    - label: Iteration combination corollary when alph enumerates the full type α
+      decl: SovietLean.Markov1951.iterAlg_iff_of_complete
+    - label: Universal normal algorithm (1954, Ch. IV, Theorem 1) — canonical transcription encodeAlg of any normal algorithm
+      decl: SovietLean.Markov1951.encodeAlg
+    - label: Universal normal algorithm — encoded input pair (A, w) over the fixed alphabet UnivAlpha
+      decl: SovietLean.Markov1951.encodeInput
+    - label: Universal normal algorithm (1954, Ch. IV, Theorem 1) — single fixed universal normal algorithm universalAlg over UnivAlpha
+      decl: SovietLean.Markov1951.universalAlg
+    - label: Universal normal algorithm — full output characterization of universalAlg
+      decl: SovietLean.Markov1951.universalAlg_iff_any
+    - label: "Universal normal algorithm (1954, Ch. IV, Theorem 1) — strong bidirectional simulation Computes (universalAlg alph) (encodeInput A w) (out.map letter) ↔ Computes A w out"
+      decl: SovietLean.Markov1951.universalAlg_iff
+    - label: Universal normal algorithm corollary when alph enumerates the full type α
+      decl: SovietLean.Markov1951.universalAlg_iff_of_complete
 contributors: [Michal Shavit]
 help_wanted: >
-  Formalize Markov's branching/conditional combination theorem, construct a universal normal
-  algorithm over a fixed alphabet, and prove equivalence with Turing machines or partial
-  recursive functions (as carried out in Markov's expanded 1954 monograph, Trudy MIAN 42).
+  Prove equivalence of Markov normal algorithms with Turing machines or partial recursive
+  functions (as carried out in Ch. V–VI of Markov's expanded 1954 monograph, Trudy MIAN 42).

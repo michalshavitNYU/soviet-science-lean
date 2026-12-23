@@ -57,6 +57,54 @@ lean:
       decl: SovietLean.Kovalevskaya1875.majorantSol_implicit
     - label: § I, p. 9, Eq. (6.) — explicit branch solves ∂ψ/∂x = (a/(1 − ψ)) ∂ψ/∂y
       decl: SovietLean.Kovalevskaya1875.majorantSol_pde
+    - label: § I, pp. 5–7, Theorem A — existence of the recursive formal power-series solution ckSol F G
+      decl: SovietLean.Kovalevskaya1875.ckSol_isFormalSolution
+    - label: § I, pp. 5–7, Theorem A — uniqueness of the formal power-series solution to ∂_x u = F(y, u) ∂_y u + G(y, u)
+      decl: SovietLean.Kovalevskaya1875.ckSol_unique
+    - label: § I, p. 7 — bivariate majorization preserved under addition
+      decl: SovietLean.Kovalevskaya1875.bivMajorizes_add
+    - label: § I, p. 7 — bivariate majorization preserved under Cauchy multiplication
+      decl: SovietLean.Kovalevskaya1875.bivMajorizes_mul
+    - label: § I, p. 7 — bivariate majorization preserved under formal powers
+      decl: SovietLean.Kovalevskaya1875.bivMajorizes_pow
+    - label: § I, p. 7 — bivariate majorization preserved under ∂_y
+      decl: SovietLean.Kovalevskaya1875.bivMajorizes_derivY
+    - label: § I, p. 7 — bivariate majorization preserved under formal composition A(y, u(x, y))
+      decl: SovietLean.Kovalevskaya1875.bivMajorizes_comp
+    - label: § I, pp. 7–8, Theorem B — Kovalevskaya's majorization comparison theorem for ckSol F G
+      decl: SovietLean.Kovalevskaya1875.ckSol_majorized
+    - label: § I, pp. 8–9 — supersolution comparison principle for the real majorant PDE
+      decl: SovietLean.Kovalevskaya1875.ckSolReal_le_of_supersolution
+    - label: § I, pp. 8–10 — exact formal PDE identity for the Catalan algebraic majorant V(x, y) = W(y + c x)
+      decl: SovietLean.Kovalevskaya1875.majorantV_pde_exact
+    - label: § I, pp. 8–10 — algebraic Catalan majorant is a supersolution of the scalar geometric majorant PDE
+      decl: SovietLean.Kovalevskaya1875.majorantV_supersolution_scalar
+    - label: § I, pp. 8–10 — absolute summability and explicit upper bound for the algebraic Catalan majorant
+      decl: SovietLean.Kovalevskaya1875.majorantV_summable
+    - label: § I, pp. 8–10 — closed-form algebraic sum (1 − √(1 − 2 A (y + c x))) / A of the Catalan majorant
+      decl: SovietLean.Kovalevskaya1875.majorantV_eq_algebraic
+    - label: § I, pp. 7–10 — analytic evaluation of bivariate power-series composition A(y, u(x, y))
+      decl: SovietLean.Kovalevskaya1875.fpsComp_bivEval
+    - label: § I, pp. 7–10 — termwise complex differentiation in x of an absolutely convergent bivariate power series
+      decl: SovietLean.Kovalevskaya1875.bivEval_hasDerivAt_x
+    - label: § I, pp. 7–10 — termwise complex differentiation in y of an absolutely convergent bivariate power series
+      decl: SovietLean.Kovalevskaya1875.bivEval_hasDerivAt_y
+    - label: "§ I, pp. 7–10, Theorem B — Cauchy–Kovalevskaya convergence: ckSol F G converges absolutely on a polydisk"
+      decl: SovietLean.Kovalevskaya1875.cauchy_kovalevskaya_converges
+    - label: "§ I, pp. 5–10, Theorems A & B — Cauchy–Kovalevskaya analytic solution theorem for ∂_x u = F(y, u) ∂_y u + G(y, u)"
+      decl: SovietLean.Kovalevskaya1875.cauchy_kovalevskaya_analytic_solution
+    - label: § I, pp. 5–7 — uniqueness of formal solutions with arbitrary initial datum u(0, y) = φ(y)
+      decl: SovietLean.Kovalevskaya1875.ckSol_with_initial_unique
+    - label: § I, pp. 7–11, Addenda A–B — Cauchy–Kovalevskaya analytic solution with arbitrary analytic initial datum φ(y)
+      decl: SovietLean.Kovalevskaya1875.cauchy_kovalevskaya_with_initial_data
+    - label: § I, Eqs. (1.), (1^a.), Theorem A — existence of recursive formal solution for an r-component normal system
+      decl: SovietLean.Kovalevskaya1875.ckSysSol_isFormalSolution
+    - label: § I, Eqs. (1.), (1^a.), Theorem A — uniqueness of formal solution for an r-component normal system
+      decl: SovietLean.Kovalevskaya1875.ckSysSol_unique
+    - label: § I, pp. 8–9, Theorem B — symmetry reduction majorizing every component of the r-component system by majorantV
+      decl: SovietLean.Kovalevskaya1875.ckSysSol_majorized
+    - label: "§ I, Eqs. (1.), (1^a.), Theorems A & B — Cauchy–Kovalevskaya analytic existence theorem for r-component normal systems"
+      decl: SovietLean.Kovalevskaya1875.cauchy_kovalevskaya_system_analytic_solution
     - label: § III, p. 22 — uniqueness and closed form a_{m,k} = ((k + 2m)!/(k! m!)) a_{0,k+2m} for formal heat solutions
       decl: SovietLean.Kovalevskaya1875.formal_heat_solution_unique
     - label: § III, p. 22 — formal heat coefficients for φ₀(y) = 1/(1 − y), with a_{m,0} = (2m)!/m!
@@ -81,7 +129,4 @@ contributors: [Michal Shavit]
 help_wanted: >
   Complete the translation by translating § II (pp. 12–18, single n-th order normal PDE), the
   first half of § III (pp. 18–21, linear change of variables to normal form), and § IV
-  (pp. 24–32, general normal systems and concluding remark on transcendental PDEs). On the Lean
-  side, formalize the full analytic convergence proof of Theorems A and B in § I (constructing
-  the recursive formal power series of system (1.) and transferring convergence from the explicit
-  majorant solution of Eq. (6.)).
+  (pp. 24–32, general normal systems and concluding remark on transcendental PDEs).
