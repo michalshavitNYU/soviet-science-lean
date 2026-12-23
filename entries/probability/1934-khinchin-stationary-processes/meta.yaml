@@ -1,0 +1,96 @@
+id: 1934-khinchin-stationary-processes
+subject: probability
+title_original: Korrelationstheorie der stationären stochastischen Prozesse
+title_en: Correlation theory of stationary stochastic processes
+authors: [A. Ya. Khinchin]
+year: 1934
+language: de
+source: Mathematische Annalen 109 (1934), 604–615 (Russian exposition in Uspekhi Mat. Nauk 5 (1938), 42–51).
+summary: >
+  Founds the L² (wide-sense) correlation theory of stationary stochastic processes via the
+  autocorrelation function R(τ) = E[conj(X(t)) X(t + τ)], establishing its Hermitian symmetry,
+  Cauchy–Schwarz bound, and positive-definiteness; proves the spectral representation theorem
+  (Wiener–Khinchin / Herglotz–Khinchin) characterizing positive-definite autocorrelations as
+  Fourier–Stieltjes transforms of unique finite nonnegative Borel spectral measures (and continuous
+  nonnegative spectral densities in the L¹/ℓ¹ regime); and deduces Khinchin's L² mean ergodic
+  theorem and ergodicity criterion linking Cesàro time averages to the spectral atom at zero
+  frequency and the Cesàro mean of the autocorrelation.
+existing_translations: []
+copyright:
+  status: in-copyright
+  note: >
+    Author died in 1959; under Russian life-plus-70-years copyright the work remains protected
+    through 2029. No translation is hosted here; the entry carries notes and Lean only.
+translation:
+  status: none
+  translators: []
+  reviewed_by: []
+lean:
+  module: SovietLean.Probability.Khinchin1934Stationary
+  results:
+    - label: Hermitian symmetry of positive-definite sequences
+      decl: SovietLean.Khinchin1934.IsPositiveDefinite.hermitian
+    - label: Cauchy–Schwarz bound for positive-definite sequences
+      decl: SovietLean.Khinchin1934.IsPositiveDefinite.norm_le
+    - label: Positive-definiteness of autocorrelation (wide-sense stationary process)
+      decl: SovietLean.Khinchin1934.WideSenseStationary.autocorr_isPositiveDefinite
+    - label: Hermitian symmetry of autocorrelation R(-k) = conj(R(k))
+      decl: SovietLean.Khinchin1934.WideSenseStationary.autocorr_hermitian
+    - label: Cauchy–Schwarz autocorrelation bound ‖R(k)‖ ≤ R(0)
+      decl: SovietLean.Khinchin1934.WideSenseStationary.norm_autocorr_le
+    - label: Even symmetry for real-valued autocorrelations
+      decl: SovietLean.Khinchin1934.WideSenseStationary.autocorr_even_of_real
+    - label: Realization of square-integrable stationary processes in L²(μ)
+      decl: SovietLean.Khinchin1934.SquareIntegrableStationary.autocorr_eq
+    - label: Continuity of the discrete ℓ¹ spectral density
+      decl: SovietLean.Khinchin1934.continuous_spectralDensity
+    - label: 1-periodicity of the discrete ℓ¹ spectral density
+      decl: SovietLean.Khinchin1934.spectralDensityReal_periodic
+    - label: Fejér–Cesàro convergence to the spectral density
+      decl: SovietLean.Khinchin1934.tendsto_fejerPoly_spectralDensity
+    - label: Nonnegativity of the discrete ℓ¹ spectral density
+      decl: SovietLean.Khinchin1934.spectralDensity_real_nonneg
+    - label: Discrete ℓ¹ Wiener–Khinchin inversion on the circle
+      decl: SovietLean.Khinchin1934.wiener_khinchin_l1_circle
+    - label: Discrete ℓ¹ Wiener–Khinchin inversion on [0, 1]
+      decl: SovietLean.Khinchin1934.wiener_khinchin_l1_interval
+    - label: Positive-definiteness of Fourier–Stieltjes coefficients of a finite measure
+      decl: SovietLean.Khinchin1934.isPositiveDefinite_of_spectralMeasure
+    - label: Uniqueness of the spectral measure on AddCircle 1
+      decl: SovietLean.Khinchin1934.spectralMeasure_unique
+    - label: "Herglotz–Khinchin spectral representation theorem (Theorem 1)"
+      decl: SovietLean.Khinchin1934.herglotz_khinchin_representation
+    - label: Total mass of the spectral measure equals R(0)
+      decl: SovietLean.Khinchin1934.spectralMeasure_univ
+    - label: Symmetry of the spectral measure for real-valued autocorrelations
+      decl: SovietLean.Khinchin1934.spectralMeasure_map_neg_eq_self
+    - label: Unique spectral measure of a wide-sense stationary process
+      decl: SovietLean.Khinchin1934.WideSenseStationary.existsUnique_spectralMeasure
+    - label: Spectral isometry for finite linear combinations of a stationary process
+      decl: SovietLean.Khinchin1934.WideSenseStationary.norm_sum_sq_eq_integral
+    - label: Variance identity for Cesàro time averages in terms of autocorrelation
+      decl: SovietLean.Khinchin1934.WideSenseStationary.norm_cesaroAvg_sq_eq_sum
+    - label: Spectral norm formula for Cesàro time averages
+      decl: SovietLean.Khinchin1934.WideSenseStationary.norm_cesaroAvg_sq_eq_integral
+    - label: Cesàro mean of autocorrelation converges to spectral atom ν({0})
+      decl: SovietLean.Khinchin1934.WideSenseStationary.tendsto_cesaroAvg_autocorr
+    - label: "Khinchin's L² mean ergodic theorem (Theorem 2)"
+      decl: SovietLean.Khinchin1934.WideSenseStationary.mean_ergodic_theorem
+    - label: "Khinchin's ergodicity criterion (spectral atom form)"
+      decl: SovietLean.Khinchin1934.WideSenseStationary.mean_ergodic_zero_iff_measure_zero
+    - label: "Khinchin's ergodicity criterion (autocorrelation Cesàro form)"
+      decl: SovietLean.Khinchin1934.WideSenseStationary.mean_ergodic_zero_iff_cesaro_autocorr
+    - label: L² law of large numbers under autocorrelation decay R(n) → 0
+      decl: SovietLean.Khinchin1934.WideSenseStationary.mean_ergodic_zero_of_autocorr_tendsto_zero
+    - label: Positive-definiteness of continuous-time stationary autocorrelation
+      decl: SovietLean.Khinchin1934.ContinuousWideSenseStationary.autocorr_isPositiveDefiniteCont
+    - label: Continuity of continuous-time L¹ spectral density
+      decl: SovietLean.Khinchin1934.continuous_contSpectralDensity
+    - label: Nonnegativity of continuous-time L¹ spectral density
+      decl: SovietLean.Khinchin1934.contSpectralDensity_real_nonneg
+    - label: Continuous-time L¹ Wiener–Khinchin inversion formula
+      decl: SovietLean.Khinchin1934.wiener_khinchin_cont_l1
+contributors: [Michal Shavit]
+help_wanted: >
+  Verify the exact section and theorem numbering against a scan of the 1934 Mathematische Annalen
+  article (pp. 604–615), and record any published English translation details in existing_translations.

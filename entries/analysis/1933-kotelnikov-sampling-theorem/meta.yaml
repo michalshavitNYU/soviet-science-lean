@@ -1,0 +1,129 @@
+id: 1933-kotelnikov-sampling-theorem
+subject: analysis
+title_original: "О пропускной способности «эфира» и проволоки в электросвязи"
+title_en: "On the transmission capacity of the 'ether' and wire in electrocommunications"
+authors: [V. A. Kotelnikov]
+year: 1933
+language: ru
+source: >
+  Materialy k I Vsesoyuznomu s'ezdu po voprosam tekhnicheskoi rekonstruktsii dela svyazi i
+  razvitiya slabotochnoi promyshlennosti, All-Union Energy Committee, Moscow (1933); reprinted in
+  Uspekhi Fizicheskikh Nauk 176 (2006), no. 7, 762–770.
+summary: >
+  Formulates and proves the Whittaker–Kotelnikov–Shannon sampling theorem for band-limited
+  signals in communications engineering: any signal whose Fourier spectrum is supported in
+  [-B, B] is uniquely determined by its discrete samples f(n / (2B)) and reconstructed everywhere
+  by the cardinal series ∑ f(n / (2B)) sinc(2Bt - n). Establishes exact Parseval energy
+  conservation, uniform convergence on ℝ, strict optimality of the critical rate 2B via
+  sub-Nyquist non-uniqueness in PW_B, and frequency aliasing / baseband folding modulo 2B.
+existing_translations:
+  - "V. A. Kotelnikov, \"On the transmission capacity of the 'ether' and wire in electrocommunications\" (transl. V. E. Katsnelson), in J. J. Benedetto and P. J. S. G. Ferreira (eds.), Modern Sampling Theory: Mathematics and Applications, Birkhäuser, Boston (2001), 27–45."
+copyright:
+  status: in-copyright
+  note: >
+    V. A. Kotelnikov (1908–2005) died in 2005; under Russian copyright law (life plus 70 years),
+    the work remains protected through 2075. No translation is hosted here; the entry carries
+    notes and Lean only.
+translation:
+  status: none
+  translators: []
+  reviewed_by: []
+lean:
+  module: SovietLean.Analysis.Kotelnikov1933Sampling
+  results:
+    - label: Normalized cardinal sine sinc(x) = sin(π x) / (π x)
+      decl: SovietLean.Kotelnikov1933.sinc
+    - label: Value at the origin sinc(0) = 1
+      decl: SovietLean.Kotelnikov1933.sinc_zero
+    - label: Cardinal sine formula away from zero
+      decl: SovietLean.Kotelnikov1933.sinc_of_ne_zero
+    - label: Evenness of the cardinal sine sinc(-x) = sinc(x)
+      decl: SovietLean.Kotelnikov1933.sinc_neg
+    - label: Kronecker delta property of sinc on integers
+      decl: SovietLean.Kotelnikov1933.sinc_int
+    - label: Uniform bound |sinc(x)| ≤ 1
+      decl: SovietLean.Kotelnikov1933.abs_sinc_le_one
+    - label: Continuity of the normalized cardinal sine on ℝ
+      decl: SovietLean.Kotelnikov1933.continuous_sinc
+    - label: Exact Fourier-integral identity (1/(2B)) ∫_{-B}^{B} e^{2π i ω t} dω = sinc(2 B t)
+      decl: SovietLean.Kotelnikov1933.intervalIntegral_exp_eq_sinc
+    - label: Kotelnikov cardinal interpolating basis φ_n(t) = sinc(2 B t - n)
+      decl: SovietLean.Kotelnikov1933.kotelnikovBasis
+    - label: Continuity of each Kotelnikov basis function
+      decl: SovietLean.Kotelnikov1933.continuous_kotelnikovBasis
+    - label: Cardinal interpolation property φ_n(m / (2B)) = δ_{m, n}
+      decl: SovietLean.Kotelnikov1933.kotelnikovBasis_sample
+    - label: Shifted inverse Fourier-integral representation of φ_n(t)
+      decl: SovietLean.Kotelnikov1933.intervalIntegral_exp_shifted_eq_kotelnikovBasis
+    - label: Paley–Wiener band-limited signal f(t) = ∫_{-B}^{B} F(ω) e^{2π i ω t} dω
+      decl: SovietLean.Kotelnikov1933.bandlimitedSignal
+    - label: Kotelnikov basis functions belong to the band-limited space PW_B
+      decl: SovietLean.Kotelnikov1933.kotelnikovBasis_eq_bandlimitedSignal
+    - label: Identification of Kotelnikov samples f(n / (2B)) with Fourier coefficients on [-B, B]
+      decl: SovietLean.Kotelnikov1933.bandlimitedSignal_sample_eq_fourierCoeffOn
+    - label: Paley–Wiener L^∞ squared bound ‖f(t)‖² ≤ 2B ∫_{-B}^{B} ‖F(ω)‖² dω
+      decl: SovietLean.Kotelnikov1933.norm_bandlimitedSignal_sq_le
+    - label: Paley–Wiener L^∞ pointwise bound ‖f(t)‖ ≤ √(2B) ‖F‖_{L²}
+      decl: SovietLean.Kotelnikov1933.norm_bandlimitedSignal_le
+    - label: Kotelnikov's Sampling Theorem — unconditional HasSum reconstruction (1933, Theorem II)
+      decl: SovietLean.Kotelnikov1933.kotelnikov_sampling_hasSum
+    - label: Kotelnikov's Sampling Theorem — exact cardinal series tsum identity
+      decl: SovietLean.Kotelnikov1933.kotelnikov_sampling_tsum
+    - label: Real-valued Kotelnikov cardinal series expansion
+      decl: SovietLean.Kotelnikov1933.kotelnikov_sampling_re_hasSum
+    - label: Kotelnikov–Parseval energy identity (HasSum form)
+      decl: SovietLean.Kotelnikov1933.kotelnikov_parseval_hasSum
+    - label: Kotelnikov–Parseval energy identity (1/(2B)) ∑' ‖f(n/(2B))‖² = ∫_{-B}^{B} ‖F(ω)‖² dω
+      decl: SovietLean.Kotelnikov1933.kotelnikov_parseval
+    - label: Polarized Kotelnikov–Parseval inner product identity
+      decl: SovietLean.Kotelnikov1933.kotelnikov_parseval_inner
+    - label: Quantitative uniform truncation error bound via Cauchy–Schwarz and Parseval
+      decl: SovietLean.Kotelnikov1933.kotelnikov_truncation_error_sq_le
+    - label: Uniform unconditional convergence of the cardinal series on ℝ
+      decl: SovietLean.Kotelnikov1933.kotelnikov_sampling_uniform_finset
+    - label: Uniform convergence of symmetric partial sums ∑_{n=-N}^{N} on ℝ
+      decl: SovietLean.Kotelnikov1933.kotelnikov_sampling_tendstoUniformly
+    - label: Automatic continuity of every L²-generated band-limited signal
+      decl: SovietLean.Kotelnikov1933.continuous_bandlimitedSignal
+    - label: Uniqueness of band-limited signals vanishing at all Kotelnikov sample points
+      decl: SovietLean.Kotelnikov1933.kotelnikov_uniqueness
+    - label: Unique determination of band-limited signals from Kotelnikov samples
+      decl: SovietLean.Kotelnikov1933.kotelnikov_eq_of_samples_eq
+    - label: Frequency-domain orthogonality of the Kotelnikov spectral generators on [-B, B]
+      decl: SovietLean.Kotelnikov1933.kotelnikov_spectral_basis_orthogonality
+    - label: Cardinal reproducing kernel identity ∑ sinc(x - n) sinc(y - n) = sinc(x - y)
+      decl: SovietLean.Kotelnikov1933.sinc_reproducing_kernel
+    - label: Unit-energy Parseval sum ∑ sinc(x - n)² = 1 (HasSum form)
+      decl: SovietLean.Kotelnikov1933.hasSum_sinc_sq
+    - label: Unit-energy Parseval sum ∑' sinc(x - n)² = 1
+      decl: SovietLean.Kotelnikov1933.tsum_sinc_sq
+    - label: Reproducing kernel identity for the Kotelnikov cardinal basis
+      decl: SovietLean.Kotelnikov1933.kotelnikovBasis_reproducing_kernel
+    - label: Discrete orthonormality of the Kotelnikov basis at sample points
+      decl: SovietLean.Kotelnikov1933.kotelnikovBasis_discrete_orthonormal
+    - label: Vanishing of the boundary sinusoid sin(2π B t) at all critical-rate samples k / (2B)
+      decl: SovietLean.Kotelnikov1933.critical_rate_boundary_vanishing
+    - label: Vanishing of an in-band sinusoid at all sub-Nyquist samples k / f_s (f_s < 2B)
+      decl: SovietLean.Kotelnikov1933.sub_nyquist_sinusoid_vanishing
+    - label: Strict rate optimality — nonzero PW_B signal vanishing at all sub-Nyquist samples k / f_s
+      decl: SovietLean.Kotelnikov1933.sub_nyquist_bandlimited_nonuniqueness
+    - label: Complex-exponential frequency aliasing invariance modulo 2B
+      decl: SovietLean.Kotelnikov1933.aliasing_exp_shift
+    - label: Cosine frequency aliasing invariance modulo 2B
+      decl: SovietLean.Kotelnikov1933.aliasing_cos_shift
+    - label: Sine frequency aliasing invariance modulo 2B
+      decl: SovietLean.Kotelnikov1933.aliasing_sin_shift
+    - label: Folded baseband frequency modulo 2B
+      decl: SovietLean.Kotelnikov1933.foldedFreq
+    - label: Folded baseband frequency lies in the Nyquist band [-B, B]
+      decl: SovietLean.Kotelnikov1933.foldedFreq_mem_Icc
+    - label: Aliasing folding formula for complex sinusoids sampled at rate 2B
+      decl: SovietLean.Kotelnikov1933.aliasing_folding_exp
+    - label: Existence of an aliased baseband frequency in [-B, B] with identical samples
+      decl: SovietLean.Kotelnikov1933.exists_aliased_frequency
+contributors: [Michal Shavit]
+help_wanted: >
+  Extend the formalization to the full Paley–Wiener characterization of entire functions of
+  exponential type ≤ 2πB belonging to L²(ℝ), continuous-time L²(ℝ) Plancherel equivalence
+  ∫_ℝ |f(t)|² dt = ∫_{-B}^{B} |F(ω)|² dω, multi-channel / derivative sampling (Papoulis),
+  and irregular / Beurling-density sampling frames.

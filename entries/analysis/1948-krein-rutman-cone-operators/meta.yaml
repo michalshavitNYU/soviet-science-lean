@@ -1,0 +1,119 @@
+id: 1948-krein-rutman-cone-operators
+subject: analysis
+title_original: Линейные операторы, оставляющие инвариантным конус в пространстве Банаха
+title_en: Linear operators leaving invariant a cone in a Banach space
+authors: [M. G. Krein, M. A. Rutman]
+year: 1948
+language: ru
+source: >
+  Uspekhi Matematicheskikh Nauk 3 (1948), no. 1(23), 3–95.
+summary: >
+  Founds the geometric theory of cones and positive linear functionals in Banach spaces and
+  extends the Perron–Frobenius spectral theory of positive matrices to linear operators preserving
+  a cone. This entry formalizes proper closed solid cones and their induced partial order, the
+  dual cone and Hahn–Banach bipolar separation, automatic continuity of cone-positive linear
+  functionals, Krein's extension theorem (Theorem 1.1), Krein's strictly positive functional
+  theorem for separable (and finite-dimensional) normed spaces, the Strong Krein–Rutman theorem
+  via a Brouwer-free Collatz–Wielandt proof (existence, interior eigenvector, simplicity,
+  uniqueness, strict real and complex spectral gaps, dual theorem, and Collatz–Wielandt minimax
+  characterizations), the Weak Krein–Rutman theorem (Theorem 6.1) via rank-one interior
+  perturbation, and the classical Perron (1907) and Frobenius matrix theorems as direct
+  corollaries on the non-negative orthant ℝ_+^n.
+existing_translations:
+  - "M. G. Krein and M. A. Rutman, \"Linear operators leaving invariant a cone in a Banach space\", American Mathematical Society Translations, Series 1, No. 26 (1950); reprinted in Series 1, Vol. 10 (1962), 199–325."
+copyright:
+  status: in-copyright
+  note: >
+    M. G. Krein (1907–1989) died in 1989 and M. A. Rutman (1917–1973) died in 1973; under Russian
+    copyright law (life + 70 years) the 1948 paper remains protected through 2059. No verbatim
+    translation or scan is hosted here; the entry carries original notes and Lean formalization
+    only.
+translation:
+  status: none
+  translators: []
+  reviewed_by: []
+lean:
+  module: SovietLean.Analysis.KreinRutman1948Cone
+  results:
+    - label: Reflexivity of the cone partial order x ≤_K x
+      decl: SovietLean.KreinRutman1948.cone_le_refl
+    - label: Transitivity of the cone partial order
+      decl: SovietLean.KreinRutman1948.cone_le_trans
+    - label: Antisymmetry of the cone partial order (from pointedness)
+      decl: SovietLean.KreinRutman1948.cone_le_antisymm
+    - label: Interior stability K + interior K ⊆ interior K
+      decl: SovietLean.KreinRutman1948.add_interior_mem_interior
+    - label: Positive scaling stability of interior K
+      decl: SovietLean.KreinRutman1948.smul_mem_interior
+    - label: Order-unit property of interior points (x ≤_K t • u)
+      decl: SovietLean.KreinRutman1948.exists_le_smul_of_mem_interior
+    - label: Symmetric order-unit property (-t • u ≤_K x ≤_K t • u)
+      decl: SovietLean.KreinRutman1948.exists_abs_le_smul_of_mem_interior
+    - label: Dual cone K* = {f ∈ E* | ∀ x ∈ K, 0 ≤ f x}
+      decl: SovietLean.KreinRutman1948.dualCone
+    - label: Strict positivity of nonzero dual-cone functionals on interior K
+      decl: SovietLean.KreinRutman1948.dualCone_pos_of_mem_interior
+    - label: Pointedness of the dual cone K* for a solid cone K
+      decl: SovietLean.KreinRutman1948.pointed_dualCone
+    - label: Hahn–Banach bipolar characterization of a closed convex cone (x ∈ K ↔ ∀ f ∈ K*, 0 ≤ f x)
+      decl: SovietLean.KreinRutman1948.mem_cone_iff_dualCone
+    - label: Separation of nonzero cone elements by K*
+      decl: SovietLean.KreinRutman1948.exists_dualCone_pos
+    - label: Automatic continuity of cone-positive linear functionals on a solid cone (§1)
+      decl: SovietLean.KreinRutman1948.continuous_of_nonneg_on_cone
+    - label: "Krein's extension theorem (1948, Theorem 1.1) — extending a K-positive functional from a subspace meeting interior K"
+      decl: SovietLean.KreinRutman1948.krein_extension_theorem
+    - label: "Krein's strictly positive functional theorem for separable normed spaces (§2)"
+      decl: SovietLean.KreinRutman1948.krein_exists_strictly_positive_functional_separable
+    - label: "Krein's strictly positive functional theorem in finite dimensions"
+      decl: SovietLean.KreinRutman1948.krein_exists_strictly_positive_functional
+    - label: Characterization of interior K* as strictly positive functionals on K \ {0}
+      decl: SovietLean.KreinRutman1948.mem_interior_dualCone_iff
+    - label: Dual cone K* as a proper closed solid cone in finite dimensions
+      decl: SovietLean.KreinRutman1948.dualProperSolidCone
+    - label: Master real spectral bound from a cone super-eigenvector T v ≤_K r • v
+      decl: SovietLean.KreinRutman1948.real_eigenvalue_abs_le_of_le_smul
+    - label: Master complex spectral bound from a cone super-eigenvector T v ≤_K r • v
+      decl: SovietLean.KreinRutman1948.complex_eigenvalue_norm_le_of_le_smul
+    - label: Strong Krein–Rutman theorem — existence of positive spectral radius and interior eigenvector
+      decl: SovietLean.KreinRutman1948.strong_krein_rutman_exists
+    - label: Uniqueness of the positive eigenvector and eigenvalue for strongly positive operators
+      decl: SovietLean.KreinRutman1948.strong_krein_rutman_unique_positive_eigenvector
+    - label: Simplicity and strict real spectral gap dichotomy for strongly positive operators
+      decl: SovietLean.KreinRutman1948.strong_krein_rutman_simple_and_real_spectral_gap
+    - label: One-dimensionality of the dominant eigenspace ker (T − r I) = ℝ • v
+      decl: SovietLean.KreinRutman1948.strong_krein_rutman_eigenspace_simple
+    - label: Strict spectral-radius dominance |μ| < r for every real eigenvalue μ ≠ r
+      decl: SovietLean.KreinRutman1948.strong_krein_rutman_real_eigenvalue_strict
+    - label: Strict spectral-radius dominance √(a² + b²) < r for every non-real eigenvalue a + i b
+      decl: SovietLean.KreinRutman1948.strong_krein_rutman_complex_spectral_gap
+    - label: Strong positivity of the Banach adjoint T* on K*
+      decl: SovietLean.KreinRutman1948.dualOp_isStronglyPositive
+    - label: Dual Strong Krein–Rutman theorem — strictly positive unique eigenvector of T*
+      decl: SovietLean.KreinRutman1948.strong_krein_rutman_dual
+    - label: Collatz–Wielandt minimax characterization (cone-order form)
+      decl: SovietLean.KreinRutman1948.collatz_wielandt_cone_minimax
+    - label: Collatz–Wielandt minimax characterization (dual-functional ratio form)
+      decl: SovietLean.KreinRutman1948.collatz_wielandt_dual_minimax
+    - label: Weak Krein–Rutman theorem (1948, Theorem 6.1) — primal and dual eigenvectors at the spectral radius
+      decl: SovietLean.KreinRutman1948.weak_krein_rutman
+    - label: Primal Weak Krein–Rutman theorem for cone-preserving operators
+      decl: SovietLean.KreinRutman1948.weak_krein_rutman_primal
+    - label: Dual Weak Krein–Rutman theorem for cone-preserving operators
+      decl: SovietLean.KreinRutman1948.weak_krein_rutman_dual
+    - label: Upper Collatz–Wielandt infimum characterization of the spectral radius for cone-preserving operators
+      decl: SovietLean.KreinRutman1948.weak_krein_rutman_spectral_radius_inf
+    - label: Non-negative orthant ℝ_+^n as a proper closed solid cone
+      decl: SovietLean.KreinRutman1948.nonnegOrthant
+    - label: Interior of ℝ_+^n equals entrywise strictly positive vectors
+      decl: SovietLean.KreinRutman1948.mem_interior_nonnegOrthant_iff
+    - label: "Perron's theorem (1907) for strictly positive matrices (from Strong Krein–Rutman)"
+      decl: SovietLean.KreinRutman1948.perron_positive_matrix
+    - label: "Frobenius's non-negative matrix spectral radius theorem (from Weak Krein–Rutman)"
+      decl: SovietLean.KreinRutman1948.frobenius_nonneg_matrix
+contributors: [Michal Shavit]
+help_wanted: >
+  Extend the Strong and Weak Krein–Rutman theorems to infinite-dimensional Banach spaces for
+  compact (completely continuous) cone-preserving operators with positive spectral radius
+  r(T) > 0, and add the theory of normal and reproducing (generating) cones without nonempty
+  interior (e.g. L^p_+) and the Bonsall–Schaefer spectral-radius refinements.

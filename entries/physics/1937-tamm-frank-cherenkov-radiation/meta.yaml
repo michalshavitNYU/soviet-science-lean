@@ -1,0 +1,87 @@
+id: 1937-tamm-frank-cherenkov-radiation
+subject: physics
+title_original: "Когерентное излучение быстрого электрона в среде"
+title_en: "Coherent visible radiation of fast electrons passing through matter"
+authors: [I. E. Tamm, I. M. Frank]
+year: 1937
+language: ru
+source: "Doklady Akademii Nauk SSSR 14 (1937), no. 3, 107–112."
+summary: >
+  Nobel Prize-winning classical electrodynamic theory of the Vavilov–Cherenkov effect explaining
+  coherent visible radiation emitted by a uniformly moving charged particle traveling faster than
+  the phase velocity of light in a dielectric medium (v > c / n): exact emission cone angle
+  cos θ_C = 1 / (β n) and its 3D Huygens–Cherenkov wavefront envelope geometry, the cylindrical
+  Fourier–Maxwell radial wavenumber dichotomy separating evanescent (v < c / n) from radiative
+  (v > c / n) fields, the Frank–Tamm spectral energy-loss formula
+  d²E / (dz dω) = (q² / c²) ω (1 - 1 / (β² n(ω)²)) with integrated energy loss, blue-weighted
+  photon yield, and ultraviolet dispersion requirement, plus Ginzburg's (1940) exact relativistic
+  quantum-recoil correction and classical limit ℏ → 0.
+existing_translations:
+  - "I. Frank and Ig. Tamm, \"Coherent visible radiation of fast electrons passing through matter,\" C. R. (Doklady) Acad. Sci. URSS 14 (1937), no. 3, 109–114."
+copyright:
+  status: in-copyright
+  note: >
+    Published in 1937 by I. E. Tamm (1895–1971) and I. M. Frank (1908–1990): still in copyright in
+    Russia (life + 70 years from the last surviving co-author) and in the United States. No
+    translation is hosted here; the entry carries mathematical notes and a Lean 4 formalization
+    only.
+translation:
+  status: none
+  translators: []
+  reviewed_by: []
+lean:
+  module: SovietLean.Physics.TammFrank1937Cherenkov
+  results:
+    - label: Cherenkov kinematic threshold equivalence (β n > 1 ⇔ v > c / n ⇔ cos θ_C ∈ (0, 1))
+      decl: SovietLean.TammFrank1937.cherenkov_threshold_iff
+    - label: Impossibility of Cherenkov radiation in vacuum or media with n ≤ 1 for v < c
+      decl: SovietLean.TammFrank1937.cherenkov_vacuum_impossible
+    - label: Emission angle range θ_C ∈ (0, π / 2) with cos θ_C = 1 / (β n) and sin² θ_C = 1 - 1 / (β n)²
+      decl: SovietLean.TammFrank1937.cherenkovAngle_mem_Ioo
+    - label: Strict monotonicity of the Cherenkov emission angle in particle speed β
+      decl: SovietLean.TammFrank1937.cherenkovAngle_strictMono_beta
+    - label: Strict monotonicity of the Cherenkov emission angle in medium refractive index n
+      decl: SovietLean.TammFrank1937.cherenkovAngle_strictMono_n
+    - label: Threshold limit θ_C → 0 as β → (1 / n)⁺
+      decl: SovietLean.TammFrank1937.cherenkovAngle_threshold_limit
+    - label: Ultrarelativistic saturation limit θ_C → arccos(1 / n) as β → 1⁻
+      decl: SovietLean.TammFrank1937.cherenkovAngle_ultrarelativistic_limit
+    - label: Exact 3D Huygens–Cherenkov wavefront envelope existence and cone equation
+      decl: SovietLean.TammFrank1937.huygens_envelope_exists_iff
+    - label: Equivalence of the Huygens cone slope, half-aperture sin α = c / (n v), and normal angle θ_C
+      decl: SovietLean.TammFrank1937.huygens_cone_angle_eq_cherenkov
+    - label: Strict nesting of subluminal spherical wavefronts (v ≤ c / n ⇒ ball(τ₁) ⊂ ball(τ₂))
+      decl: SovietLean.TammFrank1937.subluminal_wavefronts_nested
+    - label: Cylindrical radial Helmholtz dispersion identity s² = (n ω / c)² - (ω / v)²
+      decl: SovietLean.TammFrank1937.radialWavenumberSq_eq_dispersion
+    - label: Evanescent vs. radiative radial wavenumber sign dichotomy (s² ⋚ 0 ⇔ v ⋚ c / n)
+      decl: SovietLean.TammFrank1937.radialWavenumberSq_sign_dichotomy
+    - label: Emitted wavevector lies on medium light cone k_z² + k_ρ² = (n ω / c)² at angle θ_C
+      decl: SovietLean.TammFrank1937.cherenkov_wavevector_identities
+    - label: Frank–Tamm spectral energy loss in geometric form (q² / c²) ω sin² θ_C
+      decl: SovietLean.TammFrank1937.frankTammSpectral_eq_sin_sq
+    - label: Nonnegativity of the Frank–Tamm spectral energy-loss density for ω ≥ 0
+      decl: SovietLean.TammFrank1937.frankTammSpectral_nonneg
+    - label: Strict positivity criterion for Frank–Tamm emission (d²E / (dz dω) > 0 ⇔ v n(ω) > c)
+      decl: SovietLean.TammFrank1937.frankTammSpectral_pos_iff
+    - label: Monotonicity of the Frank–Tamm spectrum in particle velocity v
+      decl: SovietLean.TammFrank1937.frankTammSpectral_mono_v
+    - label: Monotonicity of the Frank–Tamm spectrum in the refractive index n(ω)
+      decl: SovietLean.TammFrank1937.frankTammSpectral_mono_n
+    - label: Exact integrated Cherenkov energy loss over a constant-index frequency band [ω₁, ω₂]
+      decl: SovietLean.TammFrank1937.frankTamm_integrated_energy
+    - label: Exact Cherenkov photon yield dN / dz = (q² / (ℏ c²)) (ω₂ - ω₁) (1 - 1 / (β n₀)²)
+      decl: SovietLean.TammFrank1937.frankTamm_photon_yield
+    - label: Wavelength / fine-structure-constant photon yield 2π α (1/l₂ - 1/l₁) sin² θ_C
+      decl: SovietLean.TammFrank1937.frankTamm_photon_yield_wavelength
+    - label: Ultraviolet divergence of nondispersive Frank–Tamm loss as Ω → +∞
+      decl: SovietLean.TammFrank1937.frankTamm_requires_dispersion
+    - label: Exact relativistic quantum Cherenkov cosine with Minkowski photon recoil (Ginzburg 1940)
+      decl: SovietLean.TammFrank1937.quantum_cherenkov_cos
+    - label: Strict positivity of the quantum recoil shift in refractive media (n > 1)
+      decl: SovietLean.TammFrank1937.quantum_recoil_pos
+    - label: Quantum Cherenkov emission in a medium with n > 1 strictly requires β n > 1
+      decl: SovietLean.TammFrank1937.quantum_cherenkov_requires_superluminal
+    - label: Exact classical Frank–Tamm limit of the quantum Cherenkov angle as ℏ → 0
+      decl: SovietLean.TammFrank1937.quantumCherenkovCos_tendsto_classical
+contributors: [Michal Shavit]

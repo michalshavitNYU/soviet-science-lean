@@ -85,3 +85,11 @@ public import SovietLean.Logic.Markov1947WordProblem
 public import SovietLean.Turbulence.Zakharov1972Collapse
 public import SovietLean.HighEnergy.BPST1975Instanton
 public import SovietLean.Mechanics.Arnold1963Integrability
+public import SovietLean.Physics.TammFrank1937Cherenkov
+public import SovietLean.Mechanics.Kapitza1951Pendulum
+public import SovietLean.Turbulence.ZakharovShabat1971LaxPair
+public import SovietLean.Geometry.Voronoi1908QuadraticForms
+public import SovietLean.Analysis.Kotelnikov1933Sampling
+public import SovietLean.Analysis.KreinRutman1948Cone
+public import SovietLean.Probability.Khinchin1934Stationary
+public import SovietLean.NumberTheory.Gelfond1934Hilbert7

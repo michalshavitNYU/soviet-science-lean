@@ -1,0 +1,106 @@
+id: 1971-zakharov-shabat-lax-pair
+subject: turbulence
+title_original: "Точная теория двумерной самофокусировки и одномерной автомодуляции волн в нелинейных средах"
+title_en: "Exact theory of two-dimensional self-focusing and one-dimensional self-modulation of waves in nonlinear media"
+authors: [V. E. Zakharov, A. B. Shabat]
+year: 1971
+language: ru
+source: "Zhurnal Eksperimental'noi i Teoreticheskoi Fiziki 61 (1971), no. 1, 118–134."
+summary: >
+  Discovers the 2×2 Zakharov–Shabat Lax pair / zero-curvature representation and Inverse
+  Scattering Transform (IST) for the one-dimensional focusing cubic nonlinear Schrödinger
+  (NLS) equation i ψ_t + ψ_xx + 2 ‖ψ‖² ψ = 0, proves exact compatibility
+  ∂_t U - ∂_x V + [U, V] = 0 iff NLS (alongside the defocusing su(1,1) companion pair),
+  establishes traceless Wronskian conservation, conjugate-pair involution symmetry, the
+  focusing/defocusing self-adjointness dichotomy, and isospectrality λ'(t) = 0, derives
+  the complex Riccati generating conservation law and infinite hierarchy of local
+  conservation laws (explicitly through the fourth higher-order integrable invariant), and
+  constructs the exact moving 1-soliton together with its L² bound-state eigenfunction at
+  λ = ξ + i η and spectral trace formulas I_n = (-1)^(n-1) (2^(n+1)/n) Im(λ^n).
+existing_translations:
+  - "V. E. Zakharov and A. B. Shabat, \"Exact theory of two-dimensional self-focusing and one-dimensional self-modulation of waves in nonlinear media,\" Soviet Physics JETP 34 (1972), no. 1, 62–69."
+copyright:
+  status: in-copyright
+  note: >
+    Published in 1971 by V. E. Zakharov (1939–2023) and A. B. Shabat (1937–2020): still in
+    copyright in Russia (life + 70 years from the last surviving co-author) and in the US
+    (restored under URAA, 95 years from publication). No translation is hosted here; the
+    entry carries mathematical notes and a Lean 4 formalization only.
+translation:
+  status: none
+  translators: []
+  reviewed_by: []
+lean:
+  module: SovietLean.Turbulence.ZakharovShabat1971LaxPair
+  results:
+    - label: Exact 2×2 Zakharov–Shabat curvature identity (∂_t U - ∂_x V + [U, V] = !![0, -i R; -i R̄, 0])
+      decl: SovietLean.ZakharovShabat1971.zs_zero_curvature_exact
+    - label: Zero-curvature equivalence for focusing cubic NLS at any single spectral parameter λ ∈ ℂ
+      decl: SovietLean.ZakharovShabat1971.zs_zero_curvature_iff_nls
+    - label: Universal zero-curvature equivalence for focusing cubic NLS across all λ ∈ ℂ
+      decl: SovietLean.ZakharovShabat1971.zs_zero_curvature_forall_iff_nls
+    - label: Genuine HasDerivAt matrix-entry PDE equivalence for Zakharov–Shabat zero curvature
+      decl: SovietLean.ZakharovShabat1971.zs_zero_curvature_hasDerivAt_iff_nls
+    - label: Exact 2×2 zero-curvature identity for the defocusing cubic NLS companion Lax pair
+      decl: SovietLean.ZakharovShabat1971.zs_defocusing_zero_curvature_exact
+    - label: Zero-curvature equivalence for defocusing cubic NLS (i ψ_t + ψ_xx - 2 |ψ|² ψ = 0)
+      decl: SovietLean.ZakharovShabat1971.zs_defocusing_zero_curvature_iff
+    - label: Tracelessness (sl(2, ℂ)) of both Zakharov–Shabat spectral matrices U and V
+      decl: SovietLean.ZakharovShabat1971.zs_trace_zero
+    - label: Pointwise Wronskian conservation (∂_x W(v, w) = 0) for solutions of v_x = U v
+      decl: SovietLean.ZakharovShabat1971.zs_wronskian_conserved
+    - label: Global spatial constancy of the Wronskian W(v(x), w(x)) = W(v(0), w(0))
+      decl: SovietLean.ZakharovShabat1971.zs_wronskian_const
+    - label: Spatial involution symmetry (v₀, v₁) ↦ (-v̄₁, v̄₀) pairing eigenvalues λ ↔ λ̄
+      decl: SovietLean.ZakharovShabat1971.zs_eigenfunction_symmetry
+    - label: Temporal involution symmetry of v_t = V v pairing λ ↔ λ̄
+      decl: SovietLean.ZakharovShabat1971.zs_eigenfunction_symmetry_t
+    - label: Wronskian of a spinor with its involution partner equals ‖v₀‖² + ‖v₁‖²
+      decl: SovietLean.ZakharovShabat1971.zs_wronskian_with_involution
+    - label: Focusing spinor norm identity ∂_x (‖v₀‖² + ‖v₁‖²) = 2 Im(λ) (‖v₀‖² - ‖v₁‖²)
+      decl: SovietLean.ZakharovShabat1971.zs_focusing_norm_deriv
+    - label: Exact spinor component equipartition ∫ ‖v₀‖² = ∫ ‖v₁‖² for focusing L² bound states
+      decl: SovietLean.ZakharovShabat1971.zs_focusing_bound_state_equipartition
+    - label: Defocusing self-adjointness identity ∂_x (‖v₀‖² - ‖v₁‖²) = 2 Im(λ) (‖v₀‖² + ‖v₁‖²)
+      decl: SovietLean.ZakharovShabat1971.zs_defocusing_norm_diff_deriv
+    - label: Self-adjointness obstruction forbidding non-real L² eigenvalues in defocusing NLS
+      decl: SovietLean.ZakharovShabat1971.zs_defocusing_no_nonreal_eigenvalues
+    - label: Isospectrality of the Zakharov–Shabat flow (discrete eigenvalues satisfy λ'(t) = 0)
+      decl: SovietLean.ZakharovShabat1971.zs_isospectral_eigenvalue
+    - label: Exact spatial Zakharov–Shabat Riccati ODE (Γ_x = 2 i λ Γ - ψ̄ - ψ Γ²)
+      decl: SovietLean.ZakharovShabat1971.zs_riccati_ode
+    - label: Exact temporal Zakharov–Shabat Riccati ODE for Γ = v₁ / v₀
+      decl: SovietLean.ZakharovShabat1971.zs_riccati_t_ode
+    - label: Generating Riccati continuity law ∂_t (ψ Γ) = ∂_x (i |ψ|² + (2 λ ψ + i ψ_x) Γ)
+      decl: SovietLean.ZakharovShabat1971.zs_riccati_conservation_law
+    - label: Universal recursive definition of Zakharov–Shabat Riccati expansion coefficients c_n
+      decl: SovietLean.ZakharovShabat1971.zsRiccatiCoeff_recursion
+    - label: First four explicit Riccati conserved densities I₀, I₁, I₂, I₃ for C³ fields
+      decl: SovietLean.ZakharovShabat1971.zsConservedDensity_first_four
+    - label: First local conservation law — mass / particle number (ρ₁ = ‖ψ‖²)
+      decl: SovietLean.ZakharovShabat1971.zs_conservation_mass
+    - label: Second local conservation law — momentum (ρ₂ = Im(ψ̄ ψ_x))
+      decl: SovietLean.ZakharovShabat1971.zs_conservation_momentum
+    - label: Third local conservation law — NLS Hamiltonian energy (ρ₃ = ‖ψ_x‖² - ‖ψ‖⁴)
+      decl: SovietLean.ZakharovShabat1971.zs_conservation_energy
+    - label: Fourth higher-order integrable local conservation law (ρ₄ = Im(ψ̄_x ψ_xx) - 3 ‖ψ‖² Im(ψ̄ ψ_x))
+      decl: SovietLean.ZakharovShabat1971.zs_conservation_fourth
+    - label: General global conservation theorem from local continuity equation and spatial decay
+      decl: SovietLean.ZakharovShabat1971.zs_global_conservation_law
+    - label: Global conservation of mass (∫ ‖ψ‖² dx = const) under spatial decay
+      decl: SovietLean.ZakharovShabat1971.zs_global_mass_conserved
+    - label: Global conservation of momentum (∫ Im(ψ̄ ψ_x) dx = const) under spatial decay
+      decl: SovietLean.ZakharovShabat1971.zs_global_momentum_conserved
+    - label: Global conservation of Hamiltonian energy (∫ (‖ψ_x‖² - ‖ψ‖⁴) dx = const)
+      decl: SovietLean.ZakharovShabat1971.zs_global_energy_conserved
+    - label: Exact intensity profile of the Zakharov–Shabat 1-soliton (‖ψ‖² = 4 η² sech²)
+      decl: SovietLean.ZakharovShabat1971.zsSoliton_normSq
+    - label: Exact moving 1-soliton solves the focusing cubic NLS everywhere in ℝ²
+      decl: SovietLean.ZakharovShabat1971.zsSoliton_solves_nls
+    - label: Explicit L² bound-state eigenfunction at λ = ξ + i η with exact L² norm and equipartition
+      decl: SovietLean.ZakharovShabat1971.zs_1soliton_bound_state
+    - label: Exact 1-soliton conserved charges (I₁ = 4 η, I₂ = -8 ξ η, I₃ = 16 ξ² η - 16/3 η³, I₄ = 32 ξ η (η² - ξ²))
+      decl: SovietLean.ZakharovShabat1971.zsSoliton_mass_energy
+    - label: Zakharov–Shabat spectral trace formulas I_n = (-1)^(n-1) (2^(n+1)/n) Im((ξ + i η)^n) for n = 1..4
+      decl: SovietLean.ZakharovShabat1971.zsSoliton_trace_formulas
+contributors: [Michal Shavit]

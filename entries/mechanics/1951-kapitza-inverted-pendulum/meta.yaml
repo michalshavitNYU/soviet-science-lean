@@ -1,0 +1,95 @@
+id: 1951-kapitza-inverted-pendulum
+subject: mechanics
+title_original: "Динамическая устойчивость маятника при колеблющейся точке подвеса"
+title_en: "Dynamic stability of a pendulum with an oscillating point of suspension"
+authors: [P. L. Kapitza]
+year: 1951
+language: ru
+source: >
+  P. L. Kapitza, "Динамическая устойчивость маятника при колеблющейся точке подвеса" [Dynamic
+  stability of a pendulum with an oscillating point of suspension], Zhurnal Eksperimental'noi i
+  Teoreticheskoi Fiziki (ZhETF) 21 (1951), no. 5, 588–597 (companion exposition: Uspekhi
+  Fizicheskikh Nauk 44 (1951), no. 1, 7–20).
+summary: >
+  Kapitza's 1951 paper discovered the dynamic stabilization of an inverted pendulum by rapid
+  vertical harmonic oscillation of its suspension point y_p(t) = a cos(ω t), and introduced
+  Kapitza's general method of slow/fast averaging and effective potential (the precursor of the
+  ponderomotive potential in plasma and optical physics). Separating the motion into a slow angle
+  φ(t) and a fast driven oscillation ξ(φ, t) = -(a/ℓ) sin φ cos(ω t), Kapitza derived the
+  effective potential V_eff(φ) = -m g ℓ cos φ + ¼ m a² ω² sin² φ and proved that the inverted
+  equilibrium φ = π becomes dynamically stable above the critical threshold a ω > √(2 g ℓ),
+  undergoing a pitchfork bifurcation that creates an inverted potential well of depth
+  ΔV = m (a² ω² - 2 g ℓ)² / (4 a² ω²).
+existing_translations:
+  - >
+    D. ter Haar (ed.), Collected Papers of P. L. Kapitza, Vol. 2 (Pergamon Press, Oxford, 1965),
+    pp. 714–725 ("Dynamic stability of a pendulum when its point of suspension vibrates",
+    translation of ZhETF 21 (1951), 588–597; companion UFN 44 (1951), 7–20 at pp. 726–737).
+copyright:
+  status: in-copyright
+  note: >
+    Published in 1951 by P. L. Kapitza (1894–1984): still in copyright in Russia (author's life +
+    70 years) and in the United States. No translation is hosted here; the entry carries
+    mathematical notes and a Lean 4 formalization only.
+translation:
+  status: none
+  translators: []
+  reviewed_by: []
+lean:
+  module: SovietLean.Mechanics.Kapitza1951Pendulum
+  results:
+    - label: §1 — Exact Lagrangian of the vertically driven planar pendulum
+      decl: SovietLean.Kapitza1951.kapitzaLagrangian
+    - label: §1 — Exact Euler–Lagrange equation ℓ θ'' + (g - a ω² cos(ω t)) sin θ = 0
+      decl: SovietLean.Kapitza1951.kapitza_euler_lagrange_eq
+    - label: §2 — Fast driven oscillation ξ(φ, t) = -(a/ℓ) sin φ cos(ω t) solves ∂_{tt} ξ = (a ω²/ℓ) sin φ cos(ω t)
+      decl: SovietLean.Kapitza1951.fast_oscillation_solves_driven
+    - label: §2 — Exact period average of cos(ω t) over T = 2π/ω vanishes
+      decl: SovietLean.Kapitza1951.avg_cos_zero
+    - label: §2 — Exact period average of cos²(ω t) over T = 2π/ω equals 1/2
+      decl: SovietLean.Kapitza1951.avg_cos_sq_half
+    - label: §2 — Kapitza's effective potential V_eff(φ) = -m g ℓ cos φ + ¼ m a² ω² sin² φ
+      decl: SovietLean.Kapitza1951.kapitzaEffPot
+    - label: §2 — Exact first derivative V_eff'(φ)
+      decl: SovietLean.Kapitza1951.kapitzaEffPot_deriv
+    - label: §2 — Exact second derivative V_eff''(φ)
+      decl: SovietLean.Kapitza1951.kapitzaEffPot_secondDeriv
+    - label: §2 — Period-averaged first-order torque equals -V_eff'(φ)
+      decl: SovietLean.Kapitza1951.kapitza_averaged_torque
+    - label: §2 — Complete classification of equilibria on (-π, π] (downward, inverted, and pitchfork saddles ±φ_*)
+      decl: SovietLean.Kapitza1951.kapitza_critical_points
+    - label: §2 — Downward equilibrium φ = 0 is always linearly stable (V_eff''(0) > 0)
+      decl: SovietLean.Kapitza1951.kapitza_downward_always_stable
+    - label: §2 — Kapitza's inverted-pendulum stability criterion V_eff''(π) > 0 ⇔ a² ω² > 2 g ℓ ⇔ a ω > √(2 g ℓ)
+      decl: SovietLean.Kapitza1951.kapitza_inverted_stability_iff
+    - label: §2 — Pitchfork equilibria ±φ_* above threshold are strictly hyperbolic saddles (V_eff''(φ_*) < 0)
+      decl: SovietLean.Kapitza1951.kapitza_pitchfork_saddle
+    - label: §2 — Exact depth ΔV = m (a² ω² - 2 g ℓ)² / (4 a² ω²) of the inverted potential well
+      decl: SovietLean.Kapitza1951.kapitzaEffPot_well_depth
+    - label: §2 — Strict global well minimum V_eff(π) < V_eff(φ) for all cos φ ≤ -2 g ℓ / (a² ω²)
+      decl: SovietLean.Kapitza1951.kapitza_inverted_strict_local_min
+    - label: §2 — Strict well inequalities V_eff(π) < V_eff(φ) < V_eff(φ_*) across the open basin (φ_*, 2π - φ_*)
+      decl: SovietLean.Kapitza1951.kapitza_inverted_strict_min_on_basin
+    - label: §2 — Strict global maximum V_eff(φ) < V_eff(π) on (-π, π) whenever a² ω² ≤ 2 g ℓ
+      decl: SovietLean.Kapitza1951.kapitza_inverted_strict_local_max
+    - label: §2 — Exact small-oscillation frequencies Ω_0² = g/ℓ + a² ω²/(2 ℓ²) and Ω_π² = a² ω²/(2 ℓ²) - g/ℓ
+      decl: SovietLean.Kapitza1951.kapitza_small_oscillation_freq
+    - label: §2 — Exact conservation of the averaged Kapitza Hamiltonian H = ½ m ℓ² φ'² + V_eff(φ)
+      decl: SovietLean.Kapitza1951.kapitzaHam_conserved
+    - label: "§2 — Global energy-trapping basin theorem: trajectories with H < V_eff(φ_*) remain in (φ_*, 2π - φ_*) ⊂ (π/2, 3π/2) for all t ∈ ℝ"
+      decl: SovietLean.Kapitza1951.kapitza_inverted_trapping_basin
+    - label: §2 — Nonlinear ε–δ Lyapunov stability of the inverted equilibrium (π, 0) whenever a² ω² > 2 g ℓ
+      decl: SovietLean.Kapitza1951.kapitza_inverted_lyapunov_stable
+    - label: §2 — Exact Mathieu linearization δ'' + (-g/ℓ + (a ω²/ℓ) cos(ω t)) δ = 0 of the unaveraged driven ODE about θ = π
+      decl: SovietLean.Kapitza1951.kapitza_mathieu_linearization
+    - label: §2 — Canonical Mathieu form u'' + (α_M - 2 q_M cos(2 τ)) u = 0 under τ = ω t / 2
+      decl: SovietLean.Kapitza1951.kapitza_mathieu_canonical_form
+    - label: §2 — Equivalence of Kapitza's threshold a² ω² > 2 g ℓ with the asymptotic Mathieu stability boundary α_M + q_M² / 2 > 0
+      decl: SovietLean.Kapitza1951.kapitza_mathieu_boundary_iff
+contributors: [Michal Shavit]
+help_wanted: >
+  Formalize the rigorous Bogoliubov–Mitropolsky / Krylov–Bogoliubov averaging error estimate
+  comparing exact trajectories of the unaveraged driven pendulum against the averaged Kapitza
+  Hamiltonian flow on O(1/ω)-separated timescales, and formalize the Floquet monodromy matrix
+  of the exact Mathieu equation establishing the upper parametric-instability boundary in the
+  Ince–Strutt diagram.

@@ -1,0 +1,82 @@
+id: 1934-gelfond-hilbert-seventh-problem
+subject: number-theory
+title_original: Sur le septième problème de D. Hilbert / О седьмой проблеме Гильберта
+title_en: On the Seventh Problem of D. Hilbert
+authors: [A. O. Gelfond]
+year: 1934
+language: fr
+source: >-
+  Doklady Akademii Nauk SSSR 2 (1934), no. 1, 1–6 (announcement, French/Russian); Izvestiya
+  Akademii Nauk SSSR, Ser. VII, Otdel. Mat. i Estestv. Nauk 7 (1934), no. 4, 623–634 (full proof).
+summary: >
+  The landmark 1934 papers in which Alexander Osipovich Gelfond completely resolved David Hilbert's
+  Seventh Problem (proved independently shortly afterward by Theodor Schneider, whence the
+  Gelfond–Schneider theorem): if α and β are algebraic numbers with α ∉ {0, 1} and β irrational,
+  then α^β is transcendental — settling in particular the transcendence of Hilbert's flagship
+  examples 2^√2 and e^π = (-1)^(-i), as well as the transcendence of irrational ratios of
+  logarithms of algebraic numbers. Combining Siegel's pigeonhole lemma to construct a nonzero
+  auxiliary exponential polynomial vanishing to high order at consecutive integers, Vandermonde
+  nonvanishing of derivatives, complex-analytic zero-factorization with the maximum modulus
+  principle, and the fundamental algebraic-integer norm inequality, Gelfond established the modern
+  analytic-arithmetic paradigm of transcendence theory.
+existing_translations: []
+copyright:
+  status: in-copyright
+  note: >-
+    Published in 1934; author A. O. Gelfond (1906–1968) died in 1968, so the paper remains in
+    copyright (Russian term life + 70 years through 2038, and post-1930 publication in the US). No
+    translation is hosted here; the entry carries notes and Lean only.
+translation:
+  status: none
+  translators: []
+  reviewed_by: []
+lean:
+  module: SovietLean.NumberTheory.Gelfond1934Hilbert7
+  results:
+    - label: "Siegel's Lemma (integer pigeonhole form: (N B)^M < (H + 1)^(N - M))"
+      decl: SovietLean.Gelfond1934.siegel_lemma
+    - label: "Siegel's Lemma (classical real-exponent bound (N B)^(M / (N - M)))"
+      decl: SovietLean.Gelfond1934.siegel_lemma_real
+    - label: Denominator clearing for a complex algebraic number to an algebraic integer
+      decl: SovietLean.Gelfond1934.exists_nat_mul_isIntegral
+    - label: Simultaneous denominator clearing for three algebraic numbers α, β, γ
+      decl: SovietLean.Gelfond1934.exists_common_denom_isIntegral
+    - label: Monomial power reduction for an algebraic integer with exponential coefficient bound
+      decl: SovietLean.Gelfond1934.exists_power_reduction_bound
+    - label: Fundamental norm lower bound 1 ≤ ‖ξ‖ · M^(d - 1) for nonzero algebraic integers
+      decl: SovietLean.Gelfond1934.algebraic_int_norm_lower_bound
+    - label: Division form 1 / M^(d - 1) ≤ ‖ξ‖ of the algebraic-integer norm lower bound
+      decl: SovietLean.Gelfond1934.algebraic_int_norm_lower_bound_div
+    - label: Exact k-th derivative of the exponential function z ↦ exp(μ z)
+      decl: SovietLean.Gelfond1934.iteratedDeriv_exp_mul
+    - label: Exact k-th derivative of a finite exponential polynomial ∑ c_i exp(μ_i z)
+      decl: SovietLean.Gelfond1934.iteratedDeriv_expSum
+    - label: Vandermonde derivative nonvanishing for nontrivial exponential sums with distinct frequencies
+      decl: SovietLean.Gelfond1934.exists_iteratedDeriv_expSum_ne_zero
+    - label: Entireness of the divided difference dslope f a for entire f
+      decl: SovietLean.Gelfond1934.differentiable_dslope_entire
+    - label: Single-point zero-factorization f(z) = (z - a)^K g(z) for entire functions
+      decl: SovietLean.Gelfond1934.exists_entire_mul_pow_sub
+    - label: Multi-point zero-factorization f(z) = (∏_{m < M₀} (z - m)^K) g(z) for entire functions
+      decl: SovietLean.Gelfond1934.exists_entire_mul_prod_pow_sub
+    - label: Exact evaluation of f^(K)(m₀) at a zero of multiplicity K
+      decl: SovietLean.Gelfond1934.iteratedDeriv_eq_factorial_mul_of_zeros
+    - label: Schwarz / maximum-modulus derivative estimate for entire functions with high-order zeros
+      decl: SovietLean.Gelfond1934.schwarz_max_modulus_deriv_bound
+    - label: Construction of Gelfond's auxiliary exponential polynomial via Siegel's Lemma
+      decl: SovietLean.Gelfond1934.exists_auxiliary_expPoly
+    - label: "Gelfond–Schneider Theorem (Hilbert's Seventh Problem): transcendence of exp(β log_α)"
+      decl: SovietLean.Gelfond1934.gelfond_schneider
+    - label: "Gelfond–Schneider Theorem (Complex.cpow form): transcendence of α ^ β"
+      decl: SovietLean.Gelfond1934.gelfond_schneider_cpow
+    - label: "Gelfond–Schneider Theorem (real power form): transcendence of a ^ b"
+      decl: SovietLean.Gelfond1934.gelfond_schneider_rpow
+    - label: "Transcendence of Gelfond's constant e^π in ℂ"
+      decl: SovietLean.Gelfond1934.transcendental_exp_pi_complex
+    - label: "Transcendence of Gelfond's constant e^π in ℝ"
+      decl: SovietLean.Gelfond1934.transcendental_exp_pi
+    - label: "Hilbert's flagship example: transcendence of 2^√2"
+      decl: SovietLean.Gelfond1934.transcendental_two_rpow_sqrt_two
+    - label: "Ratio of logarithms corollary: transcendence of log_γ / log_α when irrational"
+      decl: SovietLean.Gelfond1934.transcendental_log_ratio
+contributors: [Michal Shavit]

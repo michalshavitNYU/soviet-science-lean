@@ -1,0 +1,116 @@
+id: 1908-voronoi-quadratic-forms
+subject: geometry
+title_original: >
+  Nouvelles applications des paramètres continus à la théorie des formes quadratiques.
+  Premier mémoire. Sur quelques propriétés des formes quadratiques positives parfaites
+title_en: >
+  New applications of continuous parameters to the theory of quadratic forms.
+  First memoir. On some properties of perfect positive quadratic forms
+authors: [G. F. Voronoi]
+year: 1908
+language: fr
+source: >
+  G. F. Voronoi, "Nouvelles applications des paramètres continus à la théorie des formes
+  quadratiques. Premier mémoire. Sur quelques propriétés des formes quadratiques positives
+  parfaites", Journal für die reine und angewandte Mathematik (Crelle) 133 (1908), pp. 97–178;
+  together with "Deuxième mémoire. Recherches sur les paralléloèdres primitifs", Journal für die
+  reine und angewandte Mathematik (Crelle) 134 (1908), pp. 198–287.
+summary: >
+  Georgy Feodosyevich Voronoi's landmark 1908 memoirs laid the geometric and analytic foundations
+  of the modern geometry of numbers, discrete geometry, and lattice sphere packing. In the
+  Deuxième mémoire, Voronoi introduces the n-dimensional Voronoi cell (Dirichlet–Voronoi domain)
+  of a discrete point set or lattice as an intersection of perpendicular-bisector half-spaces,
+  establishing closedness, convexity, disjointness of interiors, finite covering, lattice
+  translation covariance, and central symmetry. In the Premier mémoire, Voronoi solves the
+  problem posed by Korkine and Zolotarev by proving Voronoi's Theorem: a positive-definite
+  quadratic form A in n ≥ 1 variables is extreme (a local maximum of Hermite's sphere-packing
+  invariant γ(A) = μ(A) / (det A)^(1/n)) if and only if it is both perfect (uniquely determined
+  by its arithmetic minimum and minimal vectors) and eutactic (its inverse A⁻¹ is a strictly
+  positive linear combination of the rank-one matrices v vᵀ of its minimal vectors)—and showing
+  that every extreme form is automatically strictly extreme. The Lean formalization also verifies
+  the planar hexagonal lattice form A₂ = [[2, 1], [1, 2]] completely, establishing μ(A₂) = 2,
+  all six minimal vectors, perfection, eutaxy with uniform weight 1/6, γ(A₂) = 2 / √3, and
+  strict extremality.
+existing_translations: []
+copyright:
+  status: public-domain
+  note: >
+    G. F. Voronoi (1868–1908) died more than 70 years ago and both memoirs were published in
+    Journal für die reine und angewandte Mathematik (Crelle) in 1908: strictly in the public
+    domain worldwide, including Russia (author's life + 70 years), the European Union, and the
+    United States (published before 1931).
+translation:
+  status: none
+  translators: []
+  reviewed_by: []
+lean:
+  module: SovietLean.Geometry.Voronoi1908QuadraticForms
+  results:
+    - label: Deuxième mémoire — Bisector half-space characterization of Voronoi cells
+      decl: SovietLean.Voronoi1908.voronoiCell_eq_iInter_halfSpace
+    - label: Deuxième mémoire — Closedness of Voronoi cells
+      decl: SovietLean.Voronoi1908.voronoiCell_isClosed
+    - label: Deuxième mémoire — Convexity of Voronoi cells
+      decl: SovietLean.Voronoi1908.voronoiCell_convex
+    - label: Deuxième mémoire — Every site belongs to its own Voronoi cell
+      decl: SovietLean.Voronoi1908.mem_voronoiCell_self
+    - label: Deuxième mémoire — Disjointness of Voronoi cell interiors for distinct sites
+      decl: SovietLean.Voronoi1908.voronoiCell_disjoint_interior
+    - label: Deuxième mémoire — Covering of the ambient space by Voronoi cells of a finite point set
+      decl: SovietLean.Voronoi1908.voronoiCell_cover_of_finite
+    - label: Deuxième mémoire — Lattice translation covariance V(v) = V(0) + v for v ∈ Λ
+      decl: SovietLean.Voronoi1908.voronoiCell_addSubgroup_translate
+    - label: Deuxième mémoire — Central symmetry x ∈ V(0) ↔ -x ∈ V(0) of lattice Voronoi cells
+      decl: SovietLean.Voronoi1908.voronoiCell_addSubgroup_neg
+    - label: Premier mémoire — Finiteness of integer sublevel sets { v ∈ ℤⁿ | vᵀ A v ≤ R }
+      decl: SovietLean.Voronoi1908.finite_quadForm_le
+    - label: Premier mémoire — Existence and positivity of the arithmetic minimum μ(A) > 0
+      decl: SovietLean.Voronoi1908.exists_arithmeticMin
+    - label: Premier mémoire — Finiteness of the set of minimal vectors M(A)
+      decl: SovietLean.Voronoi1908.minimalVectors_finite
+    - label: Premier mémoire — Nonemptiness of the set of minimal vectors M(A)
+      decl: SovietLean.Voronoi1908.minimalVectors_nonempty
+    - label: Premier mémoire — Positivity of Hermite's invariant γ(A) = μ(A) / (det A)^(1/n)
+      decl: SovietLean.Voronoi1908.hermiteInvariant_pos
+    - label: Premier mémoire — Scale invariance γ(c A) = γ(A) for c > 0
+      decl: SovietLean.Voronoi1908.hermiteInvariant_smul
+    - label: Premier mémoire — Strictly extreme forms are extreme
+      decl: SovietLean.Voronoi1908.IsStrictlyExtreme.isExtreme
+    - label: Determinant calculus — Jacobi derivative d/dt|_{t=0} det(A + t H) = det(A) tr(A⁻¹ H)
+      decl: SovietLean.Voronoi1908.hasDerivAt_det_add_smul
+    - label: Determinant calculus — Strict concavity log det(A + t H) < log det(A) + t tr(A⁻¹ H)
+      decl: SovietLean.Voronoi1908.log_det_strictly_concave
+    - label: Premier mémoire — Trace characterization of eutaxy tr(A⁻¹ H) = ∑ c_v Q_H(v)
+      decl: SovietLean.Voronoi1908.isEutactic_iff_trace
+    - label: "Voronoi's Theorem (Sufficiency) — Perfect and eutactic implies strictly extreme"
+      decl: SovietLean.Voronoi1908.voronoi_perfect_eutactic_implies_strictly_extreme
+    - label: "Voronoi's Theorem (Sufficiency) — Perfect and eutactic implies extreme"
+      decl: SovietLean.Voronoi1908.voronoi_perfect_eutactic_implies_extreme
+    - label: "Voronoi's Theorem (Necessity) — Extreme implies perfect"
+      decl: SovietLean.Voronoi1908.voronoi_extreme_implies_perfect
+    - label: "Voronoi's Theorem (Necessity) — Extreme implies eutactic"
+      decl: SovietLean.Voronoi1908.voronoi_extreme_implies_eutactic
+    - label: "Voronoi's Theorem (Necessity) — Extreme implies perfect and eutactic"
+      decl: SovietLean.Voronoi1908.voronoi_extreme_implies_perfect_and_eutactic
+    - label: "Voronoi's Theorem (1908) — Full characterization: IsExtreme A ↔ IsPerfect A ∧ IsEutactic A"
+      decl: SovietLean.Voronoi1908.voronoi_theorem
+    - label: "Corollary — Every extreme positive-definite form is strictly extreme"
+      decl: SovietLean.Voronoi1908.voronoi_extreme_iff_strictly_extreme
+    - label: "Hexagonal lattice A₂ — Positive definiteness, det(A₂) = 3, and explicit inverse"
+      decl: SovietLean.Voronoi1908.hexagonalA2_posDef
+    - label: "Hexagonal lattice A₂ — Arithmetic minimum μ(A₂) = 2"
+      decl: SovietLean.Voronoi1908.hexagonalA2_arithmeticMin
+    - label: "Hexagonal lattice A₂ — Complete classification of the 6 minimal vectors"
+      decl: SovietLean.Voronoi1908.hexagonalA2_minimalVectors
+    - label: "Hexagonal lattice A₂ — Perfection of A₂"
+      decl: SovietLean.Voronoi1908.hexagonalA2_isPerfect
+    - label: "Hexagonal lattice A₂ — Eutaxy of A₂ with uniform weight 1/6"
+      decl: SovietLean.Voronoi1908.hexagonalA2_isEutactic
+    - label: "Hexagonal lattice A₂ — Hermite invariant γ(A₂) = 2 / √3"
+      decl: SovietLean.Voronoi1908.hexagonalA2_hermiteInvariant
+    - label: "Hexagonal lattice A₂ — Strict extremality and extremality via Voronoi's Theorem"
+      decl: SovietLean.Voronoi1908.hexagonalA2_isExtreme
+contributors: [Michal Shavit]
+help_wanted: >
+  Add an open English translation produced directly from the public-domain 1908 French Crelle
+  original (Premier mémoire, vol. 133, pp. 97–178, and Deuxième mémoire, vol. 134, pp. 198–287).
